@@ -333,7 +333,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_TakeYourTime::
 LittlerootTown_ProfessorBirchsLab_EventScript_GiveCyndaquil::
 	bufferspeciesname STR_VAR_1, SPECIES_CYNDAQUIL
 	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_CYNDAQUIL
-	givemon SPECIES_CYNDAQUIL, 5
+	givemon SPECIES_CYNDAQUIL, 5, ITEM_NONE, 5
 	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PARTY, LittlerootTown_ProfessorBirchsLab_EventScript_SendCyndaquilToParty
 	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PC, LittlerootTown_ProfessorBirchsLab_EventScript_SendCyndaquilToPC
 	hidemonpic
@@ -374,7 +374,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_ReceivedCyndaquil::
 LittlerootTown_ProfessorBirchsLab_EventScript_GiveTotodile::
 	bufferspeciesname STR_VAR_1, SPECIES_TOTODILE
 	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_TOTODILE
-	givemon SPECIES_TOTODILE, 5
+	givemon SPECIES_TOTODILE, 5, ITEM_NONE, 5
 	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PARTY, LittlerootTown_ProfessorBirchsLab_EventScript_SendTotodileToParty
 	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PC, LittlerootTown_ProfessorBirchsLab_EventScript_SendTotodileToPC
 	hidemonpic
@@ -415,7 +415,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_ReceivedTotodile::
 LittlerootTown_ProfessorBirchsLab_EventScript_GiveChikorita::
 	bufferspeciesname STR_VAR_1, SPECIES_CHIKORITA
 	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_CHIKORITA
-	givemon SPECIES_CHIKORITA, 5
+	givemon SPECIES_CHIKORITA, 5, ITEM_NONE, 5
 	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PARTY, LittlerootTown_ProfessorBirchsLab_EventScript_SendChikoritaToParty
 	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PC, LittlerootTown_ProfessorBirchsLab_EventScript_SendChikoritaToPC
 	hidemonpic
@@ -504,13 +504,15 @@ EventScript_RegisterProfBirch::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
-	LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex, MSGBOX_DEFAULT
 	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex, MSGBOX_DEFAULT
 	closemessage
 	call LittlerootTown_ProfessorBirchsLab_EventScript_RandomStarterEggPull
 	setvar VAR_BIRCH_LAB_STATE, 5
+	setvar VAR_LITTLEROOT_INTRO_STATE, 8
+	setflag FLAG_SYS_POKEMON_GET
+	setflag FLAG_SYS_POKEDEX_GET
 	setflag FLAG_ADVENTURE_STARTED
 	setvar VAR_OLDALE_TOWN_STATE, 1
 	setvar VAR_LITTLEROOT_RIVAL_STATE, 4
@@ -520,169 +522,172 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_RandomStarterEggPull::
 	random 27
-	goto_if_eq VAR_RESULT, 0, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggBulbasaur
-	goto_if_eq VAR_RESULT, 1, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggCharmander
-	goto_if_eq VAR_RESULT, 2, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggSquirtle
-	goto_if_eq VAR_RESULT, 3, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggChikorita
-	goto_if_eq VAR_RESULT, 4, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggCyndaquil
-	goto_if_eq VAR_RESULT, 5, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggTotodile
-	goto_if_eq VAR_RESULT, 6, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggTreecko
-	goto_if_eq VAR_RESULT, 7, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggTorchic
-	goto_if_eq VAR_RESULT, 8, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggMudkip
-	goto_if_eq VAR_RESULT, 9, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggTurtwig
-	goto_if_eq VAR_RESULT, 10, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggChimchar
-	goto_if_eq VAR_RESULT, 11, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggPiplup
-	goto_if_eq VAR_RESULT, 12, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggSnivy
-	goto_if_eq VAR_RESULT, 13, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggTepig
-	goto_if_eq VAR_RESULT, 14, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggOshawott
-	goto_if_eq VAR_RESULT, 15, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggChespin
-	goto_if_eq VAR_RESULT, 16, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggFennekin
-	goto_if_eq VAR_RESULT, 17, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggFroakie
-	goto_if_eq VAR_RESULT, 18, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggRowlet
-	goto_if_eq VAR_RESULT, 19, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggLitten
-	goto_if_eq VAR_RESULT, 20, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggPopplio
-	goto_if_eq VAR_RESULT, 21, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggGrookey
-	goto_if_eq VAR_RESULT, 22, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggScorbunny
-	goto_if_eq VAR_RESULT, 23, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggSobble
-	goto_if_eq VAR_RESULT, 24, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggSprigatito
-	goto_if_eq VAR_RESULT, 25, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggFuecoco
-	goto_if_eq VAR_RESULT, 26, LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggQuaxly
+	goto_if_eq VAR_RESULT, 0, LittlerootTown_ProfessorBirchsLab_EventScript_givemonBulbasaur
+	goto_if_eq VAR_RESULT, 1, LittlerootTown_ProfessorBirchsLab_EventScript_givemonCharmander
+	goto_if_eq VAR_RESULT, 2, LittlerootTown_ProfessorBirchsLab_EventScript_givemonSquirtle
+	goto_if_eq VAR_RESULT, 3, LittlerootTown_ProfessorBirchsLab_EventScript_givemonChikorita
+	goto_if_eq VAR_RESULT, 4, LittlerootTown_ProfessorBirchsLab_EventScript_givemonCyndaquil
+	goto_if_eq VAR_RESULT, 5, LittlerootTown_ProfessorBirchsLab_EventScript_givemonTotodile
+	goto_if_eq VAR_RESULT, 6, LittlerootTown_ProfessorBirchsLab_EventScript_givemonTreecko
+	goto_if_eq VAR_RESULT, 7, LittlerootTown_ProfessorBirchsLab_EventScript_givemonTorchic
+	goto_if_eq VAR_RESULT, 8, LittlerootTown_ProfessorBirchsLab_EventScript_givemonMudkip
+	goto_if_eq VAR_RESULT, 9, LittlerootTown_ProfessorBirchsLab_EventScript_givemonTurtwig
+	goto_if_eq VAR_RESULT, 10, LittlerootTown_ProfessorBirchsLab_EventScript_givemonChimchar
+	goto_if_eq VAR_RESULT, 11, LittlerootTown_ProfessorBirchsLab_EventScript_givemonPiplup
+	goto_if_eq VAR_RESULT, 12, LittlerootTown_ProfessorBirchsLab_EventScript_givemonSnivy
+	goto_if_eq VAR_RESULT, 13, LittlerootTown_ProfessorBirchsLab_EventScript_givemonTepig
+	goto_if_eq VAR_RESULT, 14, LittlerootTown_ProfessorBirchsLab_EventScript_givemonOshawott
+	goto_if_eq VAR_RESULT, 15, LittlerootTown_ProfessorBirchsLab_EventScript_givemonChespin
+	goto_if_eq VAR_RESULT, 16, LittlerootTown_ProfessorBirchsLab_EventScript_givemonFennekin
+	goto_if_eq VAR_RESULT, 17, LittlerootTown_ProfessorBirchsLab_EventScript_givemonFroakie
+	goto_if_eq VAR_RESULT, 18, LittlerootTown_ProfessorBirchsLab_EventScript_givemonRowlet
+	goto_if_eq VAR_RESULT, 19, LittlerootTown_ProfessorBirchsLab_EventScript_givemonLitten
+	goto_if_eq VAR_RESULT, 20, LittlerootTown_ProfessorBirchsLab_EventScript_givemonPopplio
+	goto_if_eq VAR_RESULT, 21, LittlerootTown_ProfessorBirchsLab_EventScript_givemonGrookey
+	goto_if_eq VAR_RESULT, 22, LittlerootTown_ProfessorBirchsLab_EventScript_givemonScorbunny
+	goto_if_eq VAR_RESULT, 23, LittlerootTown_ProfessorBirchsLab_EventScript_givemonSobble
+	goto_if_eq VAR_RESULT, 24, LittlerootTown_ProfessorBirchsLab_EventScript_givemonSprigatito
+	goto_if_eq VAR_RESULT, 25, LittlerootTown_ProfessorBirchsLab_EventScript_givemonFuecoco
+	goto_if_eq VAR_RESULT, 26, LittlerootTown_ProfessorBirchsLab_EventScript_givemonQuaxly
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggBulbasaur::
-	giveegg SPECIES_BULBASAUR
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonBulbasaur::
+	givemon SPECIES_BULBASAUR, 5, ITEM_NONE,
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggCharmander::
-	giveegg SPECIES_CHARMANDER
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonCharmander::
+	givemon SPECIES_CHARMANDER, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggSquirtle::
-	giveegg SPECIES_SQUIRTLE
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonSquirtle::
+	givemon SPECIES_SQUIRTLE, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggChikorita::
-	giveegg SPECIES_CHIKORITA
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonChikorita::
+	givemon SPECIES_CHIKORITA, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggCyndaquil::
-	giveegg SPECIES_CYNDAQUIL
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonCyndaquil::
+	givemon SPECIES_CYNDAQUIL, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggTotodile::
-	giveegg SPECIES_TOTODILE
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonTotodile::
+	givemon SPECIES_TOTODILE, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggTreecko::
-	giveegg SPECIES_TREECKO
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonTreecko::
+	givemon SPECIES_TREECKO, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggTorchic::
-	giveegg SPECIES_TORCHIC
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonTorchic::
+	givemon SPECIES_TORCHIC, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggMudkip::
-	giveegg SPECIES_MUDKIP
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonMudkip::
+	givemon SPECIES_MUDKIP, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggTurtwig::
-	giveegg SPECIES_TURTWIG
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonTurtwig::
+	givemon SPECIES_TURTWIG, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggChimchar::
-	giveegg SPECIES_CHIMCHAR
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonChimchar::
+	givemon SPECIES_CHIMCHAR, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggPiplup::
-	giveegg SPECIES_PIPLUP
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonPiplup::
+	givemon SPECIES_PIPLUP, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggSnivy::
-	giveegg SPECIES_SNIVY
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonSnivy::
+	givemon SPECIES_SNIVY, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggTepig::
-	giveegg SPECIES_TEPIG
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonTepig::
+	givemon SPECIES_TEPIG, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggOshawott::
-	giveegg SPECIES_OSHAWOTT
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonOshawott::
+	givemon SPECIES_OSHAWOTT, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggChespin::
-	giveegg SPECIES_CHESPIN
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonChespin::
+	givemon SPECIES_CHESPIN, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggFennekin::
-	giveegg SPECIES_FENNEKIN
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonFennekin::
+	givemon SPECIES_FENNEKIN, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggFroakie::
-	giveegg SPECIES_FROAKIE
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonFroakie::
+	givemon SPECIES_FROAKIE, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggRowlet::
-	giveegg SPECIES_ROWLET
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonRowlet::
+	givemon SPECIES_ROWLET, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggLitten::
-	giveegg SPECIES_LITTEN
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonLitten::
+	givemon SPECIES_LITTEN, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggPopplio::
-	giveegg SPECIES_POPPLIO
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonPopplio::
+	givemon SPECIES_POPPLIO, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggGrookey::
-	giveegg SPECIES_GROOKEY
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonGrookey::
+	givemon SPECIES_GROOKEY, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggScorbunny::
-	giveegg SPECIES_SCORBUNNY
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonScorbunny::
+	givemon SPECIES_SCORBUNNY, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggSobble::
-	giveegg SPECIES_SOBBLE
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonSobble::
+	givemon SPECIES_SOBBLE, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggSprigatito::
-	giveegg SPECIES_SPRIGATITO
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonSprigatito::
+	givemon SPECIES_SPRIGATITO, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggFuecoco::
-	giveegg SPECIES_FUECOCO
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonFuecoco::
+	givemon SPECIES_FUECOCO, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveEggQuaxly::
-	giveegg SPECIES_QUAXLY
+LittlerootTown_ProfessorBirchsLab_EventScript_givemonQuaxly::
+	givemon SPECIES_QUAXLY, 5, ITEM_NONE
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull
 	end
+
+LittlerootTown_ProfessorBirchsLab_Text_GotStarterEgg:
+	.string "{PLAYER} received a POKéMON!$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_GotStarterEgg, MSGBOX_DEFAULT
@@ -737,8 +742,6 @@ LittlerootTown_ProfessorBirchsLab_EventScript_Machine::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine, MSGBOX_SIGN
 	end
 
-LittlerootTown_ProfessorBirchsLab_Text_GotStarterEgg:
-	.string "{PLAYER} received an EGG!$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_Rival::
 	lock
@@ -897,31 +900,37 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome:
 	.string "you should get some rest at home.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex:
-	.string "PROF. BIRCH: Oh, hi, {PLAYER}{KUN}!\p"
-	.string "Welcome to my LAB!\p"
-	.string "In this world, you can't catch\n"
-	.string "POKéMON with POKé BALLS.\p"
-	.string "When you defeat a POKéMON\n"
-	.string "in battle, it may leave behind\n"
-	.string "an EGG.\p"
-	.string "The rarer and tougher the\n"
-	.string "POKéMON, the rarer its EGG.$"
+	.string "PROF. BIRCH: Oh! {PLAYER}{KUN}!\n"
+	.string "You made it! I was just-\n"
+	.string "ow! No, the table's fine, I'm fine.\p"
+	.string "Right. Big news. In this world,\n"
+	.string "you can't catch POKéMON with\n"
+	.string "POKé BALLS. They just don't work.\p"
+	.string "When you beat a POKéMON in battle,\n"
+	.string "it might leave an EGG behind.\p"
+	.string "The rarer and tougher the POKéMON,\n"
+	.string "the rarer its EGG. And lately…\p"
+	.string "lately the rare ones keep going\n"
+	.string "missing, and I don't like it\n"
+	.string "one bit.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex:
 	.string "{PLAYER} received the POKéDEX!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex:
-	.string "PROF. BIRCH: There are two ways\n"
-	.string "to get EGGS.\p"
-	.string "Defeat wild POKéMON and hope\n"
-	.string "one drops an EGG.\p"
-	.string "Or buy EGGS at the POKéMART.\p"
-	.string "Hatch them, train them, and\n"
-	.string "build the rarest and toughest\n"
-	.string "team in HOENN!\p"
-	.string "Your first EGG could hatch into\n"
-	.string "any STARTER POKéMON, from any\n"
-	.string "region. Let's do your first pull!$"
+	.string "PROF. BIRCH: That POKéDEX there -\n"
+	.string "I nearly dropped it just now.\n"
+	.string "It's… mostly fine. It still works.\p"
+	.string "There are two ways to get EGGS.\p"
+	.string "Beat wild POKéMON and hope one\n"
+	.string "drops an EGG. Or buy EGGS at the\n"
+	.string "POKéMART.\p"
+	.string "Hatch them, train them, and build\n"
+	.string "the rarest and toughest team in\n"
+	.string "HOENN!\p"
+	.string "Your first pull could be any\n"
+	.string "STARTER POKéMON, from any region.\n"
+	.string "Let's do it!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait:
 	.string "PROF. BIRCH: Countless POKéMON\n"
