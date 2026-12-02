@@ -1586,6 +1586,10 @@ BattleScript_LocalBattleWonReward::
 	jumpifbyte CMP_EQUAL, cMULTISTRING_CHOOSER, 1, BattleScript_LocalBattleWonReward_End
 	printstring STRINGID_TRAINERTOKENDROP
 	waitmessage B_WAIT_TIME_LONG
+	givetraineritemdrop
+	jumpifbyte CMP_EQUAL, cMULTISTRING_CHOOSER, 1, BattleScript_LocalBattleWonReward_End
+	printstring STRINGID_TRAINERITEMDROP
+	waitmessage B_WAIT_TIME_LONG
 BattleScript_LocalBattleWonReward_End:
 BattleScript_PayDayMoneyAndPickUpItems::
 	givepaydaymoney

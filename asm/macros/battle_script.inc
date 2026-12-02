@@ -501,6 +501,10 @@
 	.byte B_SCR_OP_GIVECOMMONTOKEN
 	.endm
 
+	.macro givetraineritemdrop
+	.byte B_SCR_OP_GIVETRAINERITEMDROP
+	.endm
+
 	.macro updatebattlermoves battler:req
 	.byte B_SCR_OP_UPDATEBATTLERMOVES
 	.byte \battler

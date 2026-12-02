@@ -240,7 +240,7 @@ enum BattleScriptOpcode
     B_SCR_OP_UNUSED_82,
     B_SCR_OP_UNUSED_83,
     B_SCR_OP_GIVECOMMONTOKEN, // Token Drop hack: give 1 Common Token for winning a trainer battle
-    B_SCR_OP_UNUSED_85,
+    B_SCR_OP_GIVETRAINERITEMDROP, // Item Drop hack: roll/give a trainer-battle item drop
     B_SCR_OP_UNUSED_86,
     B_SCR_OP_UNUSED_87,
     B_SCR_OP_UNUSED_88,

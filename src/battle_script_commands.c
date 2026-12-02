@@ -426,6 +426,7 @@ static void Cmd_yesnoboxstoplearningmove(void);
 static void Cmd_hitanimation(void);
 static void Cmd_getmoneyreward(void);
 static void Cmd_givecommontoken(void);
+static void Cmd_givetraineritemdrop(void);
 static void Cmd_updatebattlermoves(void);
 static void Cmd_swapattackerwithtarget(void);
 static void Cmd_incrementgamestat(void);
@@ -731,7 +732,7 @@ void (*const gBattleScriptingCommandsTable[])(void) =
     [B_SCR_OP_UNUSED_82]                             = Cmd_dummy,
     [B_SCR_OP_UNUSED_83]                             = Cmd_dummy,
     [B_SCR_OP_GIVECOMMONTOKEN]                          = Cmd_givecommontoken,
-    [B_SCR_OP_UNUSED_85]                             = Cmd_dummy,
+    [B_SCR_OP_GIVETRAINERITEMDROP]                      = Cmd_givetraineritemdrop,
     [B_SCR_OP_UNUSED_86]                             = Cmd_dummy,
     [B_SCR_OP_UNUSED_87]                             = Cmd_dummy,
     [B_SCR_OP_UNUSED_88]                             = Cmd_dummy,
@@ -1727,6 +1728,66 @@ static bool32 TryWildEggDrop(enum Species species)
     return TRUE;
 }
 
+
+// Item Drop hack: wild Pokemon may also drop an item, as a SEPARATE roll
+// from the egg drop (so one win can give an egg, an item, both, or neither).
+// This is for NPC quests later — the item must actually land in the bag.
+// Wild pool (roll 1-100, total 9%):
+//   1-6  (6%) type-matched berry (see GetTypeBerry; Oran Berry if no match)
+//   7-8  (2%) Sitrus Berry
+//   9    (1%) Super Potion
+static enum Item GetTypeBerry(enum Species species)
+{
+    switch (gSpeciesInfo[species].types[0])
+    {
+    case TYPE_FIRE:     return ITEM_RAWST_BERRY;  // cures burn
+    case TYPE_WATER:    return ITEM_ASPEAR_BERRY; // cures freeze
+    case TYPE_ELECTRIC: return ITEM_CHERI_BERRY;  // cures paralysis
+    case TYPE_GRASS:    return ITEM_PECHA_BERRY;  // cures poison
+    case TYPE_POISON:   return ITEM_PECHA_BERRY;
+    case TYPE_ICE:      return ITEM_ASPEAR_BERRY;
+    case TYPE_FIGHTING: return ITEM_CHESTO_BERRY; // cures sleep
+    default:            return ITEM_ORAN_BERRY;
+    }
+}
+
+// Rolls for an item drop from a defeated wild Pokemon. Returns TRUE if an
+// item was given (and its message prepared), FALSE otherwise. Same guards
+// as the egg drop: wild battles only. Called from Cmd_getexp case 6/7.
+static bool32 TryWildItemDrop(enum Species species)
+{
+    u32 roll;
+    enum Item item;
+
+    if (species == SPECIES_NONE || species == SPECIES_EGG)
+        return FALSE;
+    if (IsTrainerBattle())
+        return FALSE;
+    if (HasAnyBattleFlags(BATTLE_TYPE_SAFARI | BATTLE_TYPE_ROAMER | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED))
+        return FALSE;
+    if (gIsFishingEncounter)
+        return FALSE;
+
+    roll = RandomUniform(RNG_NONE, 1, 100);
+    if (roll <= 6)
+        item = GetTypeBerry(species);
+    else if (roll <= 8)
+        item = ITEM_SITRUS_BERRY;
+    else if (roll <= 9)
+        item = ITEM_SUPER_POTION;
+    else
+        return FALSE;
+
+    // Bag full -> no item, no message, nothing else is lost.
+    if (!AddBagItem(item, 1))
+        return FALSE;
+
+    PREPARE_SPECIES_BUFFER(gBattleTextBuff1, species);
+    PREPARE_ITEM_BUFFER(gBattleTextBuff2, item);
+    PrepareStringBattle(STRINGID_WILDITEMDROP, 0);
+    return TRUE;
+}
+
 static void Cmd_getexp(void)
 {
     CMD_ARGS(u8 battler);
@@ -2025,7 +2086,14 @@ static void Cmd_getexp(void)
             // fainted Pokemon was on the opponent's side.
             if (!IsOnPlayerSide(gBattlerFainted) && TryWildEggDrop(faintedSpecies))
             {
-                gBattleScripting.getexpState = 7; // wait for the drop message
+                gBattleScripting.getexpState = 7; // wait for the egg drop message
+                break;
+            }
+            // Item Drop hack: separate roll, after the egg roll. Only
+            // when the fainted Pokemon was on the opponent's side.
+            if (!IsOnPlayerSide(gBattlerFainted) && TryWildItemDrop(faintedSpecies))
+            {
+                gBattleScripting.getexpState = 8; // wait for the item drop message
                 break;
             }
             // not sure why gf clears the item and ability here
@@ -2034,7 +2102,20 @@ static void Cmd_getexp(void)
             gBattlescriptCurrInstr = cmd->nextInstr;
         }
         break;
-    case 7: // wait for the egg drop message, then advance
+    case 7: // wait for the egg drop message, then try the item roll
+        if (gBattleControllerExecFlags == 0)
+        {
+            if (TryWildItemDrop(faintedSpecies))
+            {
+                gBattleScripting.getexpState = 8; // wait for the item drop message
+                break;
+            }
+            gBattleStruct->expOrderId = 0;
+            gBattleStruct->teamGotExpMsgPrinted = FALSE;
+            gBattlescriptCurrInstr = cmd->nextInstr;
+        }
+        break;
+    case 8: // wait for the item drop message, then advance
         if (gBattleControllerExecFlags == 0)
         {
             gBattleStruct->expOrderId = 0;
@@ -3728,6 +3809,63 @@ static void Cmd_givecommontoken(void)
         gBattleCommunication[MULTISTRING_CHOOSER] = 0;
     else
         gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+
+    gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+// Item Drop hack: give the player an item for winning a local trainer
+// battle, as a SEPARATE roll from the Common Token (so one win can give
+// a token, an item, both, or neither). Called from
+// BattleScript_LocalBattleWonReward, which only runs on a trainer win.
+// Trainer pool (roll 1-100, total 15% — better than the wild 9%):
+//   1-8   (8%) Super Potion
+//   9-12  (4%) Revive
+//   13-14 (2%) Rare Candy
+//   15    (1%) Nugget
+// Sets gBattleCommunication[MULTISTRING_CHOOSER] to 0 if an item was
+// given (and its name prepared in gBattleTextBuff1 for the script's
+// printstring, same pattern as the money reward), 1 otherwise, so the
+// script can skip the "You got ..." message in that case.
+static void Cmd_givetraineritemdrop(void)
+{
+    CMD_ARGS();
+
+    u32 roll;
+    enum Item item;
+
+    if (gBattleOutcome != B_OUTCOME_WON)
+    {
+        gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+
+    roll = RandomUniform(RNG_NONE, 1, 100);
+    if (roll <= 8)
+        item = ITEM_SUPER_POTION;
+    else if (roll <= 12)
+        item = ITEM_REVIVE;
+    else if (roll <= 14)
+        item = ITEM_RARE_CANDY;
+    else if (roll <= 15)
+        item = ITEM_NUGGET;
+    else
+    {
+        gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+
+    if (AddBagItem(item, 1))
+    {
+        PREPARE_ITEM_BUFFER(gBattleTextBuff1, item);
+        gBattleCommunication[MULTISTRING_CHOOSER] = 0;
+    }
+    else
+    {
+        // Bag full -> no item, no message, nothing else is lost.
+        gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+    }
 
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
