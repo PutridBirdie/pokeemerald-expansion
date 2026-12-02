@@ -1782,6 +1782,34 @@ static bool32 TryWildItemDrop(enum Species species)
     return TRUE;
 }
 
+// Slayer hack: count defeats of the exact species the hub slayer NPC
+// asked the player to hunt. VAR_SLAYER_TASK holds the target species
+// (SPECIES_NONE = no task), VAR_SLAYER_TASK_COUNT the defeats so far.
+// Called once per defeated wild Pokemon, from Cmd_getexp case 6 —
+// the same hook as the egg/shard drops, with the same guards.
+// Count is capped at 50, the highest tier target, so it never runs
+// past any task target.
+static void CountSlayerTaskProgress(enum Species species)
+{
+    u16 target;
+    u16 count;
+
+    if (species == SPECIES_NONE || species == SPECIES_EGG)
+        return;
+    if (IsTrainerBattle())
+        return;
+    if (HasAnyBattleFlags(BATTLE_TYPE_SAFARI | BATTLE_TYPE_ROAMER | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED))
+        return;
+    if (gIsFishingEncounter)
+        return;
+    target = VarGet(VAR_SLAYER_TASK);
+    if (target == SPECIES_NONE || target != species)
+        return;
+    count = VarGet(VAR_SLAYER_TASK_COUNT);
+    if (count < 50)
+        VarSet(VAR_SLAYER_TASK_COUNT, count + 1);
+}
+
 static void Cmd_getexp(void)
 {
     CMD_ARGS(u8 battler);
@@ -2075,6 +2103,12 @@ static void Cmd_getexp(void)
     case 6: // increment instruction
         if (gBattleControllerExecFlags == 0)
         {
+            // Slayer hack: count this defeat toward the hub slayer
+            // task, if the fainted wild Pokemon is the target species.
+            // Counted once per faint, before the egg/item rolls, so a
+            // drop message can never make it count twice.
+            if (!IsOnPlayerSide(gBattlerFainted))
+                CountSlayerTaskProgress(faintedSpecies);
             // Egg Drop hack: roll for an egg from the defeated wild
             // Pokemon, after all EXP is handed out. Only when the
             // fainted Pokemon was on the opponent's side.
