@@ -66,3 +66,175 @@ OldaleTown_Mart_Text_RestoreHPWithPotion:
 	.string "To prevent your POKéMON from fainting,\n"
 	.string "restore its HP with a POTION.$"
 
+@ Mart Egg Seller — MONEY for Pokemon (Brodie decided 3 Dec 2026: money for Mart, tokens for gacha).
+@ Eggs are labelled by final evolution and walk to hatch (giveegg, NOT givemon).
+@ Prices are PLACEHOLDERS, not confirmed by Brodie yet.
+@ Stock: 3 in the pool + a 1-in-20 super-rare Garchomp egg. The Garchomp roll is made
+@ once per talk; if it hits, the Garchomp egg is offered first, then the normal three.
+OldaleTown_Mart_EventScript_EggSeller::
+	lock
+	faceplayer
+	showmoneybox 0, 0
+	random 20
+	goto_if_eq VAR_RESULT, 0, OldaleTown_Mart_EventScript_EggSellerGarchomp
+	msgbox OldaleTown_Mart_Text_EggSellerIntro, MSGBOX_DEFAULT
+	goto OldaleTown_Mart_EventScript_EggSellerLudicolo
+	end
+
+OldaleTown_Mart_EventScript_EggSellerGarchomp::
+	msgbox OldaleTown_Mart_Text_EggSellerGarchomp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_Mart_EventScript_EggSellerLudicolo
+	goto OldaleTown_Mart_EventScript_BuyGarchompEgg
+	end
+
+OldaleTown_Mart_EventScript_EggSellerLudicolo::
+	msgbox OldaleTown_Mart_Text_EggSellerLudicolo, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_Mart_EventScript_EggSellerAzumarill
+	goto OldaleTown_Mart_EventScript_BuyLudicoloEgg
+	end
+
+OldaleTown_Mart_EventScript_EggSellerAzumarill::
+	msgbox OldaleTown_Mart_Text_EggSellerAzumarill, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_Mart_EventScript_EggSellerAggron
+	goto OldaleTown_Mart_EventScript_BuyAzumarillEgg
+	end
+
+OldaleTown_Mart_EventScript_EggSellerAggron::
+	msgbox OldaleTown_Mart_Text_EggSellerAggron, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_Mart_EventScript_EggSellerDecline
+	goto OldaleTown_Mart_EventScript_BuyAggronEgg
+	end
+
+OldaleTown_Mart_EventScript_BuyLudicoloEgg::
+	getpartysize
+	goto_if_eq VAR_RESULT, PARTY_SIZE, OldaleTown_Mart_EventScript_EggSellerNoRoom
+	checkmoney 500
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_EventScript_EggSellerNoMoney
+	playse SE_SHOP
+	removemoney 500
+	updatemoneybox
+	msgbox OldaleTown_Mart_Text_EggSellerBought, MSGBOX_DEFAULT
+	playfanfare MUS_OBTAIN_ITEM
+	message OldaleTown_Mart_Text_ReceivedLudicoloEgg
+	waitfanfare
+	giveegg SPECIES_LOTAD
+	goto OldaleTown_Mart_EventScript_EggSellerEnd
+	end
+
+OldaleTown_Mart_EventScript_BuyAzumarillEgg::
+	getpartysize
+	goto_if_eq VAR_RESULT, PARTY_SIZE, OldaleTown_Mart_EventScript_EggSellerNoRoom
+	checkmoney 1500
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_EventScript_EggSellerNoMoney
+	playse SE_SHOP
+	removemoney 1500
+	updatemoneybox
+	msgbox OldaleTown_Mart_Text_EggSellerBought, MSGBOX_DEFAULT
+	playfanfare MUS_OBTAIN_ITEM
+	message OldaleTown_Mart_Text_ReceivedAzumarillEgg
+	waitfanfare
+	giveegg SPECIES_MARILL
+	goto OldaleTown_Mart_EventScript_EggSellerEnd
+	end
+
+OldaleTown_Mart_EventScript_BuyAggronEgg::
+	getpartysize
+	goto_if_eq VAR_RESULT, PARTY_SIZE, OldaleTown_Mart_EventScript_EggSellerNoRoom
+	checkmoney 3000
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_EventScript_EggSellerNoMoney
+	playse SE_SHOP
+	removemoney 3000
+	updatemoneybox
+	msgbox OldaleTown_Mart_Text_EggSellerBought, MSGBOX_DEFAULT
+	playfanfare MUS_OBTAIN_ITEM
+	message OldaleTown_Mart_Text_ReceivedAggronEgg
+	waitfanfare
+	giveegg SPECIES_ARON
+	goto OldaleTown_Mart_EventScript_EggSellerEnd
+	end
+
+OldaleTown_Mart_EventScript_BuyGarchompEgg::
+	getpartysize
+	goto_if_eq VAR_RESULT, PARTY_SIZE, OldaleTown_Mart_EventScript_EggSellerNoRoom
+	checkmoney 10000
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_EventScript_EggSellerNoMoney
+	playse SE_SHOP
+	removemoney 10000
+	updatemoneybox
+	msgbox OldaleTown_Mart_Text_EggSellerBought, MSGBOX_DEFAULT
+	playfanfare MUS_OBTAIN_ITEM
+	message OldaleTown_Mart_Text_ReceivedGarchompEgg
+	waitfanfare
+	giveegg SPECIES_GIBLE
+	goto OldaleTown_Mart_EventScript_EggSellerEnd
+	end
+
+OldaleTown_Mart_EventScript_EggSellerDecline::
+	msgbox OldaleTown_Mart_Text_EggSellerDecline, MSGBOX_DEFAULT
+	goto OldaleTown_Mart_EventScript_EggSellerEnd
+	end
+
+OldaleTown_Mart_EventScript_EggSellerNoMoney::
+	msgbox OldaleTown_Mart_Text_EggSellerNoMoney, MSGBOX_DEFAULT
+	goto OldaleTown_Mart_EventScript_EggSellerEnd
+	end
+
+OldaleTown_Mart_EventScript_EggSellerNoRoom::
+	msgbox OldaleTown_Mart_Text_EggSellerNoRoom, MSGBOX_DEFAULT
+	goto OldaleTown_Mart_EventScript_EggSellerEnd
+	end
+
+OldaleTown_Mart_EventScript_EggSellerEnd::
+	hidemoneybox
+	release
+	end
+
+OldaleTown_Mart_Text_EggSellerIntro:
+	.string "Welcome! I sell POKéMON EGGS here.\n"
+	.string "They're labelled by what they hatch into.\p"
+	.string "The eggs need walking to hatch.\n"
+	.string "Take a look at what I have today!$"
+
+OldaleTown_Mart_Text_EggSellerLudicolo:
+	.string "A LUDICOLO EGG - ¥500.\n"
+	.string "It hatches into a LOTAD. Want it?$"
+
+OldaleTown_Mart_Text_EggSellerAzumarill:
+	.string "An AZUMARILL EGG - ¥1,500.\n"
+	.string "It hatches into a MARILL. Want it?$"
+
+OldaleTown_Mart_Text_EggSellerAggron:
+	.string "An AGGRON EGG - ¥3,000.\n"
+	.string "It hatches into an ARON. Want it?$"
+
+OldaleTown_Mart_Text_EggSellerGarchomp:
+	.string "Wait... a GARCHOMP EGG - ¥10,000!\n"
+	.string "It hatches into a GIBLE. Want it?$"
+
+OldaleTown_Mart_Text_EggSellerBought:
+	.string "Pleasure doing business!\n"
+	.string "Walk plenty and it'll hatch soon.$"
+
+OldaleTown_Mart_Text_EggSellerDecline:
+	.string "No worries! Come back anytime\n"
+	.string "if you change your mind.$"
+
+OldaleTown_Mart_Text_EggSellerNoMoney:
+	.string "You don't have enough money\n"
+	.string "for that egg.$"
+
+OldaleTown_Mart_Text_EggSellerNoRoom:
+	.string "Your party is full!\n"
+	.string "Make room and come back.$"
+
+OldaleTown_Mart_Text_ReceivedLudicoloEgg:
+	.string "{PLAYER} received the LUDICOLO EGG!$"
+
+OldaleTown_Mart_Text_ReceivedAzumarillEgg:
+	.string "{PLAYER} received the AZUMARILL EGG!$"
+
+OldaleTown_Mart_Text_ReceivedAggronEgg:
+	.string "{PLAYER} received the AGGRON EGG!$"
+
+OldaleTown_Mart_Text_ReceivedGarchompEgg:
+	.string "{PLAYER} received the GARCHOMP EGG!$"

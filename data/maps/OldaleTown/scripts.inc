@@ -30,7 +30,7 @@ OldaleTown_EventScript_TownSign::
 	end
 
 OldaleTown_EventScript_Girl::
-	msgbox OldaleTown_Text_SavingMyProgress, MSGBOX_NPC
+	msgbox OldaleTown_Text_MayGossip1, MSGBOX_NPC
 	end
 
 OldaleTown_EventScript_MartEmployee::
@@ -395,3 +395,102 @@ OldaleTown_Text_TownSign:
 	.string "OLDALE TOWN\n"
 	.string "“Where things start off scarce.”$"
 
+@ Common Gacha — TOKENS, not money (Brodie decided 3 Dec 2026: tokens for gacha, money for Mart).
+@ TOKEN PLACEHOLDER: there is no token item in the fork yet (no ITEM_*TOKEN* in
+@ include/constants/items.h, nothing token-like in src/data/items.h).
+@ This script checks for ITEM_COMMON_TOKEN. It will NOT build until that item is defined
+@ (enum entry in include/constants/items.h + data entry in src/data/items.h, which also
+@ needs an item icon). Do NOT swap this for money — Brodie said tokens for gacha.
+OldaleTown_EventScript_GachaCommon::
+	lock
+	faceplayer
+	msgbox OldaleTown_Text_GachaCommonIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_EventScript_GachaCommonDecline
+	checkitem ITEM_COMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_GachaCommonNoToken
+	random 6
+	goto_if_eq VAR_RESULT, 0, OldaleTown_EventScript_GachaCommonZigzagoon
+	goto_if_eq VAR_RESULT, 1, OldaleTown_EventScript_GachaCommonWurmple
+	goto_if_eq VAR_RESULT, 2, OldaleTown_EventScript_GachaCommonPoochyena
+	goto_if_eq VAR_RESULT, 3, OldaleTown_EventScript_GachaCommonTaillow
+	goto_if_eq VAR_RESULT, 4, OldaleTown_EventScript_GachaCommonWingull
+	goto_if_eq VAR_RESULT, 5, OldaleTown_EventScript_GachaCommonLotad
+	end
+
+OldaleTown_EventScript_GachaCommonZigzagoon::
+	givemon SPECIES_ZIGZAGOON, 5, ITEM_NONE
+	goto OldaleTown_EventScript_GachaCommonGiven
+	end
+
+OldaleTown_EventScript_GachaCommonWurmple::
+	givemon SPECIES_WURMPLE, 5, ITEM_NONE
+	goto OldaleTown_EventScript_GachaCommonGiven
+	end
+
+OldaleTown_EventScript_GachaCommonPoochyena::
+	givemon SPECIES_POOCHYENA, 5, ITEM_NONE
+	goto OldaleTown_EventScript_GachaCommonGiven
+	end
+
+OldaleTown_EventScript_GachaCommonTaillow::
+	givemon SPECIES_TAILLOW, 5, ITEM_NONE
+	goto OldaleTown_EventScript_GachaCommonGiven
+	end
+
+OldaleTown_EventScript_GachaCommonWingull::
+	givemon SPECIES_WINGULL, 5, ITEM_NONE
+	goto OldaleTown_EventScript_GachaCommonGiven
+	end
+
+OldaleTown_EventScript_GachaCommonLotad::
+	givemon SPECIES_LOTAD, 5, ITEM_NONE
+	goto OldaleTown_EventScript_GachaCommonGiven
+	end
+
+OldaleTown_EventScript_GachaCommonGiven::
+	goto_if_eq VAR_RESULT, 2, OldaleTown_EventScript_GachaCommonNoRoom
+	removeitem ITEM_COMMON_TOKEN
+	playse SE_SHOP
+	msgbox OldaleTown_Text_GachaCommonGotMon, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_GachaCommonDecline::
+	msgbox OldaleTown_Text_GachaCommonDecline, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_GachaCommonNoToken::
+	msgbox OldaleTown_Text_GachaCommonNoToken, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_GachaCommonNoRoom::
+	msgbox OldaleTown_Text_GachaCommonNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_Text_MayGossip1:
+	.string "My cousin said May battled him\n"
+	.string "and took all his money to buy eggs.$"
+
+OldaleTown_Text_GachaCommonIntro:
+	.string "This GACHA MACHINE is full of\n"
+	.string "bright, colourful eggs!\p"
+	.string "It costs 1 COMMON TOKEN\n"
+	.string "for one pull. Want a go?$"
+
+OldaleTown_Text_GachaCommonDecline:
+	.string "Maybe next time, then!$"
+
+OldaleTown_Text_GachaCommonNoToken:
+	.string "You don't have a COMMON TOKEN.\n"
+	.string "Trainers drop them when you beat them.$"
+
+OldaleTown_Text_GachaCommonNoRoom:
+	.string "Your party and PC are both full!\n"
+	.string "Make room and come back.$"
+
+OldaleTown_Text_GachaCommonGotMon:
+	.string "The machine whirs and clicks!\n"
+	.string "A POKéMON hatched straight away!$"

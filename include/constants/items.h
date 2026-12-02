@@ -1052,6 +1052,12 @@ enum __attribute__((packed)) Item
     ITEM_TATSUGIRINITE = 872,
     ITEM_GLIMMORANITE = 873,
 
+    // Egg Drop hack: gacha token (Brodie decided 3 Dec 2026: tokens for
+    // gacha, money for Mart). Added at the end of the enum on purpose —
+    // the values are explicit/sequential, so inserting it near
+    // ITEM_BOTTLE_CAP would renumber every item after it.
+    ITEM_COMMON_TOKEN = 874,
+
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,
 };

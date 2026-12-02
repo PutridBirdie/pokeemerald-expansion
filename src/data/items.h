@@ -2637,6 +2637,25 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_GoldBottleCap,
     },
 
+    // Egg Drop hack: token for the gacha machine. Icon reused from the
+    // Bottle Cap — no new graphics. Price 0 so it can't be sold.
+    [ITEM_COMMON_TOKEN] =
+    {
+        .name = ITEM_NAME("Common Token"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "A token for the gacha\n"
+            "machine. Win it from\n"
+            "trainers in battle."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SELLABLE,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_BottleCap,
+        .iconPalette = gItemIconPalette_BottleCap,
+    },
+
     [ITEM_NUGGET] =
     {
         .name = ITEM_NAME("Nugget"),
