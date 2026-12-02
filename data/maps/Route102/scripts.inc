@@ -170,7 +170,7 @@ Route102_Text_HubGuideIntro:
 	.string "That was amazing!\p"
 	.string "There's a place you should see.\n"
 	.string "It's called the CENTRAL HUB.\p"
-	.string "Come with me — I'll take\n"
+	.string "Come with me - I'll take\n"
 	.string "you there right now?$"
 
 Route102_Text_HubGuideAgain:
