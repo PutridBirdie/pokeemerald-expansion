@@ -505,14 +505,27 @@ EventScript_RegisterProfBirch::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex, MSGBOX_DEFAULT
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToGacha
-	waitmovement 0
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToPlayer
-	waitmovement 0
+	closemessage
+	delay 30
 	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
+	delay 60
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex, MSGBOX_DEFAULT
 	closemessage
-	call LittlerootTown_ProfessorBirchsLab_EventScript_RandomStarterEggPull
+	delay 60
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToGacha
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	delay 30
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainGacha, MSGBOX_DEFAULT
+closemessage
+delay 30
+applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToPlayer
+waitmovement LOCALID_BIRCHS_LAB_BIRCH
+delay 30
+call LittlerootTown_ProfessorBirchsLab_EventScript_RandomStarterEggPull
+delay 60
+setvar VAR_BIRCH_LAB_STATE, 5
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToPlayer
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	setvar VAR_BIRCH_LAB_STATE, 5
 	setvar VAR_LITTLEROOT_INTRO_STATE, 8
 	setvar VAR_ROUTE101_STATE, 3
@@ -698,9 +711,12 @@ LittlerootTown_ProfessorBirchsLab_Text_GotStarterEgg:
 	.string "{PLAYER} received a POKéMON!$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_GotStarterEgg, MSGBOX_DEFAULT
-	closemessage
-	return
+msgbox LittlerootTown_ProfessorBirchsLab_Text_GotStarterEgg, MSGBOX_DEFAULT
+closemessage
+bufferleadmonspeciesname STR_VAR_1
+msgbox LittlerootTown_ProfessorBirchsLab_Text_YourStarterLikesYou, MSGBOX_DEFAULT
+closemessage
+return
 
 LittlerootTown_ProfessorBirchsLab_EventScript_MayGivePokeBalls::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese, MSGBOX_DEFAULT
@@ -908,37 +924,79 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome:
 	.string "you should get some rest at home.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex:
-	.string "PROF. BIRCH: Oh! {PLAYER}{KUN}!\n"
-	.string "You made it! I was just-\n"
-	.string "ow! No, the table's fine, I'm fine.\p"
-	.string "Right. Big news. In this world,\n"
-	.string "you can't catch POKéMON with\n"
-	.string "POKé BALLS. They just don't work.\p"
-	.string "When you beat a POKéMON in battle,\n"
-	.string "it might leave an EGG behind.\p"
-	.string "The rarer and tougher the POKéMON,\n"
-	.string "the rarer its EGG. And lately…\p"
-	.string "lately the rare ones keep going\n"
-	.string "missing, and I don't like it\n"
-	.string "one bit.$"
+	.string "BIRCH: {PLAYER}! You made it!\n"
+	.string "Sorry, I tripped over my bag.\p"
+	.string "Listen, something is wrong.\n"
+	.string "POKé BALLS just bounce off now.\p"
+	.string "When you beat a POKéMON, it\n"
+	.string "may leave an egg behind.\p"
+	.string "The tougher the POKéMON, the\n"
+	.string "rarer the egg.\p"
+	.string "And the rarest ones are\n"
+	.string "going missing!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex:
 	.string "{PLAYER} received the POKéDEX!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex:
-	.string "PROF. BIRCH: That POKéDEX there -\n"
-	.string "I nearly dropped it just now.\n"
-	.string "It's… mostly fine. It still works.\p"
-	.string "There are two ways to get EGGS.\p"
-	.string "Beat wild POKéMON and hope one\n"
-	.string "drops an EGG. Or buy EGGS at the\n"
-	.string "POKéMART.\p"
-	.string "Hatch them, train them, and build\n"
-	.string "the rarest and toughest team in\n"
-	.string "HOENN!\p"
-	.string "Your first pull could be any\n"
-	.string "STARTER POKéMON, from any region.\n"
-	.string "Let's do it!$"
+	.string "This POKéDEX is different\n"
+	.string "from the old one.\p"
+	.string "It doesn't record POKéMON\n"
+	.string "you catch. It records.\p"
+	.string "The ones you hatch.\p"
+	.string "Every egg has a tier.\n"
+	.string "Common, Uncommon, Rare,\p"
+	.string "and Ultra-Rare.\p"
+	.string "The POKéDEX will tell you\n"
+	.string "what tier an egg is, and\p"
+	.string "what it can hatch into.\p"
+	.string "Here's the catch, though.\n"
+	.string "POKé BALLS don't work\p"
+	.string "anymore. They just bounce off.\p"
+	.string "Not just yours. Everyone's.\n"
+	.string "Even a MASTER BALL.\p"
+	.string "I don't know why yet.\n"
+	.string "That's what worries me.\p"
+	.string "So the only way to get a\n"
+	.string "POKéMON now is its egg.\p"
+	.string "Beat one in battle and it\n"
+	.string "may drop an egg. Buy one\p"
+	.string "at the POKéMART.\p"
+	.string "Gacha eggs hatch straight\n"
+	.string "away. Mart eggs you have\p"
+	.string "to walk to hatch.\p"
+	.string "Train them, battle the GYMS,\n"
+	.string "and build the rarest and\p"
+	.string "toughest team you can.\p"
+	.string "But listen. The rarest\n"
+	.string "eggs are going missing.\p"
+	.string "Someone is taking them.\n"
+	.string "I need you to help me\p"
+	.string "find out who, and save them.\p"
+	.string "Here, take this POKéDEX.\n"
+	.string "Oops! I dropped it again.\p"
+	.string "Let's do your first pull,\n"
+	.string "{PLAYER}!$"
+
+	LittlerootTown_ProfessorBirchsLab_Text_ExplainGacha:
+	.string "This is my starter gacha.\n"
+	.string "It's free, just for you.\p"
+	.string "One pull, one egg. It can\n"
+	.string "be any starter, from any\p"
+	.string "region. All 27 of them.\p"
+	.string "It hatches straight away.\n"
+	.string "No walking, no waiting.\p"
+	.string "Other gachas out in the\n"
+	.string "world work the same way,\p"
+	.string "but they won't all be free.\p"
+	.string "Ready? Let's see what\n"
+	.string "you get!$"
+
+	LittlerootTown_ProfessorBirchsLab_Text_YourStarterLikesYou:
+	.string "BIRCH: A {STR_VAR_1}!\n"
+	.string "What a great first pull.\p"
+	.string "I can tell it likes you\n"
+	.string "already, {PLAYER}.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait:
 	.string "PROF. BIRCH: Countless POKéMON\n"
@@ -1192,7 +1250,9 @@ Movement_BirchToGacha:
 Movement_BirchToPlayer:
 	walk_right
 	walk_right
-	walk_down
-	walk_down
-	face_down
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_in_place_faster_down
 	step_end

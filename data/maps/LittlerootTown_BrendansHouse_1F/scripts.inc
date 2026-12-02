@@ -288,10 +288,14 @@ PlayersHouse_1F_Text_IsntItNiceInHere:
 	.string "Isn't it nice in here, too?$"
 
 PlayersHouse_1F_Text_GoToBirchsLab:
-	.string "MOM: {PLAYER}, we're home!\p"
-	.string "PROF. BIRCH is waiting for you\n"
-	.string "in his LAB.\p"
-	.string "Go straight there and see him!$"
+	.string "MOM: {PLAYER}, we're home\n"
+	.string "at last!\p"
+	.string "PROF. BIRCH has been asking\n"
+	.string "about you all morning.\p"
+	.string "He says something strange is\n"
+	.string "happening to the POKéMON.\p"
+	.string "Go straight to his LAB and\n"
+	.string "see him, love!$"
 
 PlayersHouse_1F_Text_ArentYouInterestedInRoom:
 	.string "MOM: Well, {PLAYER}?\p"
