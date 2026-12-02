@@ -195,6 +195,7 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_WILDEGGDROP]                          = COMPOUND_STRING("The wild {B_BUFF1} dropped\nan EGG!\p"),
     [STRINGID_TRAINERTOKENDROP]                       = COMPOUND_STRING("You got a COMMON TOKEN!\p"),
     [STRINGID_WILDITEMDROP]                           = COMPOUND_STRING("The wild {B_BUFF1} dropped\na {B_BUFF2}!\p"),
+    [STRINGID_WILDNODROP]                             = COMPOUND_STRING("The wild {B_BUFF1} dropped\nnothing...\p"),
     [STRINGID_TRAINERITEMDROP]                        = COMPOUND_STRING("You got a {B_BUFF1}!\p"),
     [STRINGID_PKMNGREWTOLV]                         = COMPOUND_STRING("{B_BUFF1} grew to Lv. {B_BUFF2}!{WAIT_SE}\p"),
     [STRINGID_PKMNLEARNEDMOVE]                      = COMPOUND_STRING("{B_BUFF1} learned {B_BUFF2}!{WAIT_SE}\p"),
