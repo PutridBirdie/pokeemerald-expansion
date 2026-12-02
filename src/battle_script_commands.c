@@ -425,6 +425,7 @@ static void Cmd_yesnoboxlearnmove(void);
 static void Cmd_yesnoboxstoplearningmove(void);
 static void Cmd_hitanimation(void);
 static void Cmd_getmoneyreward(void);
+static void Cmd_givecommontoken(void);
 static void Cmd_updatebattlermoves(void);
 static void Cmd_swapattackerwithtarget(void);
 static void Cmd_incrementgamestat(void);
@@ -729,7 +730,7 @@ void (*const gBattleScriptingCommandsTable[])(void) =
     [B_SCR_OP_UNUSED_81]                             = Cmd_dummy,
     [B_SCR_OP_UNUSED_82]                             = Cmd_dummy,
     [B_SCR_OP_UNUSED_83]                             = Cmd_dummy,
-    [B_SCR_OP_UNUSED_84]                             = Cmd_dummy,
+    [B_SCR_OP_GIVECOMMONTOKEN]                          = Cmd_givecommontoken,
     [B_SCR_OP_UNUSED_85]                             = Cmd_dummy,
     [B_SCR_OP_UNUSED_86]                             = Cmd_dummy,
     [B_SCR_OP_UNUSED_87]                             = Cmd_dummy,
@@ -3710,6 +3711,24 @@ static void Cmd_getmoneyreward(void)
     }
 
     PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff1, 5, money);
+    gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+// Token Drop hack: give the player 1 Common Token for winning a local
+// trainer battle. Called from BattleScript_LocalBattleWonReward, which
+// only runs on a trainer win, so losing / white out never gives one.
+// Sets gBattleCommunication[MULTISTRING_CHOOSER] to 0 if the token was
+// given, 1 if the bag was full (or the battle was not won), so the
+// script can skip the "You got a token" message in that case.
+static void Cmd_givecommontoken(void)
+{
+    CMD_ARGS();
+
+    if (gBattleOutcome == B_OUTCOME_WON && AddBagItem(ITEM_COMMON_TOKEN, 1))
+        gBattleCommunication[MULTISTRING_CHOOSER] = 0;
+    else
+        gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 

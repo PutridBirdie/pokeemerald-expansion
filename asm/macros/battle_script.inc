@@ -497,6 +497,10 @@
 	.byte B_SCR_OP_GETMONEYREWARD
 	.endm
 
+	.macro givecommontoken
+	.byte B_SCR_OP_GIVECOMMONTOKEN
+	.endm
+
 	.macro updatebattlermoves battler:req
 	.byte B_SCR_OP_UPDATEBATTLERMOVES
 	.byte \battler

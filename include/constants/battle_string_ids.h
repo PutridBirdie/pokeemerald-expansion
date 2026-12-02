@@ -15,6 +15,7 @@ enum StringID
     STRINGID_TRAINER1LOSETEXT,
     STRINGID_PKMNGAINEDEXP,
     STRINGID_WILDEGGDROP, // Egg Drop hack: wild Pokemon drops an egg
+    STRINGID_TRAINERTOKENDROP, // Token Drop hack: won a trainer battle, got a Common Token
     STRINGID_PKMNGREWTOLV,
     STRINGID_PKMNLEARNEDMOVE,
     STRINGID_TRYTOLEARNMOVE1,
