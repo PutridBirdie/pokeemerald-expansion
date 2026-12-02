@@ -12,8 +12,18 @@ Route101_OnFrame:
 	.2byte 0
 
 Route101_EventScript_HideMapNamePopup::
-	setflag FLAG_HIDE_MAP_NAME_POPUP
-	setvar VAR_ROUTE101_STATE, 1
+	@ Egg Drop hack: the Route 101 rescue is removed — Mom sends the player
+	@ straight to Birch's lab, so Birch, the Zigzagoon and his bag must
+	@ never appear here, and the rescue trigger must never fire.
+	@ Skip straight to state 3 (rescue done/skipped) and hide the rescue
+	@ objects, the same as GivePokedex does in the lab. This covers the
+	@ case where the player walks to Route 101 before visiting the lab.
+	@ FLAG_HIDE_MAP_NAME_POPUP is deliberately NOT set any more —
+	@ there is no rescue cutscene to hide the map name from.
+	setvar VAR_ROUTE101_STATE, 3
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
+	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
 	end
 
 Route101_EventScript_StartBirchRescue::
