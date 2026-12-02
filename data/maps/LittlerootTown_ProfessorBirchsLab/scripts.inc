@@ -143,8 +143,12 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DeclineSeeingRival::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent::
 	lockall
+	setobjectxy LOCALID_BIRCHS_LAB_BIRCH, 4, 3
+	turnobject LOCALID_BIRCHS_LAB_BIRCH, DIR_NORTH
 	applymovement LOCALID_PLAYER, LittlerootTown_ProfessorBirchsLab_Movement_PlayerEnterLabForPokedex
-	waitmovement 0
+	waitmovement LOCALID_PLAYER
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchFromComputer
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex
 	end
 
@@ -507,10 +511,10 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex, MSGBOX_DEFAULT
 	closemessage
 	delay 30
-	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
-	delay 60
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex, MSGBOX_DEFAULT
 	closemessage
+	delay 60
+	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
 	delay 60
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToGacha
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
@@ -523,8 +527,7 @@ waitmovement LOCALID_BIRCHS_LAB_BIRCH
 delay 30
 call LittlerootTown_ProfessorBirchsLab_EventScript_RandomStarterEggPull
 delay 60
-setvar VAR_BIRCH_LAB_STATE, 5
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToPlayer
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToComputer
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	setvar VAR_BIRCH_LAB_STATE, 5
 	setvar VAR_LITTLEROOT_INTRO_STATE, 8
@@ -1237,6 +1240,20 @@ LittlerootTown_ProfessorBirchsLab_Text_ScottAboardSSTidalCall:
 	.string "we meet. I'll be waiting!\p"
 	.string "… … … … … …\n"
 	.string "… … … … … Click!$"
+
+Movement_BirchFromComputer:
+	walk_right
+	walk_right
+	walk_down
+	walk_in_place_faster_down
+	step_end
+
+Movement_BirchToComputer:
+	walk_left
+	walk_left
+	walk_up
+	walk_in_place_faster_up
+	step_end
 
 Movement_BirchToGacha:
 	walk_left
