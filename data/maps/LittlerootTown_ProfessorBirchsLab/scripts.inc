@@ -505,15 +505,23 @@ EventScript_RegisterProfBirch::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex, MSGBOX_DEFAULT
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToGacha
+	waitmovement 0
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToPlayer
+	waitmovement 0
 	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex, MSGBOX_DEFAULT
 	closemessage
 	call LittlerootTown_ProfessorBirchsLab_EventScript_RandomStarterEggPull
 	setvar VAR_BIRCH_LAB_STATE, 5
 	setvar VAR_LITTLEROOT_INTRO_STATE, 8
+	setvar VAR_ROUTE101_STATE, 3
 	setflag FLAG_SYS_POKEMON_GET
 	setflag FLAG_SYS_POKEDEX_GET
 	setflag FLAG_ADVENTURE_STARTED
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
+	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
 	setvar VAR_OLDALE_TOWN_STATE, 1
 	setvar VAR_LITTLEROOT_RIVAL_STATE, 4
 	setvar VAR_LITTLEROOT_TOWN_STATE, 3
@@ -1171,3 +1179,20 @@ LittlerootTown_ProfessorBirchsLab_Text_ScottAboardSSTidalCall:
 	.string "we meet. I'll be waiting!\p"
 	.string "… … … … … …\n"
 	.string "… … … … … Click!$"
+
+Movement_BirchToGacha:
+	walk_left
+	walk_left
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	step_end
+
+Movement_BirchToPlayer:
+	walk_right
+	walk_right
+	walk_down
+	walk_down
+	face_down
+	step_end
