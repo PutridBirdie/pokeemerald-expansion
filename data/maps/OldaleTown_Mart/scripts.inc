@@ -6,11 +6,17 @@ OldaleTown_Mart_EventScript_Clerk::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+	msgbox OldaleTown_Mart_Text_EggQuestion, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, OldaleTown_Mart_EventScript_EggSeller
 	goto_if_set FLAG_ADVENTURE_STARTED, OldaleTown_Mart_ExpandedItems
 	pokemart OldaleTown_Mart_Pokemart_Basic
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
+
+OldaleTown_Mart_Text_EggQuestion:
+	.string "I also sell POKéMON EGGS.\n"
+	.string "Want to take a look?$"
 
 	.align 2
 OldaleTown_Mart_Pokemart_Basic:
