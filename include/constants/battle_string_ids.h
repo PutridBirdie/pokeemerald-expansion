@@ -14,6 +14,7 @@ enum StringID
     // todo: make some of those names less vague: attacker/target vs pkmn, etc.
     STRINGID_TRAINER1LOSETEXT,
     STRINGID_PKMNGAINEDEXP,
+    STRINGID_WILDEGGDROP, // Egg Drop hack: wild Pokemon drops an egg
     STRINGID_PKMNGREWTOLV,
     STRINGID_PKMNLEARNEDMOVE,
     STRINGID_TRYTOLEARNMOVE1,

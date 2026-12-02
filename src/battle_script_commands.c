@@ -71,6 +71,7 @@
 #include "constants/trainers.h"
 #include "test/battle.h"
 #include "battle_util.h"
+#include "script_pokemon_util.h"
 #include "constants/pokemon.h"
 #include "config/battle.h"
 #include "data/battle_move_effects.h"
@@ -1665,6 +1666,66 @@ static enum BattlerId GetBattlerFromPlayerPartyId(enum PartySlot partyId)
     return MAX_BATTLERS_COUNT;
 }
 
+// Egg Drop hack: wild Pokemon may drop an egg of their own species.
+// Tier is decided by the species' base stat total (BST):
+//   Common     BST < 400  -> 1 in 25 (4%)
+//   Uncommon   BST 400-499 -> 1 in 50 (2%)
+//   Rare       BST 500-599 -> 1 in 100 (1%)
+//   Ultra-Rare BST 600+   -> 1 in 250 (0.4%)
+// No Luck Meter yet (unresolved) — flat rates only.
+// The egg walks to hatch (CreateEgg / ScriptGiveEgg), it does NOT
+// hatch instantly like a gacha egg.
+static u32 GetEggDropDenominator(enum Species species)
+{
+    u32 baseStatTotal = gSpeciesInfo[species].baseHP
+                      + gSpeciesInfo[species].baseAttack
+                      + gSpeciesInfo[species].baseDefense
+                      + gSpeciesInfo[species].baseSpeed
+                      + gSpeciesInfo[species].baseSpAttack
+                      + gSpeciesInfo[species].baseSpDefense;
+
+    if (baseStatTotal >= 600)
+        return 250; // Ultra-Rare
+    if (baseStatTotal >= 500)
+        return 100; // Rare
+    if (baseStatTotal >= 400)
+        return 50;  // Uncommon
+    return 25;      // Common
+}
+
+// Rolls for an egg drop from a defeated wild Pokemon. Returns TRUE if
+// an egg was given (and its message prepared), FALSE otherwise.
+// Wild battles only — never trainer, Safari, roamer, frontier, link,
+// recorded or fishing battles. Called from Cmd_getexp case 6, after
+// all EXP has been handed out.
+static bool32 TryWildEggDrop(enum Species species)
+{
+    u32 denominator;
+
+    if (species == SPECIES_NONE || species == SPECIES_EGG)
+        return FALSE;
+    if (IsTrainerBattle())
+        return FALSE;
+    if (HasAnyBattleFlags(BATTLE_TYPE_SAFARI | BATTLE_TYPE_ROAMER | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED))
+        return FALSE;
+    if (gIsFishingEncounter)
+        return FALSE;
+
+    denominator = GetEggDropDenominator(species);
+    if (RandomUniform(RNG_NONE, 1, denominator) != 1)
+        return FALSE;
+
+    // ScriptGiveEgg creates a walk-to-hatch egg and puts it in the
+    // party if there is room, otherwise in the PC. If both are full
+    // it returns MON_CANT_GIVE and no message is shown.
+    if (ScriptGiveEgg(species) == MON_CANT_GIVE)
+        return FALSE;
+
+    PREPARE_SPECIES_BUFFER(gBattleTextBuff1, species);
+    PrepareStringBattle(STRINGID_WILDEGGDROP, 0);
+    return TRUE;
+}
+
 static void Cmd_getexp(void)
 {
     CMD_ARGS(u8 battler);
@@ -1958,7 +2019,23 @@ static void Cmd_getexp(void)
     case 6: // increment instruction
         if (gBattleControllerExecFlags == 0)
         {
+            // Egg Drop hack: roll for an egg from the defeated wild
+            // Pokemon, after all EXP is handed out. Only when the
+            // fainted Pokemon was on the opponent's side.
+            if (!IsOnPlayerSide(gBattlerFainted) && TryWildEggDrop(faintedSpecies))
+            {
+                gBattleScripting.getexpState = 7; // wait for the drop message
+                break;
+            }
             // not sure why gf clears the item and ability here
+            gBattleStruct->expOrderId = 0;
+            gBattleStruct->teamGotExpMsgPrinted = FALSE;
+            gBattlescriptCurrInstr = cmd->nextInstr;
+        }
+        break;
+    case 7: // wait for the egg drop message, then advance
+        if (gBattleControllerExecFlags == 0)
+        {
             gBattleStruct->expOrderId = 0;
             gBattleStruct->teamGotExpMsgPrinted = FALSE;
             gBattlescriptCurrInstr = cmd->nextInstr;
