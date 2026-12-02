@@ -107,3 +107,62 @@ Route102_Text_RouteSignOldale:
 Route102_Text_RouteSignPetalburg:
 	.string "ROUTE 102\n"
 	.string "{LEFT_ARROW} PETALBURG CITY$"
+
+Route102_EventScript_GruntScene::
+	lock
+	faceplayer
+	msgbox Route102_Text_GruntSceneMagmaBrag, MSGBOX_DEFAULT
+	msgbox Route102_Text_GruntSceneMagmaThrow, MSGBOX_DEFAULT
+	msgbox Route102_Text_GruntSceneAquaLaugh, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_GRUNT_ROUTE102_MAGMA, Route102_Text_GruntMagmaIntro, Route102_Text_GruntMagmaDefeated
+	msgbox Route102_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_GRUNT_ROUTE102_AQUA, Route102_Text_GruntAquaIntro, Route102_Text_GruntAquaDefeated
+	setflag FLAG_ROUTE102_GRUNTS_DONE
+	msgbox Route102_Text_GruntSceneAfterBattle, MSGBOX_DEFAULT
+	release
+	end
+
+Route102_Text_GruntSceneMagmaBrag:
+	.string "TEAM MAGMA GRUNT: Look!\n"
+	.string "I got a MASTER BALL!\p"
+	.string "It can catch any POKéMON,\n"
+	.string "no matter how strong!$"
+
+Route102_Text_GruntSceneMagmaThrow:
+	.string "He throws the MASTER BALL\n"
+	.string "at a wild POKéMON!\p"
+	.string "It bounces off and rolls\n"
+	.string "away across the grass!$"
+
+Route102_Text_GruntSceneAquaLaugh:
+	.string "TEAM AQUA GRUNT: Hah!\n"
+	.string "Nice try, MAGMA!\p"
+	.string "No BALL works any more.\n"
+	.string "Not even a MASTER BALL!$"
+
+Route102_Text_GruntMagmaIntro:
+	.string "TEAM MAGMA GRUNT: Don't laugh!\n"
+	.string "I'll show you what TEAM MAGMA\p"
+	.string "can do!$"
+
+Route102_Text_GruntMagmaDefeated:
+	.string "TEAM MAGMA GRUNT: Ugh…\n"
+	.string "My perfect MASTER BALL…$"
+
+Route102_Text_GruntSceneAquaStepsIn:
+	.string "TEAM AQUA GRUNT: Heh, my turn.\n"
+	.string "Watch and learn, MAGMA!$"
+
+Route102_Text_GruntAquaIntro:
+	.string "TEAM AQUA GRUNT: My POKéMON\n"
+	.string "will crush you, kid!$"
+
+Route102_Text_GruntAquaDefeated:
+	.string "TEAM AQUA GRUNT: Argh!\n"
+	.string "Even without BALLS, you win…$"
+
+Route102_Text_GruntSceneAfterBattle:
+	.string "TEAM MAGMA GRUNT: Fine…\n"
+	.string "We'll go. But we'll be back!\p"
+	.string "TEAM AQUA GRUNT: Yeah…\n"
+	.string "No BALLS work. Weird, huh?$"
