@@ -816,7 +816,13 @@ void HandleAction_ThrowBall(void)
     gBattle_BG0_X = 0;
     gBattle_BG0_Y = 0;
     gLastUsedItem = gBallToDisplay;
-    if (!GetItemImportance(gLastUsedItem))
+    // Egg Drop hack: catching is removed — in a wild battle the ball bounces
+    // off (see Cmd_handleballthrow), so don't take it from the bag. Trainer,
+    // ghost, Safari and tutorial throws keep vanilla behaviour and are
+    // still consumed.
+    if (!GetItemImportance(gLastUsedItem)
+        && (IsTrainerBattle()
+            || HasAnyBattleFlags(BATTLE_TYPE_SAFARI | BATTLE_TYPE_GHOST | BATTLE_TYPE_CATCH_TUTORIAL)))
         RemoveBagItem(gLastUsedItem, 1);
     gBattlescriptCurrInstr = BattleScript_BallThrow;
     gCurrentActionFuncId = B_ACTION_EXEC_SCRIPT;

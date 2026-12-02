@@ -236,6 +236,14 @@ BattleScript_TrainerBallBlock::
 	waitmessage B_WAIT_TIME_LONG
 	finishaction
 
+// Egg Drop hack: catching is removed — every Poke Ball bounces off in a
+// wild battle, even a Master Ball. Battle continues after the message.
+BattleScript_BallBouncedOff::
+	waitmessage B_WAIT_TIME_LONG
+	printstring STRINGID_BALLBOUNCEDOFF
+	waitmessage B_WAIT_TIME_LONG
+	finishaction
+
 BattleScript_RunByUsingItem::
 	playse SE_FLEE
 	setbyte gBattleOutcome, B_OUTCOME_RAN

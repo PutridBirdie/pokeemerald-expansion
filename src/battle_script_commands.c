@@ -6153,9 +6153,19 @@ static void Cmd_handleballthrow(void)
         MarkBattlerForControllerExec(gBattlerAttacker);
         gBattlescriptCurrInstr = BattleScript_WallyBallThrow;
     }
+    else if (HasAnyBattleFlags(BATTLE_TYPE_SAFARI))
+    {
+        // Safari Zone catching is left as-is for now (separate cleanup job).
+        SetBallThrowShakes();
+    }
     else
     {
-        SetBallThrowShakes();
+        // Egg Drop hack: catching is removed. Every Poke Ball bounces off
+        // in a wild battle — even a Master Ball — and the ball is not
+        // consumed (see HandleAction_ThrowBall in battle_util.c).
+        BtlController_EmitBallThrowAnim(gBattlerAttacker, B_COMM_TO_CONTROLLER, BALL_TRAINER_BLOCK);
+        MarkBattlerForControllerExec(gBattlerAttacker);
+        gBattlescriptCurrInstr = BattleScript_BallBouncedOff;
     }
 }
 
