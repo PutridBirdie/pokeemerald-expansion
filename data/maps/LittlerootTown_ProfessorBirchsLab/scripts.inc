@@ -143,12 +143,14 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DeclineSeeingRival::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent::
 	lockall
+	setobjectxyperm LOCALID_BIRCHS_LAB_BIRCH, 4, 3
 	setobjectxy LOCALID_BIRCHS_LAB_BIRCH, 4, 3
 	turnobject LOCALID_BIRCHS_LAB_BIRCH, DIR_NORTH
 	applymovement LOCALID_PLAYER, LittlerootTown_ProfessorBirchsLab_Movement_PlayerEnterLabForPokedex
 	waitmovement LOCALID_PLAYER
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchFromComputer
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	copyobjectxytoperm LOCALID_BIRCHS_LAB_BIRCH
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex
 	end
 
