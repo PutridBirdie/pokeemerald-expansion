@@ -1058,6 +1058,17 @@ enum __attribute__((packed)) Item
     // ITEM_BOTTLE_CAP would renumber every item after it.
     ITEM_COMMON_TOKEN = 874,
 
+    // Egg Drop hack: evolution-crafting shards (agreed 2 Dec 2026).
+    // 10 shards -> 1 stone at the crafting NPC in the central hub.
+    // Added at the end of the enum on purpose — values are explicit
+    // and sequential, so inserting in the middle would renumber items.
+    ITEM_FIRE_SHARD = 875,
+    ITEM_WATER_SHARD = 876,
+    ITEM_THUNDER_SHARD = 877,
+    ITEM_LEAF_SHARD = 878,
+    ITEM_MOON_SHARD = 879,
+    ITEM_SUN_SHARD = 880,
+
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,
 };

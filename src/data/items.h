@@ -2656,6 +2656,110 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_BottleCap,
     },
 
+    // Egg Drop hack: evolution-crafting shards. Icon is the vanilla
+    // shard icon, recoloured per shard. Price 0 so they can't be sold.
+    [ITEM_FIRE_SHARD] =
+    {
+        .name = ITEM_NAME("Fire Shard"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Dropped by Fire-type\n"
+            "POKéMON. 10 shards\n"
+            "make a FIRE STONE."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SHARD,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_Shard,
+        .iconPalette = gItemIconPalette_RedShard,
+    },
+
+    [ITEM_WATER_SHARD] =
+    {
+        .name = ITEM_NAME("Water Shard"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Dropped by Water-type\n"
+            "POKéMON. 10 shards\n"
+            "make a WATER STONE."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SHARD,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_Shard,
+        .iconPalette = gItemIconPalette_BlueShard,
+    },
+
+    [ITEM_THUNDER_SHARD] =
+    {
+        .name = ITEM_NAME("Thunder Shard"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Dropped by Electric-\n"
+            "type POKéMON. 10 shards\n"
+            "make a THUNDERSTONE."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SHARD,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_Shard,
+        .iconPalette = gItemIconPalette_YellowShard,
+    },
+
+    [ITEM_LEAF_SHARD] =
+    {
+        .name = ITEM_NAME("Leaf Shard"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Dropped by Grass-type\n"
+            "POKéMON. 10 shards\n"
+            "make a LEAF STONE."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SHARD,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_Shard,
+        .iconPalette = gItemIconPalette_GreenShard,
+    },
+
+    [ITEM_MOON_SHARD] =
+    {
+        .name = ITEM_NAME("Moon Shard"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Dropped by Fairy- and\n"
+            "Normal-type POKéMON.\n"
+            "10 make a MOON STONE."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SHARD,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_Shard,
+        .iconPalette = gItemIconPalette_CometShard,
+    },
+
+    [ITEM_SUN_SHARD] =
+    {
+        .name = ITEM_NAME("Sun Shard"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Dropped by Grass- and\n"
+            "Fire-type POKéMON.\n"
+            "10 make a SUN STONE."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SHARD,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_Shard,
+        .iconPalette = gItemIconPalette_Star,
+    },
+
     [ITEM_NUGGET] =
     {
         .name = ITEM_NAME("Nugget"),

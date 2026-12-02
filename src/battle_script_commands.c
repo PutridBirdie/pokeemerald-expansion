@@ -1729,25 +1729,23 @@ static bool32 TryWildEggDrop(enum Species species)
 }
 
 
-// Item Drop hack: wild Pokemon may also drop an item, as a SEPARATE roll
-// from the egg drop (so one win can give an egg, an item, both, or neither).
-// This is for NPC quests later — the item must actually land in the bag.
-// Wild pool (roll 1-100, total 9%):
-//   1-6  (6%) type-matched berry (see GetTypeBerry; Oran Berry if no match)
-//   7-8  (2%) Sitrus Berry
-//   9    (1%) Super Potion
-static enum Item GetTypeBerry(enum Species species)
+// Item Drop hack: wild Pokemon may also drop a TYPE SHARD, as a
+// SEPARATE roll from the egg drop (so one win can give an egg, a shard,
+// both, or neither). Shards are for evolution crafting: take 10 of one
+// kind to the crafting NPC in the central hub to make a stone.
+// Wild pool (roll 1-100, total 9%): on a roll of 1-9 the defeated
+// Pokemon drops a shard matching its primary type (see GetTypeShard).
+static enum Item GetTypeShard(enum Species species)
 {
     switch (gSpeciesInfo[species].types[0])
     {
-    case TYPE_FIRE:     return ITEM_RAWST_BERRY;  // cures burn
-    case TYPE_WATER:    return ITEM_ASPEAR_BERRY; // cures freeze
-    case TYPE_ELECTRIC: return ITEM_CHERI_BERRY;  // cures paralysis
-    case TYPE_GRASS:    return ITEM_PECHA_BERRY;  // cures poison
-    case TYPE_POISON:   return ITEM_PECHA_BERRY;
-    case TYPE_ICE:      return ITEM_ASPEAR_BERRY;
-    case TYPE_FIGHTING: return ITEM_CHESTO_BERRY; // cures sleep
-    default:            return ITEM_ORAN_BERRY;
+    case TYPE_FIRE:     return ITEM_FIRE_SHARD;
+    case TYPE_WATER:    return ITEM_WATER_SHARD;
+    case TYPE_ELECTRIC: return ITEM_THUNDER_SHARD;
+    case TYPE_GRASS:    return ITEM_LEAF_SHARD;
+    case TYPE_FAIRY:    return ITEM_MOON_SHARD;
+    case TYPE_NORMAL:   return ITEM_MOON_SHARD;
+    default:            return ITEM_LEAF_SHARD; // types with no stone
     }
 }
 
@@ -1769,12 +1767,8 @@ static bool32 TryWildItemDrop(enum Species species)
         return FALSE;
 
     roll = RandomUniform(RNG_NONE, 1, 100);
-    if (roll <= 6)
-        item = GetTypeBerry(species);
-    else if (roll <= 8)
-        item = ITEM_SITRUS_BERRY;
-    else if (roll <= 9)
-        item = ITEM_SUPER_POTION;
+    if (roll <= 9)
+        item = GetTypeShard(species);
     else
         return FALSE;
 
@@ -3813,15 +3807,14 @@ static void Cmd_givecommontoken(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
-// Item Drop hack: give the player an item for winning a local trainer
-// battle, as a SEPARATE roll from the Common Token (so one win can give
-// a token, an item, both, or neither). Called from
+// Item Drop hack: give the player a TYPE SHARD for winning a local
+// trainer battle, as a SEPARATE roll from the Common Token (so one win
+// can give a token, a shard, both, or neither). Called from
 // BattleScript_LocalBattleWonReward, which only runs on a trainer win.
 // Trainer pool (roll 1-100, total 15% — better than the wild 9%):
-//   1-8   (8%) Super Potion
-//   9-12  (4%) Revive
-//   13-14 (2%) Rare Candy
-//   15    (1%) Nugget
+// on a roll of 1-15 the player gets one random shard (equal chance
+// Fire / Water / Thunder / Leaf / Moon / Sun). No fainted species is
+// available at battle end, so the shard cannot be type-matched here.
 // Sets gBattleCommunication[MULTISTRING_CHOOSER] to 0 if an item was
 // given (and its name prepared in gBattleTextBuff1 for the script's
 // printstring, same pattern as the money reward), 1 otherwise, so the
@@ -3841,14 +3834,19 @@ static void Cmd_givetraineritemdrop(void)
     }
 
     roll = RandomUniform(RNG_NONE, 1, 100);
-    if (roll <= 8)
-        item = ITEM_SUPER_POTION;
-    else if (roll <= 12)
-        item = ITEM_REVIVE;
-    else if (roll <= 14)
-        item = ITEM_RARE_CANDY;
-    else if (roll <= 15)
-        item = ITEM_NUGGET;
+    if (roll <= 15)
+    {
+        // One random shard, equal chance each.
+        switch (RandomUniform(RNG_NONE, 0, 5))
+        {
+        case 0:  item = ITEM_FIRE_SHARD;    break;
+        case 1:  item = ITEM_WATER_SHARD;   break;
+        case 2:  item = ITEM_THUNDER_SHARD; break;
+        case 3:  item = ITEM_LEAF_SHARD;    break;
+        case 4:  item = ITEM_MOON_SHARD;    break;
+        default: item = ITEM_SUN_SHARD;     break;
+        }
+    }
     else
     {
         gBattleCommunication[MULTISTRING_CHOOSER] = 1;
