@@ -1782,6 +1782,27 @@ static bool32 TryWildItemDrop(enum Species species)
     return TRUE;
 }
 
+// Drop feedback hack: tell the player when a defeated wild Pokemon
+// dropped NOTHING, so a silent battle always means "no drop" instead
+// of leaving them guessing. Only prepared when neither the egg roll
+// nor the shard roll gave anything. Same guards as the egg/item
+// drops: wild battles only. Called from Cmd_getexp case 6.
+static bool32 TryWildNoDropMessage(enum Species species)
+{
+    if (species == SPECIES_NONE || species == SPECIES_EGG)
+        return FALSE;
+    if (IsTrainerBattle())
+        return FALSE;
+    if (HasAnyBattleFlags(BATTLE_TYPE_SAFARI | BATTLE_TYPE_ROAMER | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED))
+        return FALSE;
+    if (gIsFishingEncounter)
+        return FALSE;
+
+    PREPARE_SPECIES_BUFFER(gBattleTextBuff1, species);
+    PrepareStringBattle(STRINGID_WILDNODROP, 0);
+    return TRUE;
+}
+
 // Slayer hack: count defeats of the exact species the hub slayer NPC
 // asked the player to hunt. VAR_SLAYER_TASK holds the target species
 // (SPECIES_NONE = no task), VAR_SLAYER_TASK_COUNT the defeats so far.
@@ -2124,6 +2145,15 @@ static void Cmd_getexp(void)
                 gBattleScripting.getexpState = 8; // wait for the item drop message
                 break;
             }
+            // Drop feedback hack: neither an egg nor a shard dropped,
+            // so say so — the player always knows the result. Only
+            // for a fainted wild Pokemon; trainer battles and the
+            // player's own faints stay silent.
+            if (!IsOnPlayerSide(gBattlerFainted) && TryWildNoDropMessage(faintedSpecies))
+            {
+                gBattleScripting.getexpState = 9; // wait for the no-drop message
+                break;
+            }
             // not sure why gf clears the item and ability here
             gBattleStruct->expOrderId = 0;
             gBattleStruct->teamGotExpMsgPrinted = FALSE;
@@ -2144,6 +2174,14 @@ static void Cmd_getexp(void)
         }
         break;
     case 8: // wait for the item drop message, then advance
+        if (gBattleControllerExecFlags == 0)
+        {
+            gBattleStruct->expOrderId = 0;
+            gBattleStruct->teamGotExpMsgPrinted = FALSE;
+            gBattlescriptCurrInstr = cmd->nextInstr;
+        }
+        break;
+    case 9: // wait for the no-drop message, then advance
         if (gBattleControllerExecFlags == 0)
         {
             gBattleStruct->expOrderId = 0;
