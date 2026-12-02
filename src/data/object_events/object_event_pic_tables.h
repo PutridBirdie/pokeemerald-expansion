@@ -1076,6 +1076,10 @@ static const struct SpriteFrameImage sPicTable_BirthIslandStone[] = {
     obj_frame_tiles(gObjectEventPic_BirthIslandStone),
 };
 
+static const struct SpriteFrameImage sPicTable_GachaMachine[] = {
+    obj_frame_tiles(gObjectEventPic_GachaMachine),
+};
+
 static const struct SpriteFrameImage sPicTable_Anabel[] = {
     overworld_ascending_frames(gObjectEventPic_Anabel, 2, 4),
 };
