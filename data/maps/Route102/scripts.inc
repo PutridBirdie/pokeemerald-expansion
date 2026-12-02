@@ -1,5 +1,44 @@
 Route102_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, Route102_OnTransition
 	.byte 0
+
+@ Show the hub guide once the grunt fight is done. He stays on Route 102
+@ afterwards as the way back to the hub (talk to him, Yes/No each time —
+@ he never auto-triggers). A "No" leaves him there to talk to again.
+@ FLAG_HUB_GUIDE_DONE only switches his dialogue to the short version.
+Route102_OnTransition::
+	goto_if_unset FLAG_ROUTE102_GRUNTS_DONE, Route102_EventScript_HideHubGuide
+	clearflag FLAG_HIDE_ROUTE102_HUB_GUIDE
+	end
+
+Route102_EventScript_HideHubGuide::
+	setflag FLAG_HIDE_ROUTE102_HUB_GUIDE
+	end
+
+Route102_EventScript_HubGuide::
+	lock
+	faceplayer
+	goto_if_set FLAG_HUB_GUIDE_DONE, Route102_EventScript_HubGuideAgain
+	msgbox Route102_Text_HubGuideIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route102_EventScript_HubGuideDecline
+	closemessage
+	setflag FLAG_HUB_GUIDE_DONE
+	warp MAP_CENTRAL_HUB, 10, 16
+	release
+	end
+
+Route102_EventScript_HubGuideAgain::
+	msgbox Route102_Text_HubGuideAgain, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route102_EventScript_HubGuideDecline
+	closemessage
+	warp MAP_CENTRAL_HUB, 10, 16
+	release
+	end
+
+Route102_EventScript_HubGuideDecline::
+	msgbox Route102_Text_HubGuideDecline, MSGBOX_DEFAULT
+	release
+	end
 
 Route102_EventScript_LittleBoy::
 	msgbox Route102_Text_ImNotVeryTall, MSGBOX_NPC
@@ -118,9 +157,29 @@ Route102_EventScript_GruntScene::
 	msgbox Route102_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
 	trainerbattle_single TRAINER_GRUNT_ROUTE102_AQUA, Route102_Text_GruntAquaIntro, Route102_Text_GruntAquaDefeated
 	setflag FLAG_ROUTE102_GRUNTS_DONE
+	@ The hub guide appears now that the grunts are beaten — he comes to
+	@ take the player to the central hub. OnTransition handles later visits.
+	clearflag FLAG_HIDE_ROUTE102_HUB_GUIDE
+	addobject LOCALID_ROUTE102_HUB_GUIDE
 	msgbox Route102_Text_GruntSceneAfterBattle, MSGBOX_DEFAULT
 	release
 	end
+
+Route102_Text_HubGuideIntro:
+	.string "You beat those grunts!\n"
+	.string "That was amazing!\p"
+	.string "There's a place you should see.\n"
+	.string "It's called the CENTRAL HUB.\p"
+	.string "Come with me — I'll take\n"
+	.string "you there right now?$"
+
+Route102_Text_HubGuideAgain:
+	.string "Want to head back to\n"
+	.string "the CENTRAL HUB?$"
+
+Route102_Text_HubGuideDecline:
+	.string "No worries! I'll be right\n"
+	.string "here when you're ready.$"
 
 Route102_Text_GruntSceneMagmaBrag:
 	.string "TEAM MAGMA GRUNT: Look!\n"

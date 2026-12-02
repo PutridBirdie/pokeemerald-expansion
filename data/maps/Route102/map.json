@@ -168,9 +168,31 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "Route102_EventScript_GruntScene",
       "flag": "FLAG_ROUTE102_GRUNTS_DONE"
+    },
+    {
+      "local_id": "LOCALID_ROUTE102_HUB_GUIDE",
+      "graphics_id": "OBJ_EVENT_GFX_MAN_1",
+      "x": 37,
+      "y": 10,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Route102_EventScript_HubGuide",
+      "flag": "FLAG_HIDE_ROUTE102_HUB_GUIDE"
     }
   ],
-  "warp_events": [],
+  "warp_events": [
+    {
+      "x": 39,
+      "y": 8,
+      "elevation": 0,
+      "dest_map": "MAP_CENTRAL_HUB",
+      "dest_warp_id": "0"
+    }
+  ],
   "coord_events": [],
   "bg_events": [
     {

@@ -1,0 +1,81 @@
+{
+  "allow_cycling": true,
+  "allow_escaping": false,
+  "allow_running": true,
+  "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
+  "bg_events": [
+    {
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "CentralHub_EventScript_HubSign",
+      "type": "sign",
+      "x": 11,
+      "y": 9
+    }
+  ],
+  "connections": [],
+  "coord_events": [],
+  "id": "MAP_CENTRAL_HUB",
+  "layout": "LAYOUT_CENTRAL_HUB",
+  "map_type": "MAP_TYPE_TOWN",
+  "music": "MUS_OLDALE",
+  "name": "CentralHub",
+  "object_events": [
+    {
+      "elevation": 3,
+      "flag": "0",
+      "graphics_id": "OBJ_EVENT_GFX_NINJA_BOY",
+      "local_id": "LOCALID_CENTRAL_HUB_SLAYER",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "script": "CentralHub_EventScript_Slayer",
+      "trainer_sight_or_berry_tree_id": "0",
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "x": 4,
+      "y": 16
+    },
+    {
+      "elevation": 3,
+      "flag": "0",
+      "graphics_id": "OBJ_EVENT_GFX_EXPERT_M",
+      "local_id": "LOCALID_CENTRAL_HUB_CRAFTER",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "script": "CentralHub_EventScript_Crafter",
+      "trainer_sight_or_berry_tree_id": "0",
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "x": 16,
+      "y": 15
+    },
+    {
+      "elevation": 3,
+      "flag": "0",
+      "graphics_id": "OBJ_EVENT_GFX_GACHA_MACHINE",
+      "local_id": "LOCALID_CENTRAL_HUB_GACHA_MACHINE",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "script": "CentralHub_EventScript_GachaCommon",
+      "trainer_sight_or_berry_tree_id": "0",
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "x": 17,
+      "y": 6
+    }
+  ],
+  "region": "REGION_HOENN",
+  "region_map_section": "MAPSEC_CENTRAL_HUB",
+  "requires_flash": false,
+  "show_map_name": true,
+  "warp_events": [
+    {
+      "dest_map": "MAP_ROUTE102",
+      "dest_warp_id": "0",
+      "elevation": 0,
+      "x": 10,
+      "y": 19
+    }
+  ],
+  "weather": "WEATHER_SUNNY"
+}
