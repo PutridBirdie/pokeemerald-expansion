@@ -105,23 +105,23 @@
 #define VAR_LOTAD_SIZE_RECORD                            0x404F
 #define VAR_LITTLEROOT_TOWN_STATE                        0x4050
 #define VAR_OLDALE_TOWN_STATE                            0x4051
-#define VAR_DEWFORD_TOWN_STATE                           0x4052 // Unused Var
+#define VAR_SLATEPORT_EGG_COMMON                           0x4052 // Mart egg hack: Slateport - today's Common pick (0 Dugtrio, 1 Golem, 2 Sandslash)
 #define VAR_LAVARIDGE_TOWN_STATE                         0x4053
 #define VAR_CURRENT_SECRET_BASE                          0x4054 // was probably allocated for VAR_FALLARBOR_TOWN_STATE at one point
-#define VAR_VERDANTURF_TOWN_STATE                        0x4055 // Unused Var
-#define VAR_PACIFIDLOG_TOWN_STATE                        0x4056 // Unused Var
+#define VAR_SLATEPORT_EGG_UNCOMMON                         0x4055 // Mart egg hack: Slateport - today's Uncommon pick (0 Donphan, 1 Marowak, 2 Hippowdon)
+#define VAR_SLATEPORT_EGG_RARE                             0x4056 // Mart egg hack: Slateport - today's Rare pick (0 Rhyperior, 1 Mamoswine, 2 Gastrodon)
 #define VAR_PETALBURG_CITY_STATE                         0x4057
 #define VAR_SLATEPORT_CITY_STATE                         0x4058
-#define VAR_MAUVILLE_CITY_STATE                          0x4059 // Unused Var
+#define VAR_SLATEPORT_EGG_SUPER                            0x4059 // Mart egg hack: Slateport - 1 if the Baxcalibur egg is in stock today (1-in-20 roll), else 0
 #define VAR_RUSTBORO_CITY_STATE                          0x405A
-#define VAR_FORTREE_CITY_STATE                           0x405B // Unused Var
-#define VAR_LILYCOVE_CITY_STATE                          0x405C // Unused Var
+#define VAR_MAUVILLE_EGG_STOCK_DAY                         0x405B // Mart egg hack: Mauville - RTC day count the current egg stock was rolled for
+#define VAR_MAUVILLE_EGG_COMMON                            0x405C // Mart egg hack: Mauville - today's Common pick (0 Tentacruel, 1 Kingler, 2 Crawdaunt)
 #define VAR_MOSSDEEP_CITY_STATE                          0x405D
 #define VAR_SOOTOPOLIS_CITY_STATE                        0x405E
-#define VAR_EVER_GRANDE_CITY_STATE                       0x405F // Unused Var
+#define VAR_MAUVILLE_EGG_UNCOMMON                          0x405F // Mart egg hack: Mauville - today's Uncommon pick (0 Starmie, 1 Probopass, 2 Steelix)
 #define VAR_ROUTE101_STATE                               0x4060
-#define VAR_ROUTE102_STATE                               0x4061 // Unused Var
-#define VAR_ROUTE103_STATE                               0x4062 // Unused Var
+#define VAR_MAUVILLE_EGG_RARE                              0x4061 // Mart egg hack: Mauville - today's Rare pick (0 Omastar, 1 Kabutops, 2 Aerodactyl)
+#define VAR_MAUVILLE_EGG_SUPER                             0x4062 // Mart egg hack: Mauville - 1 if the Goodra egg is in stock today (1-in-20 roll), else 0
 #define VAR_ROUTE104_STATE                               0x4063
 #define VAR_ROUTE105_STATE                               0x4064 // Unused Var
 #define VAR_ROUTE106_STATE                               0x4065 // Unused Var
@@ -154,7 +154,7 @@
 #define VAR_ROUTE133_STATE                               0x4080 // Unused Var
 #define VAR_ROUTE134_STATE                               0x4081 // Unused Var
 #define VAR_LITTLEROOT_HOUSES_STATE_MAY                  0x4082
-#define VAR_UNUSED_0x4083                                0x4083 // Unused Var
+#define VAR_PETALBURG_EGG_UNCOMMON                         0x4083 // Mart egg hack: Petalburg - today's Uncommon pick (0 Hariyama, 1 Cacturne, 2 Quagsire)
 #define VAR_BIRCH_LAB_STATE                              0x4084
 #define VAR_PETALBURG_GYM_STATE                          0x4085 // 0-1: Wally tutorial, 2-6: 0-4 badges, 7: Defeated Norman, 8: Rematch Norman
 #define VAR_CONTEST_HALL_STATE                           0x4086
@@ -162,13 +162,13 @@
 #define VAR_CONTEST_TYPE                                 0x4088
 #define VAR_SECRET_BASE_INITIALIZED                      0x4089
 #define VAR_CONTEST_PRIZE_PICKUP                         0x408A
-#define VAR_UNUSED_0x408B                                0x408B // Unused Var
+#define VAR_PETALBURG_EGG_RARE                             0x408B // Mart egg hack: Petalburg - today's Rare pick (0 Tyranitar, 1 Metagross, 2 Dragonite)
 #define VAR_LITTLEROOT_HOUSES_STATE_BRENDAN              0x408C
 #define VAR_LITTLEROOT_RIVAL_STATE                       0x408D
 #define VAR_BOARD_BRINEY_BOAT_STATE                      0x408E
 #define VAR_DEVON_CORP_3F_STATE                          0x408F
 #define VAR_BRINEY_HOUSE_STATE                           0x4090
-#define VAR_UNUSED_0x4091                                0x4091 // Unused Var
+#define VAR_PETALBURG_EGG_SUPER                            0x4091 // Mart egg hack: Petalburg - 1 if the Hydreigon egg is in stock today (1-in-20 roll), else 0
 #define VAR_LITTLEROOT_INTRO_STATE                       0x4092
 #define VAR_MAUVILLE_GYM_STATE                           0x4093
 #define VAR_LILYCOVE_MUSEUM_2F_STATE                     0x4094
@@ -178,20 +178,20 @@
 #define VAR_PETALBURG_WOODS_STATE                        0x4098
 #define VAR_LILYCOVE_CONTEST_LOBBY_STATE                 0x4099
 #define VAR_RUSTURF_TUNNEL_STATE                         0x409A
-#define VAR_UNUSED_0x409B                                0x409B // Unused Var
+#define VAR_RUSTBORO_EGG_STOCK_DAY                         0x409B // Mart egg hack: Rustboro - RTC day count the current egg stock was rolled for
 #define VAR_ELITE_4_STATE                                0x409C
-#define VAR_UNUSED_0x409D                                0x409D // Unused Var
+#define VAR_RUSTBORO_EGG_COMMON                            0x409D // Mart egg hack: Rustboro - today's Common pick (0 Swellow, 1 Xatu, 2 Togekiss)
 #define VAR_MOSSDEEP_SPACE_CENTER_STAIR_GUARD_STATE      0x409E
 #define VAR_MOSSDEEP_SPACE_CENTER_STATE                  0x409F
 #define VAR_SLATEPORT_HARBOR_STATE                       0x40A0
-#define VAR_UNUSED_0x40A1                                0x40A1 // Unused var
+#define VAR_RUSTBORO_EGG_UNCOMMON                          0x40A1 // Mart egg hack: Rustboro - today's Uncommon pick (0 Crobat, 1 Grumpig, 2 Clefable)
 #define VAR_SEAFLOOR_CAVERN_STATE                        0x40A2
 #define VAR_CABLE_CAR_STATION_STATE                      0x40A3
 #define VAR_SAFARI_WARP_STATE                            0x40A4 // see include/constants/safaris.h
 #define VAR_TRICK_HOUSE_BEING_WATCHED_STATE              0x40A5
 #define VAR_TRICK_HOUSE_FOUND_TRICK_MASTER               0x40A6
 #define VAR_TRICK_HOUSE_ENTRANCE_STATE                   0x40A7
-#define VAR_UNUSED_0x40A8                                0x40A8 // Unused Var
+#define VAR_RUSTBORO_EGG_RARE                              0x40A8 // Mart egg hack: Rustboro - today's Rare pick (0 Gliscor, 1 Hawlucha, 2 Sigilyph)
 #define VAR_CYCLING_CHALLENGE_STATE                      0x40A9
 #define VAR_SLATEPORT_MUSEUM_1F_STATE                    0x40AA
 #define VAR_TRICK_HOUSE_PUZZLE_1_STATE                   0x40AB
@@ -207,10 +207,10 @@
 #define VAR_TRICK_HOUSE_ENTER_FROM_CORRIDOR              0x40B5
 #define VAR_TRICK_HOUSE_PUZZLE_7_STATE_2                 0x40B6 // Leftover from RS, never set
 #define VAR_SLATEPORT_FAN_CLUB_STATE                     0x40B7
-#define VAR_UNUSED_0x40B8                                0x40B8 // Unused Var
+#define VAR_RUSTBORO_EGG_SUPER                             0x40B8 // Mart egg hack: Rustboro - 1 if the Dragapult egg is in stock today (1-in-20 roll), else 0
 #define VAR_MT_PYRE_STATE                                0x40B9
 #define VAR_NEW_MAUVILLE_STATE                           0x40BA
-#define VAR_UNUSED_0x40BB                                0x40BB // Unused Var
+#define VAR_SLATEPORT_EGG_STOCK_DAY                        0x40BB // Mart egg hack: Slateport - RTC day count the current egg stock was rolled for
 #define VAR_BRAVO_TRAINER_BATTLE_TOWER_ON                0x40BC
 #define VAR_JAGGED_PASS_ASH_WEATHER                      0x40BD
 #define VAR_GLASS_WORKSHOP_STATE                         0x40BE
@@ -242,8 +242,8 @@
 #define VAR_SOOTOPOLIS_WALLACE_STATE                     0x40D8
 #define VAR_HAS_TALKED_TO_SEAFLOOR_CAVERN_ENTRANCE_GRUNT 0x40D9
 #define VAR_REGISTER_BIRCH_STATE                         0x40DA
-#define VAR_UNUSED_0x40DB                                0x40DB // Unused Var
-#define VAR_UNUSED_0x40DC                                0x40DC // Unused Var
+#define VAR_PETALBURG_EGG_STOCK_DAY                        0x40DB // Mart egg hack: Petalburg - RTC day count the current egg stock was rolled for
+#define VAR_PETALBURG_EGG_COMMON                           0x40DC // Mart egg hack: Petalburg - today's Common pick (0 Machamp, 1 Shiftry, 2 Whiscash)
 #define VAR_GIFT_PICHU_SLOT                              0x40DD
 #define VAR_GIFT_UNUSED_1                                0x40DE // Var is written to, but never read
 #define VAR_GIFT_UNUSED_2                                0x40DF // Var is written to, but never read
