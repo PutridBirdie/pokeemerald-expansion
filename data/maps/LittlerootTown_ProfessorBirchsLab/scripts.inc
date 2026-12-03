@@ -536,9 +536,6 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs, MSGBOX_DEFAULT
 	closemessage
 	delay 30
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainEggTiers, MSGBOX_DEFAULT
-	closemessage
-	delay 30
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls, MSGBOX_DEFAULT
 	closemessage
 	delay 30
@@ -996,13 +993,6 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped:
 LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex:
 	.string "{PLAYER} received the POKéDEX!$"
 
-LittlerootTown_ProfessorBirchsLab_Text_ExplainEggTiers:
-	.string "Every egg has a tier.\n"
-	.string "Common, Uncommon, Rare,\p"
-	.string "and Ultra-Rare. The rarer\n"
-	.string "the egg, the tougher the\p"
-	.string "POKéMON inside. Usually.$"
-
 LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls:
 	.string "The POKéMON aren't right.\n"
 	.string "Something is wrong with them.\p"
@@ -1015,10 +1005,7 @@ LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs:
 	.string "That's how you get POKéMON.\p"
 	.string "Beat one in battle, and it\n"
 	.string "may drop an egg.\p"
-	.string "Or buy one at the POKéMART.\n"
-	.string "Gacha eggs hatch right away.\p"
-	.string "Mart eggs, you have to\n"
-	.string "walk to hatch.$"
+	.string "Or buy one at the POKéMART.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ExplainMissing:
 	.string "Train them. Battle the GYMS.\n"
