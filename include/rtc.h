@@ -32,6 +32,7 @@ void RtcInitLocalTimeOffset(s32 hour, s32 minute);
 void RtcCalcLocalTimeOffset(s32 days, s32 hours, s32 minutes, s32 seconds);
 void CalcTimeDifference(struct Time *result, struct Time *t1, struct Time *t2);
 u32 RtcGetLocalDayCount(void);
+u16 GetLocalDayCount(void); // Mart egg hack: special returning today's RTC day count
 void FormatDecimalTimeWithoutSeconds(u8 *dest, s8 hour, s8 minute, bool32 is24Hour);
 u16 GetFullYear(void);
 enum Month GetMonth(void);
