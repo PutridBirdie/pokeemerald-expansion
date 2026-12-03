@@ -6,17 +6,37 @@ OldaleTown_Mart_EventScript_Clerk::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
-	msgbox OldaleTown_Mart_Text_EggQuestion, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, OldaleTown_Mart_EventScript_EggSeller
+	dynmultipush OldaleTown_Mart_Text_ClerkChoiceItems, 0
+	dynmultipush OldaleTown_Mart_Text_ClerkChoiceEggs, 1
+	dynmultipush OldaleTown_Mart_Text_ClerkChoiceLeave, 2
+	dynmultistack 0, 3, FALSE, 3, 0, 0, DYN_MULTICHOICE_CB_NONE
+	switch VAR_RESULT
+	case 0, OldaleTown_Mart_EventScript_ClerkShop
+	case 1, OldaleTown_Mart_EventScript_EggSeller
+	case 2, OldaleTown_Mart_EventScript_ClerkLeave
+	case MULTI_B_PRESSED, OldaleTown_Mart_EventScript_ClerkLeave
+	end
+
+OldaleTown_Mart_EventScript_ClerkShop::
 	goto_if_set FLAG_ADVENTURE_STARTED, OldaleTown_Mart_ExpandedItems
 	pokemart OldaleTown_Mart_Pokemart_Basic
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
 
-OldaleTown_Mart_Text_EggQuestion:
-	.string "I also sell POKéMON EGGS.\n"
-	.string "Want to take a look?$"
+OldaleTown_Mart_EventScript_ClerkLeave::
+	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_Mart_Text_ClerkChoiceItems:
+	.string "BUY ITEMS$"
+
+OldaleTown_Mart_Text_ClerkChoiceEggs:
+	.string "BUY EGGS$"
+
+OldaleTown_Mart_Text_ClerkChoiceLeave:
+	.string "LEAVE$"
 
 	.align 2
 OldaleTown_Mart_Pokemart_Basic:
