@@ -6475,19 +6475,18 @@ static void Cmd_trysetcaughtmondexflags(void)
 {
     CMD_ARGS(const u8 *failInstr);
 
-    struct Pokemon *caughtMon = GetBattlerMon(GetCatchingBattler());
-    enum Species species = GetMonData(caughtMon, MON_DATA_SPECIES);
-    u32 personality = GetMonData(caughtMon, MON_DATA_PERSONALITY);
-
-    if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_CAUGHT))
-    {
-        gBattlescriptCurrInstr = cmd->failInstr;
-    }
-    else
-    {
-        HandleSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_SET_CAUGHT, personality);
-        gBattlescriptCurrInstr = cmd->nextInstr;
-    }
+    // Egg Drop hack: catching is impossible, so a caught Pokemon must never
+    // count as caught in the Pokedex. A species only counts as caught when
+    // one of its eggs hatches (AddHatchedMonToParty in egg_hatch.c), when a
+    // Pokemon is given by a script (GiveMon in pokemon.c, e.g. the lab gacha
+    // pull), or when one evolves (evolution_scene.c). This is the single
+    // choke point for battle-catch Dex flags — wild balls already bounce
+    // off, but Safari Zone catches still reach BattleScript_SuccessBallThrow
+    // and would set the flag here — so always take the "already caught"
+    // path (failInstr = BattleScript_TryNicknameCaughtMon), which skips the
+    // "POKeMON data was added to the POKeDEX" message. The caught mon still
+    // joins the party via givecaughtmon as normal.
+    gBattlescriptCurrInstr = cmd->failInstr;
 }
 
 static void Cmd_displaydexinfo(void)
