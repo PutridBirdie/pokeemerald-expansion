@@ -630,6 +630,16 @@ static u32 CalculateFishingBiteOdds(u32 rod, bool32 isStickyHold)
     if (rod == SUPER_ROD)
         odds = FISHING_SUPER_ROD_ODDS;
 
+    // Egg Drop hack: rod luck raises the chance of getting a bite at all —
+    // Old Rod +5%, Good Rod +10%, Super Rod +15% (Brodie, 3 Dec 2026).
+    // It no longer upgrades the hooked Pokemon (that mechanic is removed).
+    if (rod == OLD_ROD)
+        odds += 5;
+    if (rod == GOOD_ROD)
+        odds += 10;
+    if (rod == SUPER_ROD)
+        odds += 15;
+
     odds += CalculateFishingFollowerBoost();
     odds += CalculateFishingProximityBoost();
     odds += CalculateFishingTimeOfDayBoost();

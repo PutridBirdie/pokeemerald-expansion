@@ -568,96 +568,11 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum WildPok
     return TRUE;
 }
 
-// Fishing luck hack: better rods have a chance to upgrade the hooked Pokemon
-// to a rarer water species, one BST tier up (Common <400, Uncommon 400-499,
-// Rare 500-599). Chances: Old Rod 5%, Good Rod 10%,
-// Super Rod 15% (capped at 15% — Brodie, 3 Dec 2026). The level rolled for
-// the original pick is kept. Only Pokemon you would naturally catch fishing
-// can be hooked — there is no Ultra-Rare tier here, because every 600+
-// water species is a legendary, and legendaries can never be hooked
-// (Brodie, 3 Dec 2026), so Rare hooks never upgrade.
-static const enum Species sFishingLuckUncommon[] =
-{
-    SPECIES_SEAKING,
-    SPECIES_OCTILLERY,
-    SPECIES_WHISCASH,
-    SPECIES_CRAWDAUNT,
-    SPECIES_HUNTAIL,
-    SPECIES_GOREBYSS,
-    SPECIES_PELIPPER,
-    SPECIES_KINGLER,
-    SPECIES_SEADRA,
-    SPECIES_QWILFISH,
-    SPECIES_CORSOLA,
-    SPECIES_MANTINE,
-    SPECIES_RELICANTH,
-};
-
-static const enum Species sFishingLuckRare[] =
-{
-    SPECIES_GYARADOS,
-    SPECIES_LAPRAS,
-    SPECIES_MILOTIC,
-    SPECIES_CLOYSTER,
-    SPECIES_STARMIE,
-    SPECIES_KINGDRA,
-    SPECIES_WALREIN,
-    SPECIES_SWAMPERT,
-    SPECIES_FERALIGATR,
-    SPECIES_BLASTOISE,
-    SPECIES_EMPOLEON,
-    SPECIES_SAMUROTT,
-    SPECIES_GRENINJA,
-    SPECIES_PRIMARINA,
-    SPECIES_INTELEON,
-};
-
-static u32 GetFishingSpeciesBaseStatTotal(enum Species species)
-{
-    return gSpeciesInfo[species].baseHP
-         + gSpeciesInfo[species].baseAttack
-         + gSpeciesInfo[species].baseDefense
-         + gSpeciesInfo[species].baseSpeed
-         + gSpeciesInfo[species].baseSpAttack
-         + gSpeciesInfo[species].baseSpDefense;
-}
-
-static enum Species TryUpgradeFishingSpecies(u8 rod, enum Species species)
-{
-    u32 luckChance, baseStatTotal;
-
-    switch (rod)
-    {
-    case OLD_ROD:
-        luckChance = 5;
-        break;
-    case GOOD_ROD:
-        luckChance = 10;
-        break;
-    case SUPER_ROD:
-    default:
-        luckChance = 15;
-        break;
-    }
-
-    if (RandomUniform(RNG_FISHING_BITE, 1, 100) > luckChance)
-        return species;
-
-    baseStatTotal = GetFishingSpeciesBaseStatTotal(species);
-    if (baseStatTotal < 400)
-        return sFishingLuckUncommon[RandomUniform(RNG_FISHING_BITE, 0, ARRAY_COUNT(sFishingLuckUncommon) - 1)];
-    if (baseStatTotal < 500)
-        return sFishingLuckRare[RandomUniform(RNG_FISHING_BITE, 0, ARRAY_COUNT(sFishingLuckRare) - 1)];
-    return species;
-}
-
 static u16 GenerateFishingWildMon(const struct WildPokemonInfo *wildMonInfo, u8 rod)
 {
     u8 wildMonIndex = ChooseWildMonIndex_Fishing(rod);
     enum Species wildMonSpecies = wildMonInfo->wildPokemon[wildMonIndex].species;
     u8 level = ChooseWildMonLevel(wildMonInfo->wildPokemon, wildMonIndex, WILD_AREA_FISHING);
-
-    wildMonSpecies = TryUpgradeFishingSpecies(rod, wildMonSpecies);
 
     UpdateChainFishingStreak();
     CreateWildMon(wildMonSpecies, level);
