@@ -285,6 +285,15 @@ LittlerootTown_ProfessorBirchsLab_Movement_PlayerEnterLabForJohtoStarter:
 LittlerootTown_ProfessorBirchsLab_EventScript_Aide::
 	lock
 	faceplayer
+	@ Egg Drop hack: before the starter pull, the aide points the
+	@ player at the gacha instead of his usual lines — the player
+	@ has no POKéMON yet, and shouldn't be heading out the door.
+	goto_if_set FLAG_LAB_STARTER_GACHA_USED, LittlerootTown_ProfessorBirchsLab_EventScript_AideNormal
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideGoPullGacha, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_AideNormal::
 	goto_if_ge VAR_BIRCH_LAB_STATE, 3, LittlerootTown_ProfessorBirchsLab_EventScript_AideReceivedStarter
 	goto_if_set FLAG_BIRCH_AIDE_MET, LittlerootTown_ProfessorBirchsLab_EventScript_AideAlreadyMet
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork, MSGBOX_DEFAULT
@@ -300,6 +309,30 @@ LittlerootTown_ProfessorBirchsLab_EventScript_AideAlreadyMet::
 LittlerootTown_ProfessorBirchsLab_EventScript_AideReceivedStarter::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo, MSGBOX_DEFAULT
 	release
+	end
+
+@ Egg Drop hack: the player can't leave the lab before pulling the
+@ starter gacha — the aide stops them at the door. Fires on the
+@ tiles just inside the door (6,11) and (7,11), gated on the intro
+@ being done (VAR_LITTLEROOT_INTRO_STATE == 8, set at the end of
+@ GivePokedex and never changed after). The flag check makes it
+@ fully inert once the pull is done, so leaving works normally
+@ afterwards. The aide just turns to face the player and calls out
+@ from where he stands, then the player is walked one step back up.
+LittlerootTown_ProfessorBirchsLab_EventScript_StopAtDoor::
+	lockall
+	goto_if_set FLAG_LAB_STARTER_GACHA_USED, LittlerootTown_ProfessorBirchsLab_EventScript_StopAtDoorEnd
+	applymovement LOCALID_BIRCHS_LAB_AIDE, Common_Movement_FacePlayer
+	waitmovement LOCALID_BIRCHS_LAB_AIDE
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideStopAtDoor, MSGBOX_DEFAULT
+	closemessage
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkUp
+	waitmovement 0
+	releaseall
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_StopAtDoorEnd::
+	releaseall
 	end
 
 @ Egg Drop hack: the Johto starter balls are disabled. The objects are hidden
@@ -1082,6 +1115,18 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo:
 	.string "and distribution of POKéMON.\p"
 	.string "The PROF enjoys {RIVAL}'s help, too.\n"
 	.string "There's a lot of love there.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideStopAtDoor:
+	.string "Hold it! Where do you think\n"
+	.string "you're going?\p"
+	.string "Out there with no POKéMON?\n"
+	.string "You'd be in trouble out there!\p"
+	.string "Go on, give that gacha a pull\n"
+	.string "first. You've got a TOKEN.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideGoPullGacha:
+	.string "That gacha's ready when you are.\n"
+	.string "Give it a pull, then you can go.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon:
 	.string "PROF. BIRCH: So, {PLAYER}{KUN}.\p"
