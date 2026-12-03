@@ -162,6 +162,52 @@ static const struct QuestLogEntry sQuestLogEntries[] =
         .progressId = ITEM_THUNDER_SHARD,
         .progressTarget = 3,
     },
+    // Unique one-time area quests (state vars 0x4113-0x4116: 0 not
+    // offered, 1 active, 2 done).
+    {
+        .name = COMPOUND_STRING("Hatch the Lotad Egg"),
+        .stateVar = VAR_MIRE_HATCH_QUEST,
+        .stateMode = QUEST_STATE_VAR_EQUALS,
+        .stateActive = 1,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    {
+        .name = COMPOUND_STRING("Deliver Sun Shards"),
+        .stateVar = VAR_QUARRY_DELIVERY_QUEST,
+        .stateMode = QUEST_STATE_VAR_EQUALS,
+        .stateActive = 1,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_BAG_ITEM,
+        .progressId = ITEM_SUN_SHARD,
+        .progressTarget = 3,
+    },
+    {
+        .name = COMPOUND_STRING("Find the Feebas Egg"),
+        .stateVar = VAR_COVES_FEEBAS_QUEST,
+        .stateMode = QUEST_STATE_VAR_EQUALS,
+        .stateActive = 1,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_EGG,
+        .progressId = SPECIES_FEEBAS,
+        .progressTarget = 1,
+    },
+    {
+        .name = COMPOUND_STRING("Beat Electivire with 2"),
+        .stateVar = VAR_RIDGE_REMATCH_QUEST,
+        .stateMode = QUEST_STATE_VAR_EQUALS,
+        .stateActive = 1,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
 };
 
 #define QUEST_LOG_COUNT (ARRAY_COUNT(sQuestLogEntries))

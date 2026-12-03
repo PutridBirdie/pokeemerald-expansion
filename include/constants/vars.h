@@ -299,8 +299,12 @@
 #define VAR_RIDGE_FLOOR                                   0x4110 // Ridge dungeon hack: current dungeon floor (1-25, 0 = not in dungeon)
 #define VAR_RIDGE_FLOOR_COUNT                             0x4111 // Ridge dungeon hack: trainers beaten on the current floor (0-9)
 #define VAR_RIDGE_FLOOR_BOSS                              0x4112 // Ridge dungeon hack: 1 if the floor boss (Electivire) is beaten
+#define VAR_MIRE_HATCH_QUEST                             0x4113 // Unique quest: Mire herbalist's Lotad egg (0 not offered, 1 active, 2 done)
+#define VAR_QUARRY_DELIVERY_QUEST                        0x4114 // Unique quest: Quarry potter's Lavaridge delivery (0 not offered, 1 active, 2 done)
+#define VAR_COVES_FEEBAS_QUEST                           0x4115 // Unique quest: Coves fisher's Feebas egg (0 not offered, 1 active, 2 done)
+#define VAR_RIDGE_REMATCH_QUEST                          0x4116 // Unique quest: Ridge kid's 2-mon Electivire rematch (0 not offered, 1 active, 2 done)
 
-#define VARS_END                                         0x4112
+#define VARS_END                                         0x4116
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
 // FRLG vars

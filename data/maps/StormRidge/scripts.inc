@@ -31,13 +31,21 @@ StormRidge_OnFrame:
 	map_script_2 VAR_TEMP_3, 0, StormRidge_EventScript_QuestMarker
 	.2byte 0
 
-@ Quest marker — a "!" bubble over the lamp-keeper while
-@ FLAG_RIDGE_QUEST_ACCEPTED is unset (quest not yet taken) or
-@ the player holds fewer than 3 THUNDER SHARDS, a "?" when the
-@ flag is set and the player holds 3+ (ready to hand in). Same
+@ Quest marker — one OnFrame script handles BOTH NPCs, on the same
+@ 120-frame pulse (VAR_TEMP_4 timer, unchanged). Lamp-keeper logic
+@ is unchanged: a "!" bubble while FLAG_RIDGE_QUEST_ACCEPTED is
+@ unset (quest not yet taken) or the player holds fewer than
+@ 3 THUNDER SHARDS, a "?" when the flag is set and the player holds
+@ 3+ (ready to hand in). The quest repeats, so there is no "done"
+@ state. After the lamp-keeper bubble, the kid is checked: "!"
+@ when the rematch quest is not yet taken (VAR_RIDGE_REMATCH_QUEST
+@ == 0) and the boss has been beaten at least once
+@ (FLAG_RIDGE_BOSS_BEATEN set); "?" when the quest is active
+@ (var == 1) and the rematch is won (FLAG_RIDGE_REMATCH_WON set);
+@ nothing otherwise — before the first boss win, while the quest
+@ is active but unwon, and after it is done (var == 2). Same
 @ pulsing pattern as Oldale (a6a700cc): the bubble only lasts
-@ ~1 second, so this OnFrame script re-shows it every 120
-@ frames. The quest repeats, so there is no "done" state.
+@ ~1 second, so this OnFrame script re-shows it every 120 frames.
 StormRidge_EventScript_QuestMarker::
 	addvar VAR_TEMP_4, 1
 	goto_if_lt VAR_TEMP_4, 120, StormRidge_EventScript_QuestMarkerEnd
@@ -46,6 +54,7 @@ StormRidge_EventScript_QuestMarker::
 
 StormRidge_EventScript_QuestMarkerExclaim::
 	applymovement LOCALID_STORM_RIDGE_LAMP_KEEPER, Common_Movement_ExclamationMark
+	goto StormRidge_EventScript_QuestMarkerKid
 	end
 
 StormRidge_EventScript_QuestMarkerCheck::
@@ -56,6 +65,19 @@ StormRidge_EventScript_QuestMarkerCheck::
 
 StormRidge_EventScript_QuestMarkerQuestion::
 	applymovement LOCALID_STORM_RIDGE_LAMP_KEEPER, Common_Movement_QuestionMark
+	goto StormRidge_EventScript_QuestMarkerKid
+	end
+
+StormRidge_EventScript_QuestMarkerKid::
+	goto_if_eq VAR_RIDGE_REMATCH_QUEST, 2, StormRidge_EventScript_QuestMarkerEnd
+	goto_if_eq VAR_RIDGE_REMATCH_QUEST, 1, StormRidge_EventScript_QuestMarkerKidActive
+	goto_if_unset FLAG_RIDGE_BOSS_BEATEN, StormRidge_EventScript_QuestMarkerEnd
+	applymovement LOCALID_STORM_RIDGE_STORM_WATCHER, Common_Movement_ExclamationMark
+	end
+
+StormRidge_EventScript_QuestMarkerKidActive::
+	goto_if_unset FLAG_RIDGE_REMATCH_WON, StormRidge_EventScript_QuestMarkerEnd
+	applymovement LOCALID_STORM_RIDGE_STORM_WATCHER, Common_Movement_QuestionMark
 	end
 
 StormRidge_EventScript_QuestMarkerEnd::
@@ -125,6 +147,12 @@ StormRidge_EventScript_QuestNoRoom::
 @ and the ridge feels different. He did not see it clearly, names
 @ nobody, explains nothing.
 @ (Pattern: OldaleTown_EventScript_WestWatcher.)
+@ Rematch quest (one-time, offered ONLY in his after branch): he
+@ dares the player to beat the ELECTIVIRE again with only two
+@ POKéMON in the party. State in VAR_RIDGE_REMATCH_QUEST: 0 not
+@ offered, 1 active, 2 done. FLAG_RIDGE_REMATCH_WON is set by the
+@ floor boss-win script when the quest is active. Reward, paid
+@ here: 1 RARE TOKEN + 2 THUNDER SHARDS, bag space checked first.
 StormRidge_EventScript_RidgeKid::
 	lock
 	faceplayer
@@ -134,7 +162,40 @@ StormRidge_EventScript_RidgeKid::
 	end
 
 StormRidge_EventScript_RidgeKidAfter::
+	goto_if_eq VAR_RIDGE_REMATCH_QUEST, 2, StormRidge_EventScript_RidgeKidDone
+	goto_if_eq VAR_RIDGE_REMATCH_QUEST, 1, StormRidge_EventScript_RidgeKidActive
+	msgbox StormRidge_Text_RidgeKidRematchOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, StormRidge_EventScript_RidgeKidDone
+	setvar VAR_RIDGE_REMATCH_QUEST, 1
+	msgbox StormRidge_Text_RidgeKidRematchAccepted, MSGBOX_DEFAULT
+	release
+	end
+
+StormRidge_EventScript_RidgeKidDone::
 	msgbox StormRidge_Text_RidgeKidAfter, MSGBOX_DEFAULT
+	release
+	end
+
+StormRidge_EventScript_RidgeKidActive::
+	goto_if_set FLAG_RIDGE_REMATCH_WON, StormRidge_EventScript_RidgeKidReward
+	msgbox StormRidge_Text_RidgeKidRematchReminder, MSGBOX_DEFAULT
+	release
+	end
+
+StormRidge_EventScript_RidgeKidReward::
+	checkitemspace ITEM_RARE_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, StormRidge_EventScript_RidgeKidNoRoom
+	checkitemspace ITEM_THUNDER_SHARD, 2
+	goto_if_eq VAR_RESULT, FALSE, StormRidge_EventScript_RidgeKidNoRoom
+	giveitem ITEM_RARE_TOKEN
+	giveitem ITEM_THUNDER_SHARD, 2
+	setvar VAR_RIDGE_REMATCH_QUEST, 2
+	msgbox StormRidge_Text_RidgeKidRematchThanks, MSGBOX_DEFAULT
+	release
+	end
+
+StormRidge_EventScript_RidgeKidNoRoom::
+	msgbox StormRidge_Text_RidgeKidRematchNoRoom, MSGBOX_DEFAULT
 	release
 	end
 
@@ -303,3 +364,26 @@ StormRidge_Text_RidgeKidBefore:
 StormRidge_Text_RidgeKidAfter:
 	.string "The ELECTIVIRE is gone!\n"
 	.string "You beat it? That was amazing!$"
+
+StormRidge_Text_RidgeKidRematchOffer:
+	.string "Beat the ELECTIVIRE again\n"
+	.string "with only two POKéMON?$"
+
+StormRidge_Text_RidgeKidRematchAccepted:
+	.string "Yes! Two POKéMON, no more!\p"
+	.string "Show the ELECTIVIRE what\n"
+	.string "two friends can do!$"
+
+StormRidge_Text_RidgeKidRematchReminder:
+	.string "Remember, only two POKéMON\n"
+	.string "against the ELECTIVIRE!$"
+
+StormRidge_Text_RidgeKidRematchThanks:
+	.string "Just two POKéMON, and\n"
+	.string "you still won! Take these.\p"
+	.string "1 RARE TOKEN and\n"
+	.string "2 THUNDER SHARDS!$"
+
+StormRidge_Text_RidgeKidRematchNoRoom:
+	.string "Your BAG is full!\n"
+	.string "Make some room first.$"

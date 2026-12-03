@@ -32,26 +32,48 @@ TidalCoves_OnFrame:
 	map_script_2 VAR_TEMP_3, 0, TidalCoves_EventScript_QuestMarker
 	.2byte 0
 
-@ Quest marker — a "!" bubble over the sailor when the
-@ player holds fewer than 3 WATER SHARDS, a "?" when holding
-@ 3+ (ready to hand in). Same pulsing pattern as Oldale
-@ (a6a700cc): the bubble only lasts ~1 second, so this OnFrame
-@ script re-shows it every 120 frames. The quest is repeatable
-@ and stateless, so there is no "done" state — it re-offers
-@ after every hand-in.
+@ Quest marker — one OnFrame script for BOTH quest NPCs, on the
+@ same 120-frame pulse (timer untouched). The bubble only lasts
+@ ~1 second, so this re-shows it every 120 frames. Same pulsing
+@ pattern as Oldale (a6a700cc).
+@ Sailor (unchanged): "!" when the player holds fewer than
+@ 3 WATER SHARDS, "?" when holding 3+ (ready to hand in).
+@ The sailor quest is repeatable and stateless, so there is no
+@ "done" state — it re-offers after every hand-in.
+@ Fisher: "!" while the Feebas quest is unoffered
+@ (VAR_COVES_FEEBAS_QUEST == 0), "?" while it is active
+@ (== 1) and the player carries a FEEBAS EGG, nothing once
+@ it is done (== 2).
 TidalCoves_EventScript_QuestMarker::
 	addvar VAR_TEMP_4, 1
 	goto_if_lt VAR_TEMP_4, 120, TidalCoves_EventScript_QuestMarkerEnd
 	setvar VAR_TEMP_4, 0
+	@ --- Sailor ---
 	checkitem ITEM_WATER_SHARD, 3
-	goto_if_eq VAR_RESULT, TRUE, TidalCoves_EventScript_QuestMarkerQuestion
-
-TidalCoves_EventScript_QuestMarkerExclaim::
+	goto_if_eq VAR_RESULT, TRUE, TidalCoves_EventScript_QuestMarkerSailorQuestion
 	applymovement LOCALID_TIDAL_COVES_SAILOR, Common_Movement_ExclamationMark
+	goto TidalCoves_EventScript_QuestMarkerFisher
+
+TidalCoves_EventScript_QuestMarkerSailorQuestion::
+	applymovement LOCALID_TIDAL_COVES_SAILOR, Common_Movement_QuestionMark
+
+TidalCoves_EventScript_QuestMarkerFisher::
+	goto_if_eq VAR_COVES_FEEBAS_QUEST, 0, TidalCoves_EventScript_QuestMarkerFisherExclaim
+	goto_if_eq VAR_COVES_FEEBAS_QUEST, 1, TidalCoves_EventScript_QuestMarkerFisherCheck
 	end
 
-TidalCoves_EventScript_QuestMarkerQuestion::
-	applymovement LOCALID_TIDAL_COVES_SAILOR, Common_Movement_QuestionMark
+TidalCoves_EventScript_QuestMarkerFisherExclaim::
+	applymovement LOCALID_TIDAL_COVES_FISHER, Common_Movement_ExclamationMark
+	end
+
+TidalCoves_EventScript_QuestMarkerFisherCheck::
+	setvar VAR_0x8004, SPECIES_FEEBAS
+	specialvar VAR_RESULT, CheckPartyHasSpeciesEgg
+	goto_if_eq VAR_RESULT, TRUE, TidalCoves_EventScript_QuestMarkerFisherQuestion
+	end
+
+TidalCoves_EventScript_QuestMarkerFisherQuestion::
+	applymovement LOCALID_TIDAL_COVES_FISHER, Common_Movement_QuestionMark
 	end
 
 TidalCoves_EventScript_QuestMarkerEnd::
@@ -68,14 +90,159 @@ TidalCoves_Text_DungeonSign:
 	.string "Beat 9 trainers, then the\n"
 	.string "GYARADOS, to climb higher.$"
 
-@ Fisher NPC: one hearsay line only. No mechanics, no Eclipse.
+@ Fisher NPC (b): the FEEBAS quest, one-time, NOT repeatable.
+@ The rarest ask of the four area quests, hence the RARE TOKEN.
+@ Tracked by VAR_COVES_FEEBAS_QUEST (0x4115, defined in vars.h):
+@ 0 = not offered, 1 = accepted, 2 = done.
+@ State 0: offer (YESNO), building on his hearsay line; decline
+@ shows the hearsay line. State 1: check for a FEEBAS EGG with
+@ CheckPartyHasSpeciesEgg, then the Oldale Q2 egg hand-in pattern
+@ (ChoosePartyMon / IsSelectedMonEgg / GetSelectedMonNicknameAndSpecies
+@ switch / RemoveSelectedPartyMon) to take exactly that egg.
+@ Bag space for BOTH rewards is checked before the egg is taken.
+@ State 2: one short done line. No Eclipse, no mechanics lecture.
 @ Stands at (18, 10) on the sand, facing up at the pool.
 TidalCoves_EventScript_Fisher::
 	lock
 	faceplayer
+	goto_if_eq VAR_COVES_FEEBAS_QUEST, 0, TidalCoves_EventScript_FisherOffer
+	goto_if_eq VAR_COVES_FEEBAS_QUEST, 1, TidalCoves_EventScript_FisherCheck
+	msgbox TidalCoves_Text_FisherDone, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_FisherOffer::
+	msgbox TidalCoves_Text_FisherOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TidalCoves_EventScript_FisherDecline
+	setvar VAR_COVES_FEEBAS_QUEST, 1
+	msgbox TidalCoves_Text_FisherAccepted, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_FisherDecline::
 	msgbox TidalCoves_Text_Fisher, MSGBOX_DEFAULT
 	release
 	end
+
+TidalCoves_EventScript_FisherCheck::
+	setvar VAR_0x8004, SPECIES_FEEBAS
+	specialvar VAR_RESULT, CheckPartyHasSpeciesEgg
+	goto_if_eq VAR_RESULT, FALSE, TidalCoves_EventScript_FisherReminder
+	specialvar VAR_RESULT, CountPartyEggs
+	goto_if_eq VAR_RESULT, 0, TidalCoves_EventScript_FisherReminder
+	msgbox TidalCoves_Text_FisherChooseEgg, MSGBOX_DEFAULT
+	special ChoosePartyMon
+	goto_if_ge VAR_0x8004, PARTY_SIZE, TidalCoves_EventScript_FisherCancelled
+	copyvar VAR_TEMP_2, VAR_0x8004
+	special IsSelectedMonEgg
+	goto_if_eq VAR_RESULT, FALSE, TidalCoves_EventScript_FisherNotEgg
+	getpartysize
+	goto_if_eq VAR_RESULT, 1, TidalCoves_EventScript_FisherOnlyMon
+	specialvar VAR_RESULT, GetSelectedMonNicknameAndSpecies
+	switch VAR_RESULT
+	case SPECIES_FEEBAS, TidalCoves_EventScript_FisherReward
+	msgbox TidalCoves_Text_FisherWrongEgg, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_FisherReminder::
+	msgbox TidalCoves_Text_FisherReminder, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_FisherCancelled::
+	msgbox TidalCoves_Text_FisherCancelled, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_FisherNotEgg::
+	msgbox TidalCoves_Text_FisherNotEgg, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_FisherOnlyMon::
+	msgbox TidalCoves_Text_FisherOnlyMon, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_FisherReward::
+	@ Bag space for BOTH rewards is checked BEFORE the egg
+	@ is taken, so a full bag keeps the egg and the quest
+	@ stays active (var stays 1).
+	checkitemspace ITEM_RARE_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, TidalCoves_EventScript_FisherNoRoom
+	checkitemspace ITEM_WATER_SHARD, 3
+	goto_if_eq VAR_RESULT, FALSE, TidalCoves_EventScript_FisherNoRoom
+	copyvar VAR_0x8004, VAR_TEMP_2
+	special RemoveSelectedPartyMon
+	giveitem ITEM_RARE_TOKEN
+	giveitem ITEM_WATER_SHARD, 3
+	setvar VAR_COVES_FEEBAS_QUEST, 2
+	msgbox TidalCoves_Text_FisherThanks, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_FisherNoRoom::
+	msgbox TidalCoves_Text_FisherNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+@ NOTE: TidalCoves_Text_Fisher was referenced by the old fisher
+@ script but never defined anywhere in the repo — this defines it
+@ with his original hearsay line, used as the decline line.
+TidalCoves_Text_Fisher:
+	.string "They say a FEEBAS hides in\n"
+	.string "one pool here. Just one.$"
+
+TidalCoves_Text_FisherOffer:
+	.string "They say a FEEBAS hides in\n"
+	.string "one pool here. Just one.\p"
+	.string "Bring me a FEEBAS EGG to\n"
+	.string "prove it's real.\p"
+	.string "1 RARE TOKEN and 3 WATER\n"
+	.string "SHARDS for it. Deal?$"
+
+TidalCoves_Text_FisherAccepted:
+	.string "A FEEBAS EGG, mind.\n"
+	.string "Still in its shell!$"
+
+TidalCoves_Text_FisherReminder:
+	.string "Still no FEEBAS EGG?\n"
+	.string "Keep checking the pools.$"
+
+TidalCoves_Text_FisherChooseEgg:
+	.string "Pick the FEEBAS EGG\n"
+	.string "from your party.$"
+
+TidalCoves_Text_FisherCancelled:
+	.string "Changed your mind?\n"
+	.string "Come back any time.$"
+
+TidalCoves_Text_FisherNotEgg:
+	.string "That's not an EGG at all!\n"
+	.string "Pick an EGG, friend.$"
+
+TidalCoves_Text_FisherOnlyMon:
+	.string "That's your only POKéMON!\n"
+	.string "I can't take that one.$"
+
+TidalCoves_Text_FisherWrongEgg:
+	.string "That's not a FEEBAS EGG.\n"
+	.string "Bring me a FEEBAS EGG.$"
+
+TidalCoves_Text_FisherNoRoom:
+	.string "Your BAG is full!\n"
+	.string "Make some room first.$"
+
+TidalCoves_Text_FisherThanks:
+	.string "A FEEBAS EGG! It's real!\n"
+	.string "I knew it all along!\p"
+	.string "Here - 1 RARE TOKEN\n"
+	.string "and 3 WATER SHARDS.$"
+
+TidalCoves_Text_FisherDone:
+	.string "Thanks to you, I know now.\n"
+	.string "A FEEBAS lives in our cove.$"
 
 @ Quest-giver (a): a sailor who packs WATER SHARDS round his catch
 @ to keep it cold. Repeatable fetch, Oldale Q1 pattern: offer (YESNO),

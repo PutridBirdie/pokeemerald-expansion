@@ -645,3 +645,5 @@ gSpecials::
 	def_special GiveBirchResearchReward
 	def_special CheckPartyHasSpeciesEgg
 	def_special CreateWildMonFromVars
+	def_special CheckPartyHasSpeciesMon
+	def_special RemovePartyMonBySpecies

@@ -62,16 +62,36 @@ SunbakedQuarry_EventScript_Worker::
 	end
 
 @ Quest-giver (a): an old potter glazing pots with SUN SHARD dust.
-@ Repeatable fetch, no flag/var needed: each talk checks for 2 SUN
-@ SHARDS, asks YESNO so the player can keep shards for crafting,
-@ then trades 2 SUN SHARDS for 1 COMMON TOKEN. Pattern copied from
-@ the Oldale delivery quests (checkitem / checkitemspace /
-@ removeitem / giveitem). 2 shards is a fair ask: SUN SHARDS are
-@ rare (this quarry is the first wild source) and the boss hands
-@ out 2 a day, so one boss win funds one trade.
+@ Two quests share her talk script, branched on
+@ VAR_QUARRY_DELIVERY_QUEST (0x4114, defined in vars.h):
+@  0 = delivery not yet offered: offer it FIRST (YESNO). Accept
+@      sets the var to 1; decline falls through to the fetch quest.
+@  1 = delivery active: short reminder, then the fetch quest.
+@  2 = delivery done: straight to the fetch quest.
+@ The fetch quest below (SunbakedQuarry_EventScript_PotterFetch)
+@ is the original repeatable trade, unchanged: 2 SUN SHARDS for
+@ 1 COMMON TOKEN. The delivery itself is handed in to the buyer
+@ in LAVARIDGE TOWN, not to the potter.
 SunbakedQuarry_EventScript_Potter::
 	lock
 	faceplayer
+	goto_if_eq VAR_QUARRY_DELIVERY_QUEST, 0, SunbakedQuarry_EventScript_PotterDeliveryOffer
+	goto_if_eq VAR_QUARRY_DELIVERY_QUEST, 1, SunbakedQuarry_EventScript_PotterDeliveryReminder
+	goto SunbakedQuarry_EventScript_PotterFetch
+
+SunbakedQuarry_EventScript_PotterDeliveryOffer::
+	msgbox SunbakedQuarry_Text_PotterDeliveryOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarry_EventScript_PotterFetch
+	setvar VAR_QUARRY_DELIVERY_QUEST, 1
+	msgbox SunbakedQuarry_Text_PotterDeliveryAccepted, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarry_EventScript_PotterDeliveryReminder::
+	msgbox SunbakedQuarry_Text_PotterDeliveryReminder, MSGBOX_DEFAULT
+	goto SunbakedQuarry_EventScript_PotterFetch
+
+SunbakedQuarry_EventScript_PotterFetch::
 	checkitem ITEM_SUN_SHARD, 2
 	goto_if_eq VAR_RESULT, FALSE, SunbakedQuarry_EventScript_PotterWant
 	msgbox SunbakedQuarry_Text_PotterTrade, MSGBOX_YESNO
@@ -146,6 +166,18 @@ SunbakedQuarry_Text_PotterThanks:
 SunbakedQuarry_Text_PotterNoRoom:
 	.string "Your BAG is full.\n"
 	.string "Make room, then come back.$"
+
+SunbakedQuarry_Text_PotterDeliveryOffer:
+	.string "A buyer in LAVARIDGE wants\n"
+	.string "3 SUN SHARDS. Carry them?$"
+
+SunbakedQuarry_Text_PotterDeliveryAccepted:
+	.string "Thank you! He waits by the\n"
+	.string "MART in LAVARIDGE TOWN.$"
+
+SunbakedQuarry_Text_PotterDeliveryReminder:
+	.string "The buyer in LAVARIDGE\n"
+	.string "still waits for 3 SUN SHARDS.$"
 
 SunbakedQuarry_Text_BoyBefore:
 	.string "The rocks here soak up the sun.\n"

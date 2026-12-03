@@ -852,6 +852,8 @@ StormRidgeFloor_EventScript_ElectivireBossDone::
 
 StormRidgeFloor_EventScript_ElectivireBossBattle::
 	msgbox StormRidgeFloor_Text_ElectivireBoss, MSGBOX_DEFAULT
+	goto_if_eq VAR_RIDGE_REMATCH_QUEST, 1, StormRidgeFloor_EventScript_ElectivireBossRematchCheck
+StormRidgeFloor_EventScript_ElectivireBossLevels::
 	goto_if_lt VAR_RIDGE_FLOOR, 6, StormRidgeFloor_EventScript_ElectivireBossLv30
 	goto_if_lt VAR_RIDGE_FLOOR, 11, StormRidgeFloor_EventScript_ElectivireBossLv34
 	goto_if_lt VAR_RIDGE_FLOOR, 16, StormRidgeFloor_EventScript_ElectivireBossLv38
@@ -878,6 +880,20 @@ StormRidgeFloor_EventScript_ElectivireBossLv38::
 StormRidgeFloor_EventScript_ElectivireBossLv42::
 	setvar VAR_0x8005, 42
 	goto StormRidgeFloor_EventScript_ElectivireBossFight
+	end
+
+@ Rematch quest party check: only when the kid's quest is active
+@ (VAR_RIDGE_REMATCH_QUEST == 1). The ELECTIVIRE will only fight a
+@ party of exactly two POKéMON for the kid's challenge — any other
+@ count is refused here, before the level branches, with no fight
+@ and no change to the floor count or boss state. Count == 2 jumps
+@ back to the level branches and the fight runs as before. When the
+@ quest var is 0 or 2 this label is never reached.
+StormRidgeFloor_EventScript_ElectivireBossRematchCheck::
+	specialvar VAR_RESULT, CalculatePlayerPartyCount
+	goto_if_eq VAR_RESULT, 2, StormRidgeFloor_EventScript_ElectivireBossLevels
+	msgbox StormRidgeFloor_Text_ElectivireBossRematchRefusal, MSGBOX_DEFAULT
+	release
 	end
 
 StormRidgeFloor_EventScript_ElectivireBossFight::
@@ -933,6 +949,17 @@ StormRidgeFloor_EventScript_ElectivireBossEggNoRoom::
 
 StormRidgeFloor_EventScript_ElectivireBossBeaten::
 	setvar VAR_RIDGE_FLOOR_BOSS, 1
+	goto_if_eq VAR_RIDGE_REMATCH_QUEST, 1, StormRidgeFloor_EventScript_ElectivireBossBeatenRematch
+	goto StormRidgeFloor_EventScript_ElectivireBossBeatenMsg
+	end
+
+@ Rematch quest win: only when the quest is active (var == 1).
+@ The kid's reward is collected from him in the lobby; the flag
+@ is NOT touched when the quest var is 0 or 2. (The NoRoom branch
+@ above never reaches this label, so the boss is not beaten there.)
+StormRidgeFloor_EventScript_ElectivireBossBeatenRematch::
+	setflag FLAG_RIDGE_REMATCH_WON
+StormRidgeFloor_EventScript_ElectivireBossBeatenMsg::
 	msgbox StormRidgeFloor_Text_StairsOpen, MSGBOX_DEFAULT
 	release
 	end
@@ -992,6 +1019,8 @@ StormRidgeFloor_Text_BossDone:
 	.string "The stairs are open.\nClimb when ready.$"
 StormRidgeFloor_Text_ElectivireBoss:
 	.string "The ELECTIVIRE blocks\nthe stairs. It crackles!$"
+StormRidgeFloor_Text_ElectivireBossRematchRefusal:
+	.string "Bring just two POKéMON.\nThe kid asked for two!$"
 StormRidgeFloor_Text_ElectivireBossNoRoom:
 	.string "Your BAG is full.\nMake room, then come back.$"
 StormRidgeFloor_Text_ReceivedBeldumEgg:

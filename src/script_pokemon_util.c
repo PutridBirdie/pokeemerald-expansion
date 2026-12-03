@@ -725,6 +725,53 @@ u32 GiveBirchResearchReward(void)
     return 1;
 }
 
+// Quest-marker / quest hack: does the party hold a HATCHED mon of the
+// species passed in gSpecialVar_0x8004 (set it with
+// "setvar VAR_0x8004, SPECIES_X")? Mirrors CheckPartyHasSpeciesEgg
+// below, but matches non-egg mons instead of eggs.
+// Called from script as: specialvar VAR_RESULT, CheckPartyHasSpeciesMon
+// Returns TRUE if such a mon is in the party, FALSE otherwise.
+u32 CheckPartyHasSpeciesMon(void)
+{
+    u32 i;
+    u16 species = gSpecialVar_0x8004;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+        if (GetMonData(mon, MON_DATA_SANITY_HAS_SPECIES)
+            && !GetMonData(mon, MON_DATA_IS_EGG)
+            && GetMonData(mon, MON_DATA_SPECIES) == species)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// Quest hack: remove the first HATCHED party mon of the species passed
+// in gSpecialVar_0x8004, then close the gap in the party. Mirrors
+// RemoveSelectedPartyMon above, but finds the mon by species instead
+// of by party slot.
+// Called from script as: special RemovePartyMonBySpecies
+void RemovePartyMonBySpecies(void)
+{
+    u32 i;
+    u16 species = gSpecialVar_0x8004;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+        if (GetMonData(mon, MON_DATA_SANITY_HAS_SPECIES)
+            && !GetMonData(mon, MON_DATA_IS_EGG)
+            && GetMonData(mon, MON_DATA_SPECIES) == species)
+        {
+            ZeroMonData(mon);
+            break;
+        }
+    }
+    CompactPartySlots();
+    CalculatePlayerPartyCount();
+}
+
 // Quest-marker hack: does the party hold an egg of the species passed
 // in gSpecialVar_0x8004 (set it with "setvar VAR_0x8004, SPECIES_X")?
 // Called from script as: specialvar VAR_RESULT, CheckPartyHasSpeciesEgg

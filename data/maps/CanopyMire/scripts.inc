@@ -25,19 +25,31 @@ CanopyMire_OnFrame:
 	map_script_2 VAR_TEMP_3, 0, CanopyMire_EventScript_QuestMarker
 	.2byte 0
 
-@ Quest marker — a "!" bubble over the herbalist when the
-@ player holds fewer than 3 LEAF SHARDS, a "?" when holding
-@ 3+ (ready to hand in). Same pulsing pattern as Oldale
-@ (a6a700cc): the bubble only lasts ~1 second, so this OnFrame
-@ script re-shows it every 120 frames. The quest is repeatable
-@ and stateless, so there is no "done" state — it re-offers
-@ after every hand-in.
+@ Quest marker - a "?" bubble over the herbalist when the player
+@ can hand something in, a "!" otherwise. Same pulsing pattern
+@ as Oldale (a6a700cc): the bubble only lasts ~1 second, so this
+@ OnFrame script re-shows it every 120 frames. "?" when the
+@ player holds 3+ LEAF SHARDS (fetch quest ready) OR when the
+@ one-time hatch quest is active (VAR_MIRE_HATCH_QUEST == 1)
+@ and a hatched LOTAD is in the party. "!" otherwise, including
+@ after the hatch quest is done (VAR_MIRE_HATCH_QUEST == 2),
+@ when only the repeatable fetch quest remains.
 CanopyMire_EventScript_QuestMarker::
 	addvar VAR_TEMP_4, 1
 	goto_if_lt VAR_TEMP_4, 120, CanopyMire_EventScript_QuestMarkerEnd
 	setvar VAR_TEMP_4, 0
 	checkitem ITEM_LEAF_SHARD, 3
 	goto_if_eq VAR_RESULT, TRUE, CanopyMire_EventScript_QuestMarkerQuestion
+	goto_if_eq VAR_MIRE_HATCH_QUEST, 1, CanopyMire_EventScript_QuestMarkerHatchCheck
+	goto CanopyMire_EventScript_QuestMarkerExclaim
+	end
+
+CanopyMire_EventScript_QuestMarkerHatchCheck::
+	setvar VAR_0x8004, SPECIES_LOTAD
+	specialvar VAR_RESULT, CheckPartyHasSpeciesMon
+	goto_if_eq VAR_RESULT, TRUE, CanopyMire_EventScript_QuestMarkerQuestion
+	goto CanopyMire_EventScript_QuestMarkerExclaim
+	end
 
 CanopyMire_EventScript_QuestMarkerExclaim::
 	applymovement LOCALID_CANOPY_MIRE_HERBALIST, Common_Movement_ExclamationMark
@@ -63,15 +75,73 @@ CanopyMire_EventScript_Woodcutter::
 	release
 	end
 
-@ Herbalist NPC: one small repeatable fetch quest, Oldale delivery
-@ pattern (check item count, take items, give reward). She brews
+@ Herbalist NPC: two quests. (1) One-time hatch quest, tracked by
+@ VAR_MIRE_HATCH_QUEST (0 not offered, 1 active, 2 done): she has
+@ an old LOTAD egg that will not hatch and asks the player to
+@ walk it out. Accept gives the egg (party-full check first,
+@ Mart/dungeon boss-egg pattern); returning with a hatched
+@ LOTAD takes it and pays 1 UNCOMMON TOKEN + 2 LEAF SHARDS
+@ (bag-space check first). (2) The original repeatable fetch
+@ quest, unchanged: 3 LEAF SHARDS -> 2 COMMON TOKENS. She brews
 @ a tea from LEAF SHARDS for her old knees - a personal want,
-@ nothing to do with the region. No new flags or vars: the quest
-@ is stateless, so talking to her always offers it again and the
-@ reward repeats. 3 LEAF SHARDS -> 2 COMMON TOKENS.
+@ nothing to do with the region. No new flags or vars.
 CanopyMire_EventScript_Herbalist::
 	lock
 	faceplayer
+	goto_if_eq VAR_MIRE_HATCH_QUEST, 1, CanopyMire_EventScript_HerbalistHatchCheck
+	goto_if_eq VAR_MIRE_HATCH_QUEST, 2, CanopyMire_EventScript_HerbalistFetch
+	@ State 0: offer the hatch quest first.
+	msgbox CanopyMire_Text_HerbalistHatchOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CanopyMire_EventScript_HerbalistFetch
+	getpartysize
+	goto_if_eq VAR_RESULT, PARTY_SIZE, CanopyMire_EventScript_HerbalistHatchNoRoom
+	playfanfare MUS_OBTAIN_ITEM
+	message CanopyMire_Text_HerbalistHatchReceived
+	waitfanfare
+	giveegg SPECIES_LOTAD
+	setvar VAR_MIRE_HATCH_QUEST, 1
+	msgbox CanopyMire_Text_HerbalistHatchAccepted, MSGBOX_DEFAULT
+	release
+	end
+
+@ State 1: hatched LOTAD in the party?
+CanopyMire_EventScript_HerbalistHatchCheck::
+	setvar VAR_0x8004, SPECIES_LOTAD
+	specialvar VAR_RESULT, CheckPartyHasSpeciesMon
+	goto_if_eq VAR_RESULT, FALSE, CanopyMire_EventScript_HerbalistHatchReminder
+	@ Bag space for the whole reward FIRST, before taking the LOTAD.
+	checkitemspace ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, CanopyMire_EventScript_HerbalistHatchBagFull
+	checkitemspace ITEM_LEAF_SHARD, 2
+	goto_if_eq VAR_RESULT, FALSE, CanopyMire_EventScript_HerbalistHatchBagFull
+	setvar VAR_0x8004, SPECIES_LOTAD
+	special RemovePartyMonBySpecies
+	giveitem ITEM_UNCOMMON_TOKEN
+	giveitem ITEM_LEAF_SHARD, 2
+	setvar VAR_MIRE_HATCH_QUEST, 2
+	msgbox CanopyMire_Text_HerbalistHatchDone, MSGBOX_DEFAULT
+	release
+	end
+
+CanopyMire_EventScript_HerbalistHatchReminder::
+	msgbox CanopyMire_Text_HerbalistHatchReminder, MSGBOX_DEFAULT
+	goto CanopyMire_EventScript_HerbalistFetch
+	end
+
+CanopyMire_EventScript_HerbalistHatchNoRoom::
+	msgbox CanopyMire_Text_HerbalistHatchNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+CanopyMire_EventScript_HerbalistHatchBagFull::
+	msgbox CanopyMire_Text_HerbalistHatchBagFull, MSGBOX_DEFAULT
+	release
+	end
+
+@ The original repeatable fetch quest, unchanged in rewards and
+@ text. Entry point relabelled only (lock/faceplayer already
+@ done at the top of CanopyMire_EventScript_Herbalist).
+CanopyMire_EventScript_HerbalistFetch::
 	msgbox CanopyMire_Text_HerbalistOffer, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, CanopyMire_EventScript_HerbalistDecline
 	checkitem ITEM_LEAF_SHARD, 3
@@ -151,6 +221,38 @@ CanopyMire_Text_HerbalistDone:
 
 CanopyMire_Text_HerbalistNoRoom:
 	.string "Your BAG is full!\n"
+	.string "Make some room first.$"
+
+CanopyMire_Text_HerbalistHatchOffer:
+	.string "I have an old LOTAD egg.\n"
+	.string "It just will not hatch.\p"
+	.string "Walk it out for me, dear?\n"
+	.string "My legs can't walk far now.$"
+
+CanopyMire_Text_HerbalistHatchReceived:
+	.string "{PLAYER} received the LOTAD EGG!$"
+
+CanopyMire_Text_HerbalistHatchAccepted:
+	.string "Thank you, dear!\n"
+	.string "Walk with it and it hatches.\p"
+	.string "Bring the LOTAD back to me\n"
+	.string "when it does, won't you?$"
+
+CanopyMire_Text_HerbalistHatchNoRoom:
+	.string "Your party is full, dear!\n"
+	.string "Make some room first.$"
+
+CanopyMire_Text_HerbalistHatchReminder:
+	.string "That LOTAD egg still needs\n"
+	.string "walking, dear. Keep at it!$"
+
+CanopyMire_Text_HerbalistHatchDone:
+	.string "Oh! It hatched! Look at it!\p"
+	.string "Take 1 UNCOMMON TOKEN and\n"
+	.string "2 LEAF SHARDS as thanks.$"
+
+CanopyMire_Text_HerbalistHatchBagFull:
+	.string "Your BAG is full, dear!\n"
 	.string "Make some room first.$"
 
 CanopyMire_Text_MireWatcherBefore:

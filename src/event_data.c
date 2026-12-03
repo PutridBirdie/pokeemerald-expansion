@@ -150,6 +150,10 @@ void ClearMysteryGiftVars(void)
     VarSet(VAR_RIDGE_FLOOR, 0);
     VarSet(VAR_RIDGE_FLOOR_COUNT, 0);
     VarSet(VAR_RIDGE_FLOOR_BOSS, 0);
+    VarSet(VAR_MIRE_HATCH_QUEST, 0);
+    VarSet(VAR_QUARRY_DELIVERY_QUEST, 0);
+    VarSet(VAR_COVES_FEEBAS_QUEST, 0);
+    VarSet(VAR_RIDGE_REMATCH_QUEST, 0);
 }
 
 void DisableResetRTC(void)

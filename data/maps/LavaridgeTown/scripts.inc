@@ -1,7 +1,18 @@
 LavaridgeTown_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, LavaridgeTown_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, LavaridgeTown_OnFrame
+	map_script MAP_SCRIPT_ON_LOAD, LavaridgeTown_OnLoad
 	.byte 0
+
+@ Reset the buyer quest-marker timer on map entry. VAR_TEMP_3 is the
+@ frame-table gate (it must stay 0 for the OnFrame script to run
+@ every frame) and VAR_TEMP_4 is the frame counter. Both are
+@ scratch — no other LavaridgeTown script uses VAR_TEMP (verified
+@ by grep). Same pattern as Oldale (a6a700cc) and SunbakedQuarry.
+LavaridgeTown_OnLoad::
+	setvar VAR_TEMP_3, 0
+	setvar VAR_TEMP_4, 0
+	end
 
 LavaridgeTown_OnTransition:
 	setflag FLAG_VISITED_LAVARIDGE_TOWN
@@ -39,6 +50,7 @@ LavaridgeTown_EventScript_HideMapNamePopup::
 
 LavaridgeTown_OnFrame:
 	map_script_2 VAR_LAVARIDGE_TOWN_STATE, 1, LavaridgeTown_EventScript_RivalGiveGoGoggles
+	map_script_2 VAR_TEMP_3, 0, LavaridgeTown_EventScript_SunShardBuyerMarker
 	.2byte 0
 
 LavaridgeTown_EventScript_RivalGiveGoGoggles::
@@ -261,6 +273,78 @@ LavaridgeTown_EventScript_DeclineEgg::
 	release
 	end
 
+@ SUN SHARD buyer for the Sunbaked Quarry delivery quest (one-time).
+@ LOCALID_LAVARIDGE_BUYER (15,7), just south of the MART door.
+@ Tracked by VAR_QUARRY_DELIVERY_QUEST (0x4114, defined in vars.h):
+@  0 = not offered yet: he is waiting on a delivery, but does not
+@      know the player. 1 = active: hand in 3 SUN SHARDS for
+@      3 COMMON TOKEN + 1 FIRE SHARD. 2 = done.
+@ Bag space for BOTH rewards is checked before any shards are
+@ removed; if the BAG is full the shards stay and the var stays 1.
+LavaridgeTown_EventScript_SunShardBuyer::
+	lock
+	faceplayer
+	goto_if_eq VAR_QUARRY_DELIVERY_QUEST, 0, LavaridgeTown_EventScript_SunShardBuyerWaiting
+	goto_if_eq VAR_QUARRY_DELIVERY_QUEST, 1, LavaridgeTown_EventScript_SunShardBuyerCheck
+	msgbox LavaridgeTown_Text_SunShardBuyerDone, MSGBOX_DEFAULT
+	release
+	end
+
+LavaridgeTown_EventScript_SunShardBuyerWaiting::
+	msgbox LavaridgeTown_Text_SunShardBuyerWaiting, MSGBOX_DEFAULT
+	release
+	end
+
+LavaridgeTown_EventScript_SunShardBuyerCheck::
+	checkitem ITEM_SUN_SHARD, 3
+	goto_if_eq VAR_RESULT, FALSE, LavaridgeTown_EventScript_SunShardBuyerReminder
+	checkitemspace ITEM_COMMON_TOKEN, 3
+	goto_if_eq VAR_RESULT, FALSE, LavaridgeTown_EventScript_SunShardBuyerNoRoom
+	checkitemspace ITEM_FIRE_SHARD, 1
+	goto_if_eq VAR_RESULT, FALSE, LavaridgeTown_EventScript_SunShardBuyerNoRoom
+	removeitem ITEM_SUN_SHARD, 3
+	giveitem ITEM_COMMON_TOKEN, 3
+	giveitem ITEM_FIRE_SHARD, 1
+	setvar VAR_QUARRY_DELIVERY_QUEST, 2
+	msgbox LavaridgeTown_Text_SunShardBuyerThanks, MSGBOX_DEFAULT
+	release
+	end
+
+LavaridgeTown_EventScript_SunShardBuyerReminder::
+	msgbox LavaridgeTown_Text_SunShardBuyerReminder, MSGBOX_DEFAULT
+	release
+	end
+
+LavaridgeTown_EventScript_SunShardBuyerNoRoom::
+	msgbox LavaridgeTown_Text_SunShardBuyerNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+@ Buyer quest marker — same 120-frame pulse as Oldale (a6a700cc)
+@ and SunbakedQuarry: "!" over the buyer when the delivery is
+@ active (var == 1) and the player holds fewer than 3 SUN SHARDS,
+@ "?" when holding 3+ (ready to hand in), nothing when the quest
+@ is not offered (0) or done (2).
+LavaridgeTown_EventScript_SunShardBuyerMarker::
+	addvar VAR_TEMP_4, 1
+	goto_if_lt VAR_TEMP_4, 120, LavaridgeTown_EventScript_SunShardBuyerMarkerEnd
+	setvar VAR_TEMP_4, 0
+	goto_if_eq VAR_QUARRY_DELIVERY_QUEST, 1, LavaridgeTown_EventScript_SunShardBuyerMarkerActive
+	end
+
+LavaridgeTown_EventScript_SunShardBuyerMarkerActive::
+	checkitem ITEM_SUN_SHARD, 3
+	goto_if_eq VAR_RESULT, TRUE, LavaridgeTown_EventScript_SunShardBuyerMarkerQuestion
+	applymovement LOCALID_LAVARIDGE_BUYER, Common_Movement_ExclamationMark
+	end
+
+LavaridgeTown_EventScript_SunShardBuyerMarkerQuestion::
+	applymovement LOCALID_LAVARIDGE_BUYER, Common_Movement_QuestionMark
+	end
+
+LavaridgeTown_EventScript_SunShardBuyerMarkerEnd::
+	end
+
 LavaridgeTown_EventScript_TownSign::
 	msgbox LavaridgeTown_Text_TownSign, MSGBOX_SIGN
 	end
@@ -403,4 +487,25 @@ LavaridgeTown_Text_GymSign:
 LavaridgeTown_Text_HerbShopSign:
 	.string "POKéMON HERB SHOP\n"
 	.string "“Bitter taste--better cure!”$"
+
+LavaridgeTown_Text_SunShardBuyerWaiting:
+	.string "I am waiting for SUN SHARDS\n"
+	.string "from the SUNBAKED QUARRY.$"
+
+LavaridgeTown_Text_SunShardBuyerReminder:
+	.string "I need 3 SUN SHARDS.\n"
+	.string "Bring them and I will pay.$"
+
+LavaridgeTown_Text_SunShardBuyerThanks:
+	.string "These shards are just right!\p"
+	.string "Take these tokens, and a\n"
+	.string "FIRE SHARD for your trouble.$"
+
+LavaridgeTown_Text_SunShardBuyerDone:
+	.string "That delivery was worth it.\n"
+	.string "The pots will fire so gold!$"
+
+LavaridgeTown_Text_SunShardBuyerNoRoom:
+	.string "Your BAG is too full for\n"
+	.string "the pay. Make some room.$"
 

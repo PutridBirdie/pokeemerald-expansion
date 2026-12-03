@@ -76,7 +76,7 @@
 #define FLAG_QUARRY_BOSS_BEATEN  0x36 // Grind area hack: Sunbaked Quarry boss (Tyranitar) beaten at least once - never cleared
 #define FLAG_COVES_BOSS_BEATEN   0x37 // Grind area hack: Tidal Coves boss (Gyarados) beaten at least once - never cleared
 #define FLAG_RIDGE_BOSS_BEATEN   0x38 // Grind area hack: Storm Ridge boss (Electivire) beaten at least once - never cleared
-#define FLAG_UNUSED_0x039    0x39 // Unused Flag
+#define FLAG_RIDGE_REMATCH_WON   0x39 // Unique quest: Ridge rematch beaten with 2 mons (reward still to collect from the kid)
 #define FLAG_UNUSED_0x03A    0x3A // Unused Flag
 #define FLAG_UNUSED_0x03B    0x3B // Unused Flag
 #define FLAG_UNUSED_0x03C    0x3C // Unused Flag
