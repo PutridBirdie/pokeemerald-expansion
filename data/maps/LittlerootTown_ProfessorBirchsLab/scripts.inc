@@ -473,7 +473,22 @@ LittlerootTown_ProfessorBirchsLab_EventScript_Birch::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYet::
+	@ Egg Drop hack: POKéDEX handover is delayed until the first gym
+	@ badge (Rustboro / Roxanne). With the badge, Birch finally gives
+	@ it — reusing EventScript_ReceivePokedex. Without it, he is still
+	@ working on it. Once the flag is set this branch is never taken
+	@ again, so the handover happens exactly once.
+	goto_if_set FLAG_BADGE01_GET, LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNoPokedexYet, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchDexReady, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped, MSGBOX_DEFAULT
 	release
 	end
 
@@ -950,7 +965,7 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome:
 
 LittlerootTown_ProfessorBirchsLab_Text_BirchTinkering:
 	.string "Come on... just one more\n"
-	.string "tweak and she'll—\p"
+	.string "tweak and she'll-\p"
 	.string "Oh! {PLAYER}! When did\n"
 	.string "you get here?\p"
 	.string "Sorry. I've been at that\n"
@@ -963,6 +978,20 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchNoPokedexYet:
 	.string "Neither of us is winning.\p"
 	.string "Come back soon. I'll have\n"
 	.string "it figured out.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchDexReady:
+	.string "{PLAYER}! A badge! You did it!\n"
+	.string "And look! I finally\p"
+	.string "got it working.\p"
+	.string "This POKéDEX. It records the ones\n"
+	.string "you hatch, not the ones you catch.\p"
+	.string "It tells you an egg's tier, and\n"
+	.string "what it can hatch into.\p"
+	.string "Here, take it...$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped:
+	.string "Oops! I dropped it again.\n"
+	.string "It still works, though. Probably.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex:
 	.string "{PLAYER} received the POKéDEX!$"
