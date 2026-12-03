@@ -1630,6 +1630,26 @@
     {
       "id": "MAPSEC_CENTRAL_HUB",
       "name": "CENTRAL HUB"
+    },
+    {
+      "id": "MAPSEC_CANOPY_MIRE",
+      "name": "CANOPY MIRE"
+    },
+    {
+      "id": "MAPSEC_SUNBAKED_QUARRY",
+      "name": "SUNBAKED QUARRY"
+    },
+    {
+      "id": "MAPSEC_TIDAL_COVES",
+      "name": "TIDAL COVES"
+    },
+    {
+      "id": "MAPSEC_STORM_RIDGE",
+      "name": "STORM RIDGE"
+    },
+    {
+      "id": "MAPSEC_DEV_AREA",
+      "name": "DEV AREA"
     }
   ]
 }

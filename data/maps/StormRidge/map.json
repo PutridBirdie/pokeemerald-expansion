@@ -1,0 +1,58 @@
+{
+  "allow_cycling": true,
+  "allow_escaping": false,
+  "allow_running": true,
+  "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
+  "bg_events": [],
+  "connections": [],
+  "coord_events": [],
+  "id": "MAP_STORM_RIDGE",
+  "layout": "LAYOUT_STORM_RIDGE",
+  "map_type": "MAP_TYPE_ROUTE",
+  "music": "MUS_MT_PYRE",
+  "name": "StormRidge",
+  "object_events": [
+    {
+      "elevation": 3,
+      "flag": "FLAG_HIDE_STORM_RIDGE_ELECTIVIRE",
+      "graphics_id": "OBJ_EVENT_GFX_SPECIES(ELECTIVIRE)",
+      "local_id": "LOCALID_STORM_RIDGE_BOSS",
+      "movement_range_x": 1,
+      "movement_range_y": 1,
+      "movement_type": "MOVEMENT_TYPE_WANDER_AROUND_OWE",
+      "script": "StormRidge_EventScript_Boss",
+      "trainer_sight_or_berry_tree_id": "0",
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "x": 10,
+      "y": 10
+    },
+    {
+      "elevation": 3,
+      "flag": "0",
+      "graphics_id": "OBJ_EVENT_GFX_HIKER",
+      "local_id": "LOCALID_STORM_RIDGE_HIKER",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "script": "StormRidge_EventScript_Hiker",
+      "trainer_sight_or_berry_tree_id": "0",
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "x": 15,
+      "y": 8
+    }
+  ],
+  "region": "REGION_HOENN",
+  "region_map_section": "MAPSEC_STORM_RIDGE",
+  "requires_flash": false,
+  "show_map_name": true,
+  "warp_events": [
+    {
+      "dest_map": "MAP_DEV_AREA",
+      "dest_warp_id": "0",
+      "elevation": 0,
+      "x": 10,
+      "y": 19
+    }
+  ],
+  "weather": "WEATHER_RAIN"
+}

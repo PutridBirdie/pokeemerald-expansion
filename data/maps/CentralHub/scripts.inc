@@ -1792,3 +1792,19 @@ CentralHub_Text_GachaUltraRareNoRoom:
 CentralHub_Text_GachaUltraRareGotMon:
 	.string "The machine whirs and clicks!\n"
 	.string "A POKéMON hatched straight away!$"
+
+@ DEV teleporter (test tool, not story): warps the player to the
+@ dev area, where warps lead to the four grind areas.
+@ Warp form copied from the Route 102 hub guide
+@ (Route102_EventScript_HubGuide: warp MAP_CENTRAL_HUB, 10, 16).
+CentralHub_EventScript_DevTeleporter::
+	lock
+	faceplayer
+	msgbox CentralHub_Text_DevTeleporter, MSGBOX_DEFAULT
+	closemessage
+	warp MAP_DEV_AREA, 10, 19
+	release
+	end
+
+CentralHub_Text_DevTeleporter:
+	.string "DEV teleporter. Step on in.$"
