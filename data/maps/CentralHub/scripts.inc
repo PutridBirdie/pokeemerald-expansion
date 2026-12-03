@@ -1,5 +1,64 @@
 CentralHub_MapScripts::
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, CentralHub_OnFrame
+	map_script MAP_SCRIPT_ON_LOAD, CentralHub_OnLoad
 	.byte 0
+
+@ Reset the quest-marker timer on map entry. VAR_TEMP_3 is the
+@ frame-table gate (it must stay 0 for the OnFrame script to run
+@ every frame) and VAR_TEMP_4 is the frame counter. Both are
+@ scratch — no other hub script uses them.
+CentralHub_OnLoad::
+	setvar VAR_TEMP_3, 0
+	setvar VAR_TEMP_4, 0
+	end
+
+CentralHub_OnFrame:
+	map_script_2 VAR_TEMP_3, 0, CentralHub_EventScript_SlayerMarker
+	.2byte 0
+
+@ Quest marker — a "!" bubble over the slayer when a new task can
+@ be taken, a "?" when the current task's target count is reached
+@ and it is ready to hand in, nothing while a task is in progress.
+@ Same pulsing mechanism as Oldale (see there): the engine's icon
+@ bubble lasts about 1 second, so this OnFrame script re-shows it
+@ every 120 frames. The tier target is worked out the same way as
+@ the slayer talk script (25 / 40 / 50 by tasks completed), but in
+@ VAR_TEMP_5 so the talk script's VAR_TEMP_0 is never touched.
+CentralHub_EventScript_SlayerMarker::
+	addvar VAR_TEMP_4, 1
+	goto_if_lt VAR_TEMP_4, 120, CentralHub_EventScript_SlayerMarkerEnd
+	setvar VAR_TEMP_4, 0
+	goto_if_eq VAR_SLAYER_TASK, 0, CentralHub_EventScript_SlayerMarkerExclaim
+	goto_if_ge VAR_SLAYER_TASK_COMPLETED, 7, CentralHub_EventScript_SlayerMarkerTier3
+	goto_if_ge VAR_SLAYER_TASK_COMPLETED, 3, CentralHub_EventScript_SlayerMarkerTier2
+	setvar VAR_TEMP_5, 25
+	goto CentralHub_EventScript_SlayerMarkerCheck
+	end
+
+CentralHub_EventScript_SlayerMarkerTier3::
+	setvar VAR_TEMP_5, 50
+	goto CentralHub_EventScript_SlayerMarkerCheck
+	end
+
+CentralHub_EventScript_SlayerMarkerTier2::
+	setvar VAR_TEMP_5, 40
+	goto CentralHub_EventScript_SlayerMarkerCheck
+	end
+
+CentralHub_EventScript_SlayerMarkerCheck::
+	goto_if_ge VAR_SLAYER_TASK_COUNT, VAR_TEMP_5, CentralHub_EventScript_SlayerMarkerQuestion
+	end
+
+CentralHub_EventScript_SlayerMarkerExclaim::
+	applymovement LOCALID_CENTRAL_HUB_SLAYER, Common_Movement_ExclamationMark
+	end
+
+CentralHub_EventScript_SlayerMarkerQuestion::
+	applymovement LOCALID_CENTRAL_HUB_SLAYER, Common_Movement_QuestionMark
+	end
+
+CentralHub_EventScript_SlayerMarkerEnd::
+	end
 
 @ Slayer tasks — exact-species hunts, scaling tiers by tasks completed:
 @ Tier 1 (0-2 completed): hunt 25, reward 2 Common Tokens + 1 random shard.

@@ -724,3 +724,23 @@ u32 GiveBirchResearchReward(void)
         AddBagItem(shards[i], 1);
     return 1;
 }
+
+// Quest-marker hack: does the party hold an egg of the species passed
+// in gSpecialVar_0x8004 (set it with "setvar VAR_0x8004, SPECIES_X")?
+// Called from script as: specialvar VAR_RESULT, CheckPartyHasSpeciesEgg
+// Returns TRUE if such an egg is in the party, FALSE otherwise.
+u32 CheckPartyHasSpeciesEgg(void)
+{
+    u32 i;
+    u16 species = gSpecialVar_0x8004;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+        if (GetMonData(mon, MON_DATA_SANITY_HAS_SPECIES)
+            && GetMonData(mon, MON_DATA_IS_EGG)
+            && GetMonData(mon, MON_DATA_SPECIES) == species)
+            return TRUE;
+    }
+    return FALSE;
+}

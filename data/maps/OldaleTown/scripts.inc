@@ -1,6 +1,21 @@
 OldaleTown_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, OldaleTown_OnTransition
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, OldaleTown_OnFrame
+	map_script MAP_SCRIPT_ON_LOAD, OldaleTown_OnLoad
 	.byte 0
+
+@ Reset the quest-marker timer on map entry. VAR_TEMP_3 is the
+@ frame-table gate (it must stay 0 for the OnFrame script to run
+@ every frame) and VAR_TEMP_4 is the frame counter. Both are
+@ scratch — no other Oldale script uses them.
+OldaleTown_OnLoad::
+	setvar VAR_TEMP_3, 0
+	setvar VAR_TEMP_4, 0
+	end
+
+OldaleTown_OnFrame:
+	map_script_2 VAR_TEMP_3, 0, OldaleTown_EventScript_QuestMarker
+	.2byte 0
 
 OldaleTown_OnTransition:
 	call Common_EventScript_SetupRivalGfxId
@@ -628,6 +643,58 @@ OldaleTown_Text_GachaCommonNoRoom:
 OldaleTown_Text_GachaCommonGotMon:
 	.string "The machine whirs and clicks!\n"
 	.string "A POKéMON hatched straight away!$"
+
+@ Quest marker — a "!" bubble over the old man when a new delivery
+@ quest is available, a "?" when the current quest is ready to hand
+@ in, nothing otherwise. The engine's icon bubble only lasts about
+@ 1 second (its animation is 60 frames), so this OnFrame script
+@ re-shows it every 120 frames while the quest state warrants it:
+@ the bubble pulses above him. It re-checks the state every tick,
+@ so taking or handing in a quest updates the marker without a
+@ map reload. Uses the existing Common_Movement_ExclamationMark /
+@ Common_Movement_QuestionMark movements (the same bubble trainers
+@ show when they spot you).
+@ States: 0/2/4 = a quest is waiting to be offered ("!").
+@ 1 = Q1 accepted, 3 = Q2 accepted, 5 = Q3 accepted — "?" only
+@ when the player already holds what the quest needs. 6 = all done.
+OldaleTown_EventScript_QuestMarker::
+	addvar VAR_TEMP_4, 1
+	goto_if_lt VAR_TEMP_4, 120, OldaleTown_EventScript_QuestMarkerEnd
+	setvar VAR_TEMP_4, 0
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 0, OldaleTown_EventScript_QuestMarkerExclaim
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 2, OldaleTown_EventScript_QuestMarkerExclaim
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 4, OldaleTown_EventScript_QuestMarkerExclaim
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 1, OldaleTown_EventScript_QuestMarkerCheckQ1
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 3, OldaleTown_EventScript_QuestMarkerCheckQ2
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 5, OldaleTown_EventScript_QuestMarkerCheckQ3
+	end
+
+OldaleTown_EventScript_QuestMarkerCheckQ1::
+	checkitem ITEM_FIRE_SHARD, 5
+	goto_if_eq VAR_RESULT, TRUE, OldaleTown_EventScript_QuestMarkerQuestion
+	end
+
+OldaleTown_EventScript_QuestMarkerCheckQ2::
+	setvar VAR_0x8004, SPECIES_LOTAD
+	specialvar VAR_RESULT, CheckPartyHasSpeciesEgg
+	goto_if_eq VAR_RESULT, TRUE, OldaleTown_EventScript_QuestMarkerQuestion
+	end
+
+OldaleTown_EventScript_QuestMarkerCheckQ3::
+	checkitem ITEM_LEAF_SHARD, 10
+	goto_if_eq VAR_RESULT, TRUE, OldaleTown_EventScript_QuestMarkerQuestion
+	end
+
+OldaleTown_EventScript_QuestMarkerExclaim::
+	applymovement LOCALID_OLDALE_QUEST_GIVER, Common_Movement_ExclamationMark
+	end
+
+OldaleTown_EventScript_QuestMarkerQuestion::
+	applymovement LOCALID_OLDALE_QUEST_GIVER, Common_Movement_QuestionMark
+	end
+
+OldaleTown_EventScript_QuestMarkerEnd::
+	end
 
 @ Delivery quests — an old man in Oldale asks for items/eggs, one quest
 @ at a time, in order. Tracked by VAR_DELIVERY_QUEST_STATE:

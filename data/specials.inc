@@ -643,3 +643,4 @@ gSpecials::
 	def_special GetSelectedMonEvolutionStage
 	def_special SetSelectedMonPokedexCaught
 	def_special GiveBirchResearchReward
+	def_special CheckPartyHasSpeciesEgg
