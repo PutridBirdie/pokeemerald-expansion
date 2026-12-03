@@ -54,7 +54,7 @@
 #define FLAG_ROUTE102_GRUNTS_DONE 0x20 // Route 102 Magma/Aqua Master Ball grunt scene done
 #define FLAG_HIDE_ROUTE102_HUB_GUIDE 0x21 // Hide the hub guide NPC on Route 102 (shown after the grunt fight)
 #define FLAG_HUB_GUIDE_DONE 0x22 // Player has been taken to the central hub by the guide
-#define FLAG_UNUSED_0x023    0x23 // Unused Flag
+#define FLAG_LAB_STARTER_GACHA_USED 0x23 // Egg Drop hack: player has pulled the lab starter gacha (once only)
 #define FLAG_UNUSED_0x024    0x24 // Unused Flag
 #define FLAG_UNUSED_0x025    0x25 // Unused Flag
 #define FLAG_UNUSED_0x026    0x26 // Unused Flag

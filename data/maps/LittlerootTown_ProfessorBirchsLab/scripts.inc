@@ -475,6 +475,25 @@ LittlerootTown_ProfessorBirchsLab_EventScript_Birch::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYet::
+	@ Egg Drop hack: if the player hasn't pulled the starter gacha
+	@ yet, Birch nudges them to the machine instead of anything else
+	@ — and hands over a token if they somehow don't have one, so the
+	@ pull can never be soft-locked by spending or losing the token.
+	@ Once the pull is done, flow falls through to the Dex branch.
+	goto_if_set FLAG_LAB_STARTER_GACHA_USED, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYetDex
+	checkitem ITEM_COMMON_TOKEN
+	goto_if_eq VAR_RESULT, TRUE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNudge
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchTokenAgain, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_COMMON_TOKEN, 1
+	goto_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchTokenNoRoomTalk
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNudge::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNudge, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYetDex::
 	@ Egg Drop hack: POKéDEX handover is delayed until the first gym
 	@ badge (Rustboro / Roxanne). With the badge, Birch finally gives
 	@ it — reusing EventScript_ReceivePokedex. Without it, he is still
@@ -484,6 +503,12 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYet::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNoPokedexYet, MSGBOX_DEFAULT
 	closemessage
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchTokenNoRoomTalk::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull, MSGBOX_DEFAULT
+	closemessage
+	release
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex::
@@ -596,9 +621,11 @@ EventScript_RegisterProfBirch::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	@ Egg Drop hack, intro rework: the POKéDEX comes LATER in this game.
-	@ This first meeting is the gacha pull only — Birch is tinkering with
-	@ his machine, shows it off, and the POKéDEX on his desk isn't working
-	@ yet. No ReceivePokedex call and no FLAG_SYS_POKEDEX_GET here.
+	@ This first meeting is the gacha only — Birch is tinkering with his
+	@ machine, shows it off, then gives the player one COMMON TOKEN to
+	@ test it themselves. The pull itself lives on the gacha object.
+	@ No ReceivePokedex call here, and FLAG_SYS_POKEMON_GET is only set
+	@ once the pull actually succeeds (on the machine script).
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchTinkering, MSGBOX_DEFAULT
 	closemessage
 	delay 30
@@ -631,12 +658,18 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	delay 30
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainGacha, MSGBOX_DEFAULT
-closemessage
-delay 30
-	@ The starter pull happens right here at the gacha — no walk back
-	@ to the player first.
-call LittlerootTown_ProfessorBirchsLab_EventScript_RandomStarterEggPull
-delay 60
+	closemessage
+	delay 30
+	@ Egg Drop hack: Birch does NOT pull for the player any more — he
+	@ gives them one COMMON TOKEN and lets them test the machine
+	@ themselves. The pull lives on the gacha object now. If the bag
+	@ is somehow full, the token isn't lost: the give just fails and
+	@ Birch hands one over again when talked to before the pull.
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchGiveToken, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_COMMON_TOKEN, 1
+	call_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchTokenNoRoom
+	delay 30
 	@ Walk back to his computer at (3,3) from the gacha (5,8): up the
 	@ open floor of column 5, left along row 4, up into (3,3). Every
 	@ tile is the same open-floor metatile Birch already walks on.
@@ -648,7 +681,6 @@ delay 60
 	setvar VAR_BIRCH_LAB_STATE, 5
 	setvar VAR_LITTLEROOT_INTRO_STATE, 8
 	setvar VAR_ROUTE101_STATE, 3
-	setflag FLAG_SYS_POKEMON_GET
 	setflag FLAG_ADVENTURE_STARTED
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
 	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
@@ -829,12 +861,21 @@ LittlerootTown_ProfessorBirchsLab_Text_GotStarterEgg:
 	.string "{PLAYER} received a POKéMON!$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPull::
-msgbox LittlerootTown_ProfessorBirchsLab_Text_GotStarterEgg, MSGBOX_DEFAULT
-closemessage
-bufferleadmonspeciesname STR_VAR_1
-msgbox LittlerootTown_ProfessorBirchsLab_Text_YourStarterLikesYou, MSGBOX_DEFAULT
-closemessage
-return
+	@ Save the givemon result first, before any msgbox: 0 = party,
+	@ 1 = PC, 2 = no room anywhere. The gacha machine script reads
+	@ VAR_0x8006 to decide whether the pull worked (and only then
+	@ spends the token and sets the done flag).
+	copyvar VAR_0x8006, VAR_RESULT
+	goto_if_eq VAR_0x8006, 2, LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPullFail
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_GotStarterEgg, MSGBOX_DEFAULT
+	closemessage
+	bufferleadmonspeciesname STR_VAR_1
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_YourStarterLikesYou, MSGBOX_DEFAULT
+	closemessage
+	return
+
+LittlerootTown_ProfessorBirchsLab_EventScript_AfterEggPullFail::
+	return
 
 LittlerootTown_ProfessorBirchsLab_EventScript_MayGivePokeBalls::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese, MSGBOX_DEFAULT
@@ -878,6 +919,15 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BrendanNoRoomForPokeBalls::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull, MSGBOX_DEFAULT
 	return
 
+@ Egg Drop hack: the intro token hand-out failed because the bag is
+@ full (practically impossible at New Game — the bag is empty — but
+@ the scene must never soft-lock). The token is simply not given;
+@ Birch hands one over again when talked to before the pull.
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchTokenNoRoom::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull, MSGBOX_DEFAULT
+	closemessage
+	return
+
 LittlerootTown_ProfessorBirchsLab_Movement_RivalApproachPlayer:
 	walk_down
 	walk_in_place_faster_left
@@ -885,6 +935,41 @@ LittlerootTown_ProfessorBirchsLab_Movement_RivalApproachPlayer:
 
 LittlerootTown_ProfessorBirchsLab_EventScript_Machine::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine, MSGBOX_SIGN
+	end
+
+@ Egg Drop hack: the lab starter gacha. Birch gives the player one
+@ COMMON TOKEN in the intro; talking to the machine spends it on the
+@ one-time starter pull (the same 27-starter pull the intro used to
+@ do for the player). The pull only ever happens once, and the token
+@ is only spent when the pull actually succeeds.
+LittlerootTown_ProfessorBirchsLab_EventScript_GachaMachine::
+	lock
+	faceplayer
+	goto_if_set FLAG_LAB_STARTER_GACHA_USED, LittlerootTown_ProfessorBirchsLab_EventScript_GachaMachineDone
+	checkitem ITEM_COMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_GachaMachineNoToken
+	call LittlerootTown_ProfessorBirchsLab_EventScript_RandomStarterEggPull
+	goto_if_eq VAR_0x8006, 2, LittlerootTown_ProfessorBirchsLab_EventScript_GachaMachineNoRoom
+	removeitem ITEM_COMMON_TOKEN
+	playse SE_SHOP
+	setflag FLAG_LAB_STARTER_GACHA_USED
+	setflag FLAG_SYS_POKEMON_GET
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_GachaMachineDone::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_GachaMachineDone, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_GachaMachineNoToken::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_GachaMachineNoToken, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_GachaMachineNoRoom::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_GachaMachineNoRoom, MSGBOX_DEFAULT
+	release
 	end
 
 
@@ -1164,9 +1249,36 @@ LittlerootTown_ProfessorBirchsLab_Text_DexNotReady:
 	.string "No walking, no waiting.\p"
 	.string "Other gachas out in the world\n"
 	.string "work the same way, but they\p"
-	.string "won't all be free.\p"
-	.string "Ready? Let's see what\n"
-	.string "you get!$"
+	.string "won't all be free.$"
+
+	LittlerootTown_ProfessorBirchsLab_Text_BirchGiveToken:
+	.string "Here, take this TOKEN.\n"
+	.string "Go on, give her a pull.\p"
+	.string "She's been acting up all\n"
+	.string "morning. Test it for me.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchTokenAgain:
+	.string "Oh, you need a TOKEN?\n"
+	.string "Here, take this one.\p"
+	.string "Go on, give her a pull.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNudge:
+	.string "Go on, give the gacha\n"
+	.string "a pull!\p"
+	.string "That TOKEN's burning a hole\n"
+	.string "in your pocket.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_GachaMachineNoToken:
+	.string "This gacha needs a COMMON\n"
+	.string "TOKEN to run.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_GachaMachineDone:
+	.string "The starter gacha sits quiet.\n"
+	.string "You've already had your pull.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_GachaMachineNoRoom:
+	.string "There's no room for a new\n"
+	.string "POKéMON! Make some space first.$"
 
 	LittlerootTown_ProfessorBirchsLab_Text_YourStarterLikesYou:
 	.string "BIRCH: A {STR_VAR_1}!\n"
