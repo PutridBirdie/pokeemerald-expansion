@@ -608,12 +608,18 @@ static const enum Species sFishingLuckRare[] =
     SPECIES_INTELEON,
 };
 
+// Ultra-Rare pool: pseudo-legendaries only — no legendaries can be hooked
+// while fishing (Brodie, 3 Dec 2026).
 static const enum Species sFishingLuckUltraRare[] =
 {
-    SPECIES_KYOGRE,
-    SPECIES_PALKIA,
-    SPECIES_LUGIA,
-    SPECIES_MANAPHY,
+    SPECIES_DRAGONITE,
+    SPECIES_TYRANITAR,
+    SPECIES_SALAMENCE,
+    SPECIES_METAGROSS,
+    SPECIES_GARCHOMP,
+    SPECIES_HYDREIGON,
+    SPECIES_GOODRA,
+    SPECIES_DRAGAPULT,
 };
 
 static u32 GetFishingSpeciesBaseStatTotal(enum Species species)
