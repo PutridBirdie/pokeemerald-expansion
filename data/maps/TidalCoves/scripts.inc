@@ -15,7 +15,47 @@
 @ feedback message are global - nothing re-implemented here.
 
 TidalCoves_MapScripts::
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, TidalCoves_OnFrame
+	map_script MAP_SCRIPT_ON_LOAD, TidalCoves_OnLoad
 	.byte 0
+
+@ Reset the quest-marker timer on map entry. VAR_TEMP_3 is the
+@ frame-table gate (it must stay 0 for the OnFrame script to run
+@ every frame) and VAR_TEMP_4 is the frame counter. Both are
+@ scratch — no other TidalCoves script uses them.
+TidalCoves_OnLoad::
+	setvar VAR_TEMP_3, 0
+	setvar VAR_TEMP_4, 0
+	end
+
+TidalCoves_OnFrame:
+	map_script_2 VAR_TEMP_3, 0, TidalCoves_EventScript_QuestMarker
+	.2byte 0
+
+@ Quest marker — a "!" bubble over the sailor when the
+@ player holds fewer than 3 WATER SHARDS, a "?" when holding
+@ 3+ (ready to hand in). Same pulsing pattern as Oldale
+@ (a6a700cc): the bubble only lasts ~1 second, so this OnFrame
+@ script re-shows it every 120 frames. The quest is repeatable
+@ and stateless, so there is no "done" state — it re-offers
+@ after every hand-in.
+TidalCoves_EventScript_QuestMarker::
+	addvar VAR_TEMP_4, 1
+	goto_if_lt VAR_TEMP_4, 120, TidalCoves_EventScript_QuestMarkerEnd
+	setvar VAR_TEMP_4, 0
+	checkitem ITEM_WATER_SHARD, 3
+	goto_if_eq VAR_RESULT, TRUE, TidalCoves_EventScript_QuestMarkerQuestion
+
+TidalCoves_EventScript_QuestMarkerExclaim::
+	applymovement LOCALID_TIDAL_COVES_SAILOR, Common_Movement_ExclamationMark
+	end
+
+TidalCoves_EventScript_QuestMarkerQuestion::
+	applymovement LOCALID_TIDAL_COVES_SAILOR, Common_Movement_QuestionMark
+	end
+
+TidalCoves_EventScript_QuestMarkerEnd::
+	end
 
 @ Dungeon entrance sign, next to the entrance warp.
 TidalCoves_EventScript_DungeonSign::

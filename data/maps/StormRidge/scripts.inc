@@ -14,7 +14,52 @@
 @ feedback message are global - nothing re-implemented here.
 
 StormRidge_MapScripts::
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, StormRidge_OnFrame
+	map_script MAP_SCRIPT_ON_LOAD, StormRidge_OnLoad
 	.byte 0
+
+@ Reset the quest-marker timer on map entry. VAR_TEMP_3 is the
+@ frame-table gate (it must stay 0 for the OnFrame script to run
+@ every frame) and VAR_TEMP_4 is the frame counter. Both are
+@ scratch — no other StormRidge script uses them.
+StormRidge_OnLoad::
+	setvar VAR_TEMP_3, 0
+	setvar VAR_TEMP_4, 0
+	end
+
+StormRidge_OnFrame:
+	map_script_2 VAR_TEMP_3, 0, StormRidge_EventScript_QuestMarker
+	.2byte 0
+
+@ Quest marker — a "!" bubble over the lamp-keeper while
+@ FLAG_RIDGE_QUEST_ACCEPTED is unset (quest not yet taken) or
+@ the player holds fewer than 3 THUNDER SHARDS, a "?" when the
+@ flag is set and the player holds 3+ (ready to hand in). Same
+@ pulsing pattern as Oldale (a6a700cc): the bubble only lasts
+@ ~1 second, so this OnFrame script re-shows it every 120
+@ frames. The quest repeats, so there is no "done" state.
+StormRidge_EventScript_QuestMarker::
+	addvar VAR_TEMP_4, 1
+	goto_if_lt VAR_TEMP_4, 120, StormRidge_EventScript_QuestMarkerEnd
+	setvar VAR_TEMP_4, 0
+	goto_if_set FLAG_RIDGE_QUEST_ACCEPTED, StormRidge_EventScript_QuestMarkerCheck
+
+StormRidge_EventScript_QuestMarkerExclaim::
+	applymovement LOCALID_STORM_RIDGE_LAMP_KEEPER, Common_Movement_ExclamationMark
+	end
+
+StormRidge_EventScript_QuestMarkerCheck::
+	checkitem ITEM_THUNDER_SHARD, 3
+	goto_if_eq VAR_RESULT, TRUE, StormRidge_EventScript_QuestMarkerQuestion
+	goto StormRidge_EventScript_QuestMarkerExclaim
+	end
+
+StormRidge_EventScript_QuestMarkerQuestion::
+	applymovement LOCALID_STORM_RIDGE_LAMP_KEEPER, Common_Movement_QuestionMark
+	end
+
+StormRidge_EventScript_QuestMarkerEnd::
+	end
 
 @ Dungeon entrance sign, next to the entrance warp.
 StormRidge_EventScript_DungeonSign::

@@ -6,7 +6,47 @@
 @ any more (no MAP_SUNBAKED_QUARRY entry in wild_encounters.json).
 
 SunbakedQuarry_MapScripts::
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, SunbakedQuarry_OnFrame
+	map_script MAP_SCRIPT_ON_LOAD, SunbakedQuarry_OnLoad
 	.byte 0
+
+@ Reset the quest-marker timer on map entry. VAR_TEMP_3 is the
+@ frame-table gate (it must stay 0 for the OnFrame script to run
+@ every frame) and VAR_TEMP_4 is the frame counter. Both are
+@ scratch — no other SunbakedQuarry script uses them.
+SunbakedQuarry_OnLoad::
+	setvar VAR_TEMP_3, 0
+	setvar VAR_TEMP_4, 0
+	end
+
+SunbakedQuarry_OnFrame:
+	map_script_2 VAR_TEMP_3, 0, SunbakedQuarry_EventScript_QuestMarker
+	.2byte 0
+
+@ Quest marker — a "!" bubble over the potter when the
+@ player holds fewer than 2 SUN SHARDS, a "?" when holding
+@ 2+ (ready to hand in). Same pulsing pattern as Oldale
+@ (a6a700cc): the bubble only lasts ~1 second, so this OnFrame
+@ script re-shows it every 120 frames. The quest is repeatable
+@ and stateless, so there is no "done" state — it re-offers
+@ after every hand-in.
+SunbakedQuarry_EventScript_QuestMarker::
+	addvar VAR_TEMP_4, 1
+	goto_if_lt VAR_TEMP_4, 120, SunbakedQuarry_EventScript_QuestMarkerEnd
+	setvar VAR_TEMP_4, 0
+	checkitem ITEM_SUN_SHARD, 2
+	goto_if_eq VAR_RESULT, TRUE, SunbakedQuarry_EventScript_QuestMarkerQuestion
+
+SunbakedQuarry_EventScript_QuestMarkerExclaim::
+	applymovement LOCALID_SUNBAKED_QUARRY_POTTER, Common_Movement_ExclamationMark
+	end
+
+SunbakedQuarry_EventScript_QuestMarkerQuestion::
+	applymovement LOCALID_SUNBAKED_QUARRY_POTTER, Common_Movement_QuestionMark
+	end
+
+SunbakedQuarry_EventScript_QuestMarkerEnd::
+	end
 
 @ Dungeon entrance sign, next to the entrance warp.
 SunbakedQuarry_EventScript_DungeonSign::
