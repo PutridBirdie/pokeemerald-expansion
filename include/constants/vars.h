@@ -252,7 +252,7 @@
 #define VAR_GIFT_UNUSED_5                                0x40E2 // Var is written to, but never read
 #define VAR_GIFT_UNUSED_6                                0x40E3 // Var is written to, but never read
 #define VAR_GIFT_UNUSED_7                                0x40E4 // var is written to, but never read
-#define VAR_UNUSED_0x40E5                                0x40E5 // Unused Var
+#define VAR_DELIVERY_QUEST_STATE                           0x40E5 // Delivery quests hack: 0 Q1 not offered, 1 Q1 accepted, 2 Q1 done, 3 Q2 accepted, 4 Q2 done, 5 Q3 accepted, 6 all done
 #define VAR_DAILY_SLOTS                                  0x40E6
 #define VAR_DAILY_WILDS                                  0x40E7
 #define VAR_DAILY_BLENDER                                0x40E8

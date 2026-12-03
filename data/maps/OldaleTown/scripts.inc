@@ -599,3 +599,285 @@ OldaleTown_Text_GachaCommonNoRoom:
 OldaleTown_Text_GachaCommonGotMon:
 	.string "The machine whirs and clicks!\n"
 	.string "A POKéMON hatched straight away!$"
+
+@ Delivery quests — an old man in Oldale asks for items/eggs, one quest
+@ at a time, in order. Tracked by VAR_DELIVERY_QUEST_STATE:
+@ 0 = Q1 not offered, 1 = Q1 accepted, 2 = Q1 done,
+@ 3 = Q2 accepted, 4 = Q2 done, 5 = Q3 accepted, 6 = all done.
+@ Q1: 5 Fire Shards -> 2 Common Tokens.
+@ Q2: a Lotad egg -> 3 Common Tokens + 1 random shard.
+@ Q3: 10 Leaf Shards -> 1 Uncommon Token.
+@ The egg quest reuses the buyer NPC's ChoosePartyMon pattern
+@ (CountPartyEggs / IsSelectedMonEgg / GetSelectedMonNicknameAndSpecies /
+@ RemoveSelectedPartyMon); the chosen slot is stashed in VAR_TEMP_2
+@ while the reward shard is rolled and bag space is checked.
+OldaleTown_EventScript_QuestGiver::
+	lock
+	faceplayer
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 0, OldaleTown_EventScript_QuestOffer1
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 1, OldaleTown_EventScript_QuestCheck1
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 2, OldaleTown_EventScript_QuestOffer2
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 3, OldaleTown_EventScript_QuestCheck2
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 4, OldaleTown_EventScript_QuestOffer3
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 5, OldaleTown_EventScript_QuestCheck3
+	msgbox OldaleTown_Text_QuestAllDone, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_QuestDecline::
+	msgbox OldaleTown_Text_QuestDecline, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_QuestCancelled::
+	msgbox OldaleTown_Text_QuestCancelled, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_QuestNoRoom::
+	msgbox OldaleTown_Text_QuestNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_QuestOffer1::
+	msgbox OldaleTown_Text_Quest1Offer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_EventScript_QuestDecline
+	setvar VAR_DELIVERY_QUEST_STATE, 1
+	msgbox OldaleTown_Text_Quest1Accepted, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_QuestCheck1::
+	checkitem ITEM_FIRE_SHARD, 5
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_Quest1Reminder
+	checkitemspace ITEM_COMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_QuestNoRoom
+	removeitem ITEM_FIRE_SHARD, 5
+	giveitem ITEM_COMMON_TOKEN, 2
+	setvar VAR_DELIVERY_QUEST_STATE, 2
+	msgbox OldaleTown_Text_Quest1Done, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_Quest1Reminder::
+	msgbox OldaleTown_Text_Quest1Reminder, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_QuestOffer2::
+	msgbox OldaleTown_Text_Quest2Offer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_EventScript_QuestDecline
+	setvar VAR_DELIVERY_QUEST_STATE, 3
+	msgbox OldaleTown_Text_Quest2Accepted, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_QuestCheck2::
+	specialvar VAR_RESULT, CountPartyEggs
+	goto_if_eq VAR_RESULT, 0, OldaleTown_EventScript_Quest2NoEggs
+	msgbox OldaleTown_Text_Quest2ChooseEgg, MSGBOX_DEFAULT
+	special ChoosePartyMon
+	goto_if_ge VAR_0x8004, PARTY_SIZE, OldaleTown_EventScript_QuestCancelled
+	copyvar VAR_TEMP_2, VAR_0x8004
+	special IsSelectedMonEgg
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_Quest2NotEgg
+	getpartysize
+	goto_if_eq VAR_RESULT, 1, OldaleTown_EventScript_Quest2OnlyMon
+	specialvar VAR_RESULT, GetSelectedMonNicknameAndSpecies
+	switch VAR_RESULT
+	case SPECIES_LOTAD, OldaleTown_EventScript_Quest2Reward
+	msgbox OldaleTown_Text_Quest2WrongEgg, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_Quest2NoEggs::
+	msgbox OldaleTown_Text_Quest2NoEggs, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_Quest2NotEgg::
+	msgbox OldaleTown_Text_Quest2NotEgg, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_Quest2OnlyMon::
+	msgbox OldaleTown_Text_Quest2OnlyMon, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_Quest2Reward::
+	@ Roll the reward shard first, so bag space can be checked
+	@ for both rewards before the egg is taken.
+	random 6
+	goto_if_eq VAR_RESULT, 0, OldaleTown_EventScript_Quest2ShardFire
+	goto_if_eq VAR_RESULT, 1, OldaleTown_EventScript_Quest2ShardWater
+	goto_if_eq VAR_RESULT, 2, OldaleTown_EventScript_Quest2ShardThunder
+	goto_if_eq VAR_RESULT, 3, OldaleTown_EventScript_Quest2ShardLeaf
+	goto_if_eq VAR_RESULT, 4, OldaleTown_EventScript_Quest2ShardMoon
+	goto_if_eq VAR_RESULT, 5, OldaleTown_EventScript_Quest2ShardSun
+	end
+
+OldaleTown_EventScript_Quest2ShardFire::
+	setvar VAR_TEMP_1, ITEM_FIRE_SHARD
+	goto OldaleTown_EventScript_Quest2Give
+	end
+
+OldaleTown_EventScript_Quest2ShardWater::
+	setvar VAR_TEMP_1, ITEM_WATER_SHARD
+	goto OldaleTown_EventScript_Quest2Give
+	end
+
+OldaleTown_EventScript_Quest2ShardThunder::
+	setvar VAR_TEMP_1, ITEM_THUNDER_SHARD
+	goto OldaleTown_EventScript_Quest2Give
+	end
+
+OldaleTown_EventScript_Quest2ShardLeaf::
+	setvar VAR_TEMP_1, ITEM_LEAF_SHARD
+	goto OldaleTown_EventScript_Quest2Give
+	end
+
+OldaleTown_EventScript_Quest2ShardMoon::
+	setvar VAR_TEMP_1, ITEM_MOON_SHARD
+	goto OldaleTown_EventScript_Quest2Give
+	end
+
+OldaleTown_EventScript_Quest2ShardSun::
+	setvar VAR_TEMP_1, ITEM_SUN_SHARD
+	goto OldaleTown_EventScript_Quest2Give
+	end
+
+OldaleTown_EventScript_Quest2Give::
+	bufferitemname STR_VAR_1, VAR_TEMP_1
+	checkitemspace ITEM_COMMON_TOKEN, 3
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_QuestNoRoom
+	checkitemspace VAR_TEMP_1
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_QuestNoRoom
+	copyvar VAR_0x8004, VAR_TEMP_2
+	special RemoveSelectedPartyMon
+	giveitem ITEM_COMMON_TOKEN, 3
+	giveitem VAR_TEMP_1
+	setvar VAR_DELIVERY_QUEST_STATE, 4
+	msgbox OldaleTown_Text_Quest2Done, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_QuestOffer3::
+	msgbox OldaleTown_Text_Quest3Offer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_EventScript_QuestDecline
+	setvar VAR_DELIVERY_QUEST_STATE, 5
+	msgbox OldaleTown_Text_Quest3Accepted, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_QuestCheck3::
+	checkitem ITEM_LEAF_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_Quest3Reminder
+	checkitemspace ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_QuestNoRoom
+	removeitem ITEM_LEAF_SHARD, 10
+	giveitem ITEM_UNCOMMON_TOKEN
+	setvar VAR_DELIVERY_QUEST_STATE, 6
+	msgbox OldaleTown_Text_Quest3Done, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_Quest3Reminder::
+	msgbox OldaleTown_Text_Quest3Reminder, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_Text_QuestDecline:
+	.string "No worries, lad.\n"
+	.string "Come back if you change your mind.$"
+
+OldaleTown_Text_QuestCancelled:
+	.string "Changed your mind?\n"
+	.string "Come back any time.$"
+
+OldaleTown_Text_QuestNoRoom:
+	.string "Your Bag is full!\n"
+	.string "Make some room first.$"
+
+OldaleTown_Text_Quest1Offer:
+	.string "I'm collecting FIRE SHARDS\n"
+	.string "for my grandson's stove.\p"
+	.string "Bring me 5 FIRE SHARDS and\n"
+	.string "I'll give you 2 COMMON TOKENS.\p"
+	.string "Sound fair?$"
+
+OldaleTown_Text_Quest1Accepted:
+	.string "Grand, thank you!\n"
+	.string "Bring me 5 FIRE SHARDS.$"
+
+OldaleTown_Text_Quest1Reminder:
+	.string "Still waiting on those\n"
+	.string "5 FIRE SHARDS, lad.$"
+
+OldaleTown_Text_Quest1Done:
+	.string "These will keep the stove\n"
+	.string "burning all winter!\p"
+	.string "Here - 2 COMMON TOKENS,\n"
+	.string "as promised. Thank you!$"
+
+OldaleTown_Text_Quest2Offer:
+	.string "My grandson wants a LOTAD EGG\n"
+	.string "for his birthday.\p"
+	.string "Bring me one and I'll give you\n"
+	.string "3 COMMON TOKENS and a SHARD.\p"
+	.string "How about it?$"
+
+OldaleTown_Text_Quest2Accepted:
+	.string "A LOTAD EGG, mind -\n"
+	.string "not a hatched one!$"
+
+OldaleTown_Text_Quest2NoEggs:
+	.string "You haven't got any EGGS\n"
+	.string "in your party at all!$"
+
+OldaleTown_Text_Quest2ChooseEgg:
+	.string "Pick the LOTAD EGG\n"
+	.string "from your party.$"
+
+OldaleTown_Text_Quest2NotEgg:
+	.string "That's not an EGG at all!\n"
+	.string "Pick an EGG, lad.$"
+
+OldaleTown_Text_Quest2OnlyMon:
+	.string "That's your only POKéMON!\n"
+	.string "I can't take that one.$"
+
+OldaleTown_Text_Quest2WrongEgg:
+	.string "That's not a LOTAD EGG.\n"
+	.string "Bring me a LOTAD EGG.$"
+
+OldaleTown_Text_Quest2Done:
+	.string "He'll love this!\n"
+	.string "Here - 3 COMMON TOKENS\p"
+	.string "and a {STR_VAR_1} for you.\n"
+	.string "Thank you, lad!$"
+
+OldaleTown_Text_Quest3Offer:
+	.string "One last favour, lad.\n"
+	.string "I need 10 LEAF SHARDS\p"
+	.string "for my garden beds. In return,\n"
+	.string "I'll give you 1 UNCOMMON TOKEN.\p"
+	.string "What do you say?$"
+
+OldaleTown_Text_Quest3Accepted:
+	.string "10 LEAF SHARDS, remember.\n"
+	.string "I'll be waiting here.$"
+
+OldaleTown_Text_Quest3Reminder:
+	.string "Still need those\n"
+	.string "10 LEAF SHARDS, lad.$"
+
+OldaleTown_Text_Quest3Done:
+	.string "My garden will bloom\n"
+	.string "like never before!\p"
+	.string "Here's your UNCOMMON TOKEN.\n"
+	.string "You're a good lad.$"
+
+OldaleTown_Text_QuestAllDone:
+	.string "Thanks again for everything,\n"
+	.string "lad. That's all I need for now.$"
