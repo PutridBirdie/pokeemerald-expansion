@@ -269,3 +269,12 @@ NewMauville_Inside_EventScript_StormRidgeSign::
 
 NewMauville_Inside_Text_StormRidgeSign:
 	.string "STORM RIDGE$"
+
+@ Entrance NPC: a worker who feels the ridge in the lights.
+NewMauville_Inside_EventScript_RidgeScientist::
+	msgbox NewMauville_Inside_Text_RidgeScientist, MSGBOX_NPC
+	end
+
+NewMauville_Inside_Text_RidgeScientist::
+	.string "Every time the ridge\n"
+	.string "flashes, our lights dim.\pSomething's building up there.$"

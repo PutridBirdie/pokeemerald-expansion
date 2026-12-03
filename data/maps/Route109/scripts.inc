@@ -570,3 +570,12 @@ Route109_EventScript_TidalCovesSign::
 
 Route109_Text_TidalCovesSign:
 	.string "TIDAL COVES$"
+
+@ Entrance NPC: a beachgoer who heard a roar from the cove last night.
+Route109_EventScript_CoveGirl::
+	msgbox Route109_Text_CoveGirl, MSGBOX_NPC
+	end
+
+Route109_Text_CoveGirl::
+	.string "I heard a roar from that\n"
+	.string "cove last night.\pScared me half to death!$"

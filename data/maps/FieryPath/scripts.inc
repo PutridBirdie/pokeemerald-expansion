@@ -19,3 +19,12 @@ FieryPath_EventScript_SunbakedQuarrySign::
 
 FieryPath_Text_SunbakedQuarrySign:
 	.string "SUNBAKED QUARRY$"
+
+@ Entrance NPC: a traveller who heard about the quarry second-hand.
+FieryPath_EventScript_QuarryHiker::
+	msgbox FieryPath_Text_QuarryHiker, MSGBOX_NPC
+	end
+
+FieryPath_Text_QuarryHiker::
+	.string "Heard the quarry's so hot,\n"
+	.string "the stones soak up the sun.$"

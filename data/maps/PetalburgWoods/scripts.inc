@@ -478,3 +478,12 @@ PetalburgWoods_EventScript_CanopyMireSign::
 
 PetalburgWoods_Text_CanopyMireSign:
 	.string "CANOPY MIRE$"
+
+@ Entrance NPC: an old local who has noticed the mire going quiet.
+PetalburgWoods_EventScript_MireOldMan::
+	msgbox PetalburgWoods_Text_MireOldMan, MSGBOX_NPC
+	end
+
+PetalburgWoods_Text_MireOldMan::
+	.string "The mire's gone quiet\n"
+	.string "lately. Too quiet.$"
