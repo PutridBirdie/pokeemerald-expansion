@@ -461,11 +461,20 @@ LittlerootTown_ProfessorBirchsLab_EventScript_ReceivedJohtoStarter::
 LittlerootTown_ProfessorBirchsLab_EventScript_Birch::
 	lock
 	faceplayer
+	@ Egg Drop hack: the POKéDEX comes later, so while the player doesn't
+	@ have it yet, Birch talks about still working on it instead of
+	@ offering a POKéDEX rating for a POKéDEX they don't own.
+	goto_if_unset FLAG_SYS_POKEDEX_GET, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYet
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 5, LittlerootTown_ProfessorBirchsLab_EventScript_CanHaveAnyOneOfRarePokemon
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 2, LittlerootTown_ProfessorBirchsLab_EventScript_GrassyPatchWaiting
 	goto_if_unset FLAG_HAS_MATCH_CALL, LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
 	goto_if_unset FLAG_ENABLE_PROF_BIRCH_MATCH_CALL, EventScript_RegisterProfBirch
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYet::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNoPokedexYet, MSGBOX_DEFAULT
+	release
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_CanHaveAnyOneOfRarePokemon::
@@ -502,14 +511,32 @@ EventScript_RegisterProfBirch::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex, MSGBOX_DEFAULT
+	@ Egg Drop hack, intro rework: the POKéDEX comes LATER in this game.
+	@ This first meeting is the gacha pull only — Birch is tinkering with
+	@ his machine, shows it off, and the POKéDEX on his desk isn't working
+	@ yet. No ReceivePokedex call and no FLAG_SYS_POKEDEX_GET here.
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchTinkering, MSGBOX_DEFAULT
 	closemessage
 	delay 30
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex, MSGBOX_DEFAULT
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs, MSGBOX_DEFAULT
 	closemessage
-	delay 60
-	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
-	delay 60
+	delay 30
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainEggTiers, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainMissing, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterUp
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_DexNotReady, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterDown
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToGacha
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	delay 30
@@ -527,7 +554,6 @@ delay 60
 	setvar VAR_LITTLEROOT_INTRO_STATE, 8
 	setvar VAR_ROUTE101_STATE, 3
 	setflag FLAG_SYS_POKEMON_GET
-	setflag FLAG_SYS_POKEDEX_GET
 	setflag FLAG_ADVENTURE_STARTED
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
 	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
@@ -731,6 +757,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BrendanGivePokeBalls::
 	setvar VAR_RESULT, 1
 	return
 
+@ Egg Drop hack: kept for the LATER POKéDEX handover (not called during the
+@ first meeting any more — Birch's POKéDEX isn't working yet then).
 LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex::
 	playfanfare MUS_OBTAIN_ITEM
 	message LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex
@@ -920,72 +948,77 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome:
 	.string "If you or your POKéMON get tired,\n"
 	.string "you should get some rest at home.$"
 
-LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex:
-	.string "BIRCH: {PLAYER}! You made it!\n"
-	.string "Sorry, I tripped over my bag.\p"
-	.string "Listen, something is wrong.\n"
-	.string "POKé BALLS just bounce off now.\p"
-	.string "When you beat a POKéMON, it\n"
-	.string "may leave an egg behind.\p"
-	.string "The tougher the POKéMON, the\n"
-	.string "rarer the egg.\p"
-	.string "And the rarest ones are\n"
-	.string "going missing!$"
+LittlerootTown_ProfessorBirchsLab_Text_BirchTinkering:
+	.string "Come on... just one more\n"
+	.string "tweak and she'll—\p"
+	.string "Oh! {PLAYER}! When did\n"
+	.string "you get here?\p"
+	.string "Sorry. I've been at that\n"
+	.string "gacha all morning.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNoPokedexYet:
+	.string "Still working on that\n"
+	.string "POKéDEX, {PLAYER}.\p"
+	.string "It blinks at me. I blink back.\n"
+	.string "Neither of us is winning.\p"
+	.string "Come back soon. I'll have\n"
+	.string "it figured out.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex:
 	.string "{PLAYER} received the POKéDEX!$"
 
-LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex:
-	.string "This POKéDEX is different\n"
-	.string "from the old one.\p"
-	.string "It doesn't record POKéMON\n"
-	.string "you catch. It records.\p"
-	.string "The ones you hatch.\p"
+LittlerootTown_ProfessorBirchsLab_Text_ExplainEggTiers:
 	.string "Every egg has a tier.\n"
 	.string "Common, Uncommon, Rare,\p"
-	.string "and Ultra-Rare.\p"
-	.string "The POKéDEX will tell you\n"
-	.string "what tier an egg is, and\p"
-	.string "what it can hatch into.\p"
-	.string "Here's the catch, though.\n"
-	.string "POKé BALLS don't work\p"
-	.string "anymore. They just bounce off.\p"
-	.string "Not just yours. Everyone's.\n"
-	.string "Even a MASTER BALL.\p"
-	.string "I don't know why yet.\n"
-	.string "That's what worries me.\p"
-	.string "So the only way to get a\n"
-	.string "POKéMON now is its egg.\p"
-	.string "Beat one in battle and it\n"
-	.string "may drop an egg. Buy one\p"
-	.string "at the POKéMART.\p"
-	.string "Gacha eggs hatch straight\n"
-	.string "away. Mart eggs you have\p"
-	.string "to walk to hatch.\p"
-	.string "Train them, battle the GYMS,\n"
-	.string "and build the rarest and\p"
-	.string "toughest team you can.\p"
-	.string "But listen. The rarest\n"
+	.string "and Ultra-Rare. The rarer\n"
+	.string "the egg, the tougher the\p"
+	.string "POKéMON inside. Usually.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls:
+	.string "The POKéMON aren't right.\n"
+	.string "Something is wrong with them.\p"
+	.string "I've never seen anything\n"
+	.string "like it before.\p"
+	.string "And that... that worries me.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs:
+	.string "So, eggs are it now.\n"
+	.string "That's how you get POKéMON.\p"
+	.string "Beat one in battle, and it\n"
+	.string "may drop an egg.\p"
+	.string "Or buy one at the POKéMART.\n"
+	.string "Gacha eggs hatch right away.\p"
+	.string "Mart eggs, you have to\n"
+	.string "walk to hatch.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_ExplainMissing:
+	.string "Train them. Battle the GYMS.\n"
+	.string "Build the rarest, toughest\p"
+	.string "team you can.\p"
+	.string "But listen... the rarest\n"
 	.string "eggs are going missing.\p"
 	.string "Someone is taking them.\n"
-	.string "I need you to help me\p"
-	.string "find out who, and save them.\p"
-	.string "Here, take this POKéDEX.\n"
-	.string "Oops! I dropped it again.\p"
-	.string "Let's do your first pull,\n"
-	.string "{PLAYER}!$"
+	.string "I need your help, {PLAYER}.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DexNotReady:
+	.string "Oh, and that thing on my\n"
+	.string "desk? That's the POKéDEX.\p"
+	.string "That one's still thinking\n"
+	.string "about it, I'm afraid.\p"
+	.string "Come back once I've figured\n"
+	.string "out what it's doing.$"
 
 	LittlerootTown_ProfessorBirchsLab_Text_ExplainGacha:
-	.string "This is my starter gacha.\n"
-	.string "It's free, just for you.\p"
+	.string "This beauty? My starter\n"
+	.string "gacha. It's free, just for you.\p"
 	.string "One pull, one egg. It can\n"
 	.string "be any starter, from any\p"
 	.string "region. All 27 of them.\p"
-	.string "It hatches straight away.\n"
+	.string "And it hatches straight away.\n"
 	.string "No walking, no waiting.\p"
-	.string "Other gachas out in the\n"
-	.string "world work the same way,\p"
-	.string "but they won't all be free.\p"
+	.string "Other gachas out in the world\n"
+	.string "work the same way, but they\p"
+	.string "won't all be free.\p"
 	.string "Ready? Let's see what\n"
 	.string "you get!$"
 
