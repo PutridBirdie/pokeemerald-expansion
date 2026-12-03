@@ -640,3 +640,6 @@ gSpecials::
 	def_special CountPartyEggs
 	def_special RemoveSelectedPartyMon
 	def_special AddFountainFriendship
+	def_special GetSelectedMonEvolutionStage
+	def_special SetSelectedMonPokedexCaught
+	def_special GiveBirchResearchReward
