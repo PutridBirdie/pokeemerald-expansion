@@ -62,6 +62,48 @@
       "trainer_type": "TRAINER_TYPE_NONE",
       "x": 17,
       "y": 6
+    },
+    {
+      "local_id": "LOCALID_CENTRAL_HUB_GACHA_UNCOMMON",
+      "graphics_id": "OBJ_EVENT_GFX_GACHA_MACHINE",
+      "x": 18,
+      "y": 6,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "CentralHub_EventScript_GachaUncommon",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_CENTRAL_HUB_GACHA_RARE",
+      "graphics_id": "OBJ_EVENT_GFX_GACHA_MACHINE",
+      "x": 17,
+      "y": 8,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "CentralHub_EventScript_GachaRare",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_CENTRAL_HUB_GACHA_ULTRA_RARE",
+      "graphics_id": "OBJ_EVENT_GFX_GACHA_MACHINE",
+      "x": 18,
+      "y": 8,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "CentralHub_EventScript_GachaUltraRare",
+      "flag": "0"
     }
   ],
   "region": "REGION_HOENN",

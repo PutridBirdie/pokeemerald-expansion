@@ -3861,20 +3861,108 @@ static void Cmd_getmoneyreward(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
-// Token Drop hack: give the player 1 Common Token for winning a local
-// trainer battle. Called from BattleScript_LocalBattleWonReward, which
-// only runs on a trainer win, so losing / white out never gives one.
+// Token Drop hack: give the player 1 gacha token for winning a local
+// trainer battle. The token's rarity depends on the defeated trainer's
+// class (opponent A in a two-opponent battle):
+//   Ultra-Rare — Gym Leaders, Elite Four, Champion, Rival
+//   Rare       — Team Magma / Aqua (+ admins / leaders), and the
+//                hard classes: Expert, Dragon Tamer, Black Belt,
+//                Battle Girl, Psychic, Hex Maniac, Gentleman,
+//                Rich Boy, Lady, Beauty, Collector, Poke Maniac,
+//                Breeder, Young/Old Couples, Sis and Bro, Twins
+//   Uncommon   — Cool Trainer (= Ace Trainer), Hiker, Fisherman,
+//                Swimmer, Triathlete, Sailor, Bird Keeper, Bug Maniac,
+//                Guitarist, Kindler, Ruin Maniac, Aroma Lady,
+//                Interviewer, Ninja Boy, Parasol Lady, Ranger, Winstrate
+//   Common     — everything else (Youngster, Bug Catcher, Lass, Tuber,
+//                Camper, Picnicker, School Kid, Poke Fan, Secret Base)
+// Called from BattleScript_LocalBattleWonReward, which only runs on a
+// trainer win, so losing / white out never gives one. The token's name
+// is prepared in gBattleTextBuff1 for the "You got a ..." message.
 // Sets gBattleCommunication[MULTISTRING_CHOOSER] to 0 if the token was
 // given, 1 if the bag was full (or the battle was not won), so the
-// script can skip the "You got a token" message in that case.
+// script can skip the message in that case.
 static void Cmd_givecommontoken(void)
 {
     CMD_ARGS();
 
-    if (gBattleOutcome == B_OUTCOME_WON && AddBagItem(ITEM_COMMON_TOKEN, 1))
-        gBattleCommunication[MULTISTRING_CHOOSER] = 0;
-    else
+    enum Item item;
+
+    if (gBattleOutcome != B_OUTCOME_WON)
+    {
         gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+
+    switch (GetTrainerClassFromId(TRAINER_BATTLE_PARAM.opponentA))
+    {
+    case TRAINER_CLASS_LEADER:
+    case TRAINER_CLASS_ELITE_FOUR:
+    case TRAINER_CLASS_CHAMPION:
+    case TRAINER_CLASS_RIVAL:
+        item = ITEM_ULTRA_RARE_TOKEN;
+        break;
+    case TRAINER_CLASS_TEAM_MAGMA:
+    case TRAINER_CLASS_TEAM_AQUA:
+    case TRAINER_CLASS_MAGMA_ADMIN:
+    case TRAINER_CLASS_AQUA_ADMIN:
+    case TRAINER_CLASS_MAGMA_LEADER:
+    case TRAINER_CLASS_AQUA_LEADER:
+    case TRAINER_CLASS_EXPERT:
+    case TRAINER_CLASS_DRAGON_TAMER:
+    case TRAINER_CLASS_BLACK_BELT:
+    case TRAINER_CLASS_BATTLE_GIRL:
+    case TRAINER_CLASS_PSYCHIC:
+    case TRAINER_CLASS_HEX_MANIAC:
+    case TRAINER_CLASS_GENTLEMAN:
+    case TRAINER_CLASS_RICH_BOY:
+    case TRAINER_CLASS_LADY:
+    case TRAINER_CLASS_BEAUTY:
+    case TRAINER_CLASS_COLLECTOR:
+    case TRAINER_CLASS_POKEMANIAC:
+    case TRAINER_CLASS_PKMN_BREEDER:
+    case TRAINER_CLASS_YOUNG_COUPLE:
+    case TRAINER_CLASS_OLD_COUPLE:
+    case TRAINER_CLASS_SIS_AND_BRO:
+    case TRAINER_CLASS_TWINS:
+        item = ITEM_RARE_TOKEN;
+        break;
+    case TRAINER_CLASS_COOLTRAINER:
+    case TRAINER_CLASS_HIKER:
+    case TRAINER_CLASS_FISHERMAN:
+    case TRAINER_CLASS_SWIMMER_M:
+    case TRAINER_CLASS_SWIMMER_F:
+    case TRAINER_CLASS_TRIATHLETE:
+    case TRAINER_CLASS_SAILOR:
+    case TRAINER_CLASS_BIRD_KEEPER:
+    case TRAINER_CLASS_BUG_MANIAC:
+    case TRAINER_CLASS_GUITARIST:
+    case TRAINER_CLASS_KINDLER:
+    case TRAINER_CLASS_RUIN_MANIAC:
+    case TRAINER_CLASS_AROMA_LADY:
+    case TRAINER_CLASS_INTERVIEWER:
+    case TRAINER_CLASS_NINJA_BOY:
+    case TRAINER_CLASS_PARASOL_LADY:
+    case TRAINER_CLASS_PKMN_RANGER:
+    case TRAINER_CLASS_WINSTRATE:
+        item = ITEM_UNCOMMON_TOKEN;
+        break;
+    default:
+        item = ITEM_COMMON_TOKEN;
+        break;
+    }
+
+    if (AddBagItem(item, 1))
+    {
+        PREPARE_ITEM_BUFFER(gBattleTextBuff1, item);
+        gBattleCommunication[MULTISTRING_CHOOSER] = 0;
+    }
+    else
+    {
+        // Bag full -> no token, no message.
+        gBattleCommunication[MULTISTRING_CHOOSER] = 1;
+    }
 
     gBattlescriptCurrInstr = cmd->nextInstr;
 }

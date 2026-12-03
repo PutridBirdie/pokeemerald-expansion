@@ -2656,6 +2656,59 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_BottleCap,
     },
 
+    // Egg Drop hack: rarer gacha tokens (added 3 Dec 2026). Same pattern
+    // as the Common Token — Bottle Cap icon reused, price 0.
+    [ITEM_UNCOMMON_TOKEN] =
+    {
+        .name = ITEM_NAME("Uncommon Token"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "A token for the UNCOMMON\n"
+            "gacha machine. Win it\n"
+            "from tougher trainers."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SELLABLE,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_BottleCap,
+        .iconPalette = gItemIconPalette_BottleCap,
+    },
+
+    [ITEM_RARE_TOKEN] =
+    {
+        .name = ITEM_NAME("Rare Token"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "A token for the RARE\n"
+            "gacha machine. Win it\n"
+            "from hard trainers."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SELLABLE,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_BottleCap,
+        .iconPalette = gItemIconPalette_BottleCap,
+    },
+
+    [ITEM_ULTRA_RARE_TOKEN] =
+    {
+        .name = ITEM_NAME("Ultra-Rare Token"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "A token for the ULTRA-RARE\n"
+            "gacha machine. Win it\n"
+            "from Gym Leaders."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SELLABLE,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_BottleCap,
+        .iconPalette = gItemIconPalette_BottleCap,
+    },
+
     // Egg Drop hack: evolution-crafting shards. Icon is the vanilla
     // shard icon, recoloured per shard. Price 0 so they can't be sold.
     [ITEM_FIRE_SHARD] =
