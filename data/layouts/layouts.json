@@ -134,6 +134,61 @@
       "layout_version": "emerald"
     },
     {
+      "id": "LAYOUT_CANOPY_MIRE",
+      "name": "CanopyMire_Layout",
+      "width": 20,
+      "height": 20,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_Petalburg",
+      "border_filepath": "data/layouts/CanopyMire/border.bin",
+      "blockdata_filepath": "data/layouts/CanopyMire/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_SUNBAKED_QUARRY",
+      "name": "SunbakedQuarry_Layout",
+      "width": 20,
+      "height": 20,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_Cave",
+      "border_filepath": "data/layouts/SunbakedQuarry/border.bin",
+      "blockdata_filepath": "data/layouts/SunbakedQuarry/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_TIDAL_COVES",
+      "name": "TidalCoves_Layout",
+      "width": 20,
+      "height": 20,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_Dewford",
+      "border_filepath": "data/layouts/TidalCoves/border.bin",
+      "blockdata_filepath": "data/layouts/TidalCoves/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_STORM_RIDGE",
+      "name": "StormRidge_Layout",
+      "width": 20,
+      "height": 20,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_Petalburg",
+      "border_filepath": "data/layouts/StormRidge/border.bin",
+      "blockdata_filepath": "data/layouts/StormRidge/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_DEV_AREA",
+      "name": "DevArea_Layout",
+      "width": 20,
+      "height": 20,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_Petalburg",
+      "border_filepath": "data/layouts/DevArea/border.bin",
+      "blockdata_filepath": "data/layouts/DevArea/map.bin",
+      "layout_version": "emerald"
+    },
+    {
       "id": "LAYOUT_DEWFORD_TOWN",
       "name": "DewfordTown_Layout",
       "width": 20,

@@ -1745,7 +1745,12 @@ static enum Item GetTypeShard(enum Species species)
     case TYPE_GRASS:    return ITEM_LEAF_SHARD;
     case TYPE_FAIRY:    return ITEM_MOON_SHARD;
     case TYPE_NORMAL:   return ITEM_MOON_SHARD;
-    default:            return ITEM_LEAF_SHARD; // types with no stone
+    default:
+        // Sunbaked Quarry is the first wild source of Sun Shards:
+        // its Rock/Ground species drop Sun instead of Leaf.
+        if (gMapHeader.mapLayoutId == LAYOUT_SUNBAKED_QUARRY)
+            return ITEM_SUN_SHARD;
+        return ITEM_LEAF_SHARD; // types with no stone
     }
 }
 

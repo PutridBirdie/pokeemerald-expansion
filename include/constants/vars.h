@@ -246,8 +246,9 @@
 #define VAR_PETALBURG_EGG_COMMON                           0x40DC // Mart egg hack: Petalburg - today's Common pick (0 Machamp, 1 Shiftry, 2 Whiscash)
 #define VAR_GIFT_PICHU_SLOT                              0x40DD
 #define VAR_GIFT_UNUSED_1                                0x40DE // Var is written to, but never read
+#define VAR_STORM_RIDGE_BOSS_DAY                         0x40DE // Grind area hack: alias of VAR_GIFT_UNUSED_1 — RTC day count the Storm Ridge boss was last beaten
 #define VAR_GIFT_UNUSED_2                                0x40DF // Var is written to, but never read
-#define VAR_GIFT_UNUSED_3                                0x40E0 // Var is written to, but never read
+#define VAR_QUARRY_BOSS_DAY                              0x40E0 // Grind area hack: RTC day count the Sunbaked Quarry boss was last beaten (was VAR_GIFT_UNUSED_3)
 #define VAR_GIFT_UNUSED_4                                0x40E1 // Var is written to, but never read
 #define VAR_GIFT_UNUSED_5                                0x40E2 // Var is written to, but never read
 #define VAR_GIFT_UNUSED_6                                0x40E3 // Var is written to, but never read
@@ -279,8 +280,10 @@
 #define VAR_MART_EGG_RARE                                0x40FD // Mart egg hack: today's Rare pick (0 Aggron, 1 Flygon, 2 Salamence)
 #define VAR_MART_EGG_GARCHOMP                            0x40FE // Mart egg hack: 1 if the Garchomp egg is in stock today (1-in-20 roll), else 0
 #define VAR_FOUNTAIN_LAST_DAY                            0x40FF // Fountain hack: RTC day count the fountain was last used
+#define VAR_CANOPY_MIRE_BOSS_DAY                         0x4100 // Grind area hack: RTC day count the Canopy Mire boss was last beaten
+#define VAR_TIDAL_COVES_BOSS_DAY                         0x4101 // Grind area hack: RTC day count the Tidal Coves boss was last beaten
 
-#define VARS_END                                         0x40FF
+#define VARS_END                                         0x4101
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
 // FRLG vars
