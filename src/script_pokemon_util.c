@@ -744,3 +744,13 @@ u32 CheckPartyHasSpeciesEgg(void)
     }
     return FALSE;
 }
+
+// Mire dungeon hack: build a scripted wild mon from script vars, so the
+// boss level can scale with the dungeon floor (setwildbattle takes a
+// literal level only). Species in gSpecialVar_0x8004, level in
+// gSpecialVar_0x8005. No held item.
+// Called from script as: special CreateWildMonFromVars
+void CreateWildMonFromVars(void)
+{
+    CreateScriptedWildMon((enum Species)gSpecialVar_0x8004, (u8)gSpecialVar_0x8005, ITEM_NONE);
+}

@@ -644,3 +644,4 @@ gSpecials::
 	def_special SetSelectedMonPokedexCaught
 	def_special GiveBirchResearchReward
 	def_special CheckPartyHasSpeciesEgg
+	def_special CreateWildMonFromVars

@@ -3,7 +3,16 @@
   "allow_escaping": false,
   "allow_running": true,
   "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
-  "bg_events": [],
+  "bg_events": [
+    {
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "StormRidge_EventScript_DungeonSign",
+      "type": "sign",
+      "x": 11,
+      "y": 10
+    }
+  ],
   "connections": [],
   "coord_events": [
     {
@@ -31,20 +40,6 @@
   "music": "MUS_MT_PYRE",
   "name": "StormRidge",
   "object_events": [
-    {
-      "elevation": 3,
-      "flag": "FLAG_HIDE_STORM_RIDGE_ELECTIVIRE",
-      "graphics_id": "OBJ_EVENT_GFX_SPECIES(ELECTIVIRE)",
-      "local_id": "LOCALID_STORM_RIDGE_BOSS",
-      "movement_range_x": 1,
-      "movement_range_y": 1,
-      "movement_type": "MOVEMENT_TYPE_WANDER_AROUND_OWE",
-      "script": "StormRidge_EventScript_Boss",
-      "trainer_sight_or_berry_tree_id": "0",
-      "trainer_type": "TRAINER_TYPE_NONE",
-      "x": 10,
-      "y": 10
-    },
     {
       "elevation": 3,
       "flag": "0",
@@ -134,6 +129,13 @@
       "elevation": 3,
       "x": 11,
       "y": 19
+    },
+    {
+      "dest_map": "MAP_STORM_RIDGE_FLOOR",
+      "dest_warp_id": "0",
+      "elevation": 3,
+      "x": 10,
+      "y": 10
     }
   ],
   "weather": "WEATHER_RAIN"

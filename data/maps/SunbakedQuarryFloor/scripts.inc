@@ -1,0 +1,1063 @@
+@ Sunbaked Quarry dungeon - proof of concept, mirroring Canopy Mire.
+@ One reusable floor map (LAYOUT_SUNBAKED_QUARRY, same 20x20 donor as the
+@ lobby). Floors 1-25 share this map; VAR_QUARRY_FLOOR is the floor counter.
+@ Each floor: 9 trainer battles, then the TYRANITAR boss, then the stairs.
+@ Trainer parties scale in 5 bands (floors 1-5, 6-10, 11-15, 16-20,
+@ 21-25). The 9 floor objects are the same 9 trainers every floor;
+@ the band picks which TRAINER_QUARRY_Bx_NN party they use. OnLoad clears
+@ the current band's trainer flags, so every floor visit is re-fightable.
+@ Entry: lobby warp [2] (10,7) -> this map's warp [0] (10,19).
+@ Exit: warp [0] (10,19) -> lobby warp [2]. The stairs are at (10,2),
+@ gated by the coord trigger at (10,3): warps cannot be gated, so the
+@ trigger script runs instead. No wild encounters on floors
+@ (no wild_encounters.json entry) - trainers only.
+@ Egg roll: script-side only, in the trainer scripts below (90% chance
+@ of an egg of a random party mon of the trainer just beaten). The
+@ global wild rates (1/25, 1/50, 1/100, 1/250) are untouched.
+@ Boss: wild TYRANITAR, level 22/26/30/34/38 by band, via the
+@ CreateWildMonFromVars special (setwildbattle takes a literal level
+@ only). Boss egg chance is 30% on every boss win (raised from 15%).
+
+SunbakedQuarryFloor_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, SunbakedQuarryFloor_OnLoad
+	.byte 0
+
+@ First entry from the lobby: VAR_QUARRY_FLOOR is 0, so start at floor 1.
+@ Every load: fresh floor attempt - count and boss flag reset, and the
+@ current band's trainer flags cleared so all 9 are re-fightable.
+SunbakedQuarryFloor_OnLoad:
+	goto_if_eq VAR_QUARRY_FLOOR, 0, SunbakedQuarryFloor_OnLoadFirstEntry
+	goto SunbakedQuarryFloor_OnLoadClear
+	end
+
+SunbakedQuarryFloor_OnLoadFirstEntry:
+	setvar VAR_QUARRY_FLOOR, 1
+SunbakedQuarryFloor_OnLoadClear:
+	setvar VAR_QUARRY_FLOOR_COUNT, 0
+	setvar VAR_QUARRY_FLOOR_BOSS, 0
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_OnLoadClearBand1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_OnLoadClearBand2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_OnLoadClearBand3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_OnLoadClearBand4
+	cleartrainerflag TRAINER_QUARRY_B5_01
+	cleartrainerflag TRAINER_QUARRY_B5_02
+	cleartrainerflag TRAINER_QUARRY_B5_03
+	cleartrainerflag TRAINER_QUARRY_B5_04
+	cleartrainerflag TRAINER_QUARRY_B5_05
+	cleartrainerflag TRAINER_QUARRY_B5_06
+	cleartrainerflag TRAINER_QUARRY_B5_07
+	cleartrainerflag TRAINER_QUARRY_B5_08
+	cleartrainerflag TRAINER_QUARRY_B5_09
+	end
+
+SunbakedQuarryFloor_OnLoadClearBand1:
+	cleartrainerflag TRAINER_QUARRY_B1_01
+	cleartrainerflag TRAINER_QUARRY_B1_02
+	cleartrainerflag TRAINER_QUARRY_B1_03
+	cleartrainerflag TRAINER_QUARRY_B1_04
+	cleartrainerflag TRAINER_QUARRY_B1_05
+	cleartrainerflag TRAINER_QUARRY_B1_06
+	cleartrainerflag TRAINER_QUARRY_B1_07
+	cleartrainerflag TRAINER_QUARRY_B1_08
+	cleartrainerflag TRAINER_QUARRY_B1_09
+	end
+
+SunbakedQuarryFloor_OnLoadClearBand2:
+	cleartrainerflag TRAINER_QUARRY_B2_01
+	cleartrainerflag TRAINER_QUARRY_B2_02
+	cleartrainerflag TRAINER_QUARRY_B2_03
+	cleartrainerflag TRAINER_QUARRY_B2_04
+	cleartrainerflag TRAINER_QUARRY_B2_05
+	cleartrainerflag TRAINER_QUARRY_B2_06
+	cleartrainerflag TRAINER_QUARRY_B2_07
+	cleartrainerflag TRAINER_QUARRY_B2_08
+	cleartrainerflag TRAINER_QUARRY_B2_09
+	end
+
+SunbakedQuarryFloor_OnLoadClearBand3:
+	cleartrainerflag TRAINER_QUARRY_B3_01
+	cleartrainerflag TRAINER_QUARRY_B3_02
+	cleartrainerflag TRAINER_QUARRY_B3_03
+	cleartrainerflag TRAINER_QUARRY_B3_04
+	cleartrainerflag TRAINER_QUARRY_B3_05
+	cleartrainerflag TRAINER_QUARRY_B3_06
+	cleartrainerflag TRAINER_QUARRY_B3_07
+	cleartrainerflag TRAINER_QUARRY_B3_08
+	cleartrainerflag TRAINER_QUARRY_B3_09
+	end
+
+SunbakedQuarryFloor_OnLoadClearBand4:
+	cleartrainerflag TRAINER_QUARRY_B4_01
+	cleartrainerflag TRAINER_QUARRY_B4_02
+	cleartrainerflag TRAINER_QUARRY_B4_03
+	cleartrainerflag TRAINER_QUARRY_B4_04
+	cleartrainerflag TRAINER_QUARRY_B4_05
+	cleartrainerflag TRAINER_QUARRY_B4_06
+	cleartrainerflag TRAINER_QUARRY_B4_07
+	cleartrainerflag TRAINER_QUARRY_B4_08
+	cleartrainerflag TRAINER_QUARRY_B4_09
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer01::
+	lock
+	faceplayer
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_Trainer01_Band1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_Trainer01_Band2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_Trainer01_Band3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_Trainer01_Band4
+	goto SunbakedQuarryFloor_EventScript_Trainer01_Band5
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer01_Band1::
+	goto_if_defeated TRAINER_QUARRY_B1_01, SunbakedQuarryFloor_EventScript_Trainer01_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GEODUDE
+	setvar VAR_0x8005, SPECIES_GEODUDE
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B1_01, SunbakedQuarryFloor_Text_Trainer01Intro, SunbakedQuarryFloor_Text_Trainer01Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer01_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer01_Band2::
+	goto_if_defeated TRAINER_QUARRY_B2_01, SunbakedQuarryFloor_EventScript_Trainer01_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GEODUDE
+	setvar VAR_0x8005, SPECIES_GRAVELER
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B2_01, SunbakedQuarryFloor_Text_Trainer01Intro, SunbakedQuarryFloor_Text_Trainer01Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer01_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer01_Band3::
+	goto_if_defeated TRAINER_QUARRY_B3_01, SunbakedQuarryFloor_EventScript_Trainer01_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GRAVELER
+	setvar VAR_0x8005, SPECIES_GEODUDE
+	setvar VAR_0x8006, SPECIES_ONIX
+	trainerbattle_single TRAINER_QUARRY_B3_01, SunbakedQuarryFloor_Text_Trainer01Intro, SunbakedQuarryFloor_Text_Trainer01Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer01_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer01_Band4::
+	goto_if_defeated TRAINER_QUARRY_B4_01, SunbakedQuarryFloor_EventScript_Trainer01_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GRAVELER
+	setvar VAR_0x8005, SPECIES_GOLEM
+	setvar VAR_0x8006, SPECIES_ONIX
+	trainerbattle_single TRAINER_QUARRY_B4_01, SunbakedQuarryFloor_Text_Trainer01Intro, SunbakedQuarryFloor_Text_Trainer01Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer01_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer01_Band5::
+	goto_if_defeated TRAINER_QUARRY_B5_01, SunbakedQuarryFloor_EventScript_Trainer01_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GOLEM
+	setvar VAR_0x8005, SPECIES_GRAVELER
+	setvar VAR_0x8006, SPECIES_STEELIX
+	trainerbattle_single TRAINER_QUARRY_B5_01, SunbakedQuarryFloor_Text_Trainer01Intro, SunbakedQuarryFloor_Text_Trainer01Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer01_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer01_Win::
+	addvar VAR_QUARRY_FLOOR_COUNT, 1
+	msgbox SunbakedQuarryFloor_Text_HealOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarryFloor_EventScript_Trainer01_NoHeal
+	special HealPlayerParty
+	msgbox SunbakedQuarryFloor_Text_Healed, MSGBOX_DEFAULT
+SunbakedQuarryFloor_EventScript_Trainer01_NoHeal::
+	call SunbakedQuarryFloor_EventScript_EggRoll
+	goto_if_eq VAR_QUARRY_FLOOR_COUNT, 9, SunbakedQuarryFloor_EventScript_Trainer01_BossReady
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer01_BossReady::
+	msgbox SunbakedQuarryFloor_Text_BossReady, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer01_AlreadyBeaten::
+	msgbox SunbakedQuarryFloor_Text_AlreadyBeaten, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer02::
+	lock
+	faceplayer
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_Trainer02_Band1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_Trainer02_Band2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_Trainer02_Band3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_Trainer02_Band4
+	goto SunbakedQuarryFloor_EventScript_Trainer02_Band5
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer02_Band1::
+	goto_if_defeated TRAINER_QUARRY_B1_02, SunbakedQuarryFloor_EventScript_Trainer02_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_NUMEL
+	setvar VAR_0x8005, SPECIES_SLUGMA
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B1_02, SunbakedQuarryFloor_Text_Trainer02Intro, SunbakedQuarryFloor_Text_Trainer02Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer02_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer02_Band2::
+	goto_if_defeated TRAINER_QUARRY_B2_02, SunbakedQuarryFloor_EventScript_Trainer02_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_NUMEL
+	setvar VAR_0x8005, SPECIES_TORKOAL
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B2_02, SunbakedQuarryFloor_Text_Trainer02Intro, SunbakedQuarryFloor_Text_Trainer02Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer02_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer02_Band3::
+	goto_if_defeated TRAINER_QUARRY_B3_02, SunbakedQuarryFloor_EventScript_Trainer02_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_CAMERUPT
+	setvar VAR_0x8005, SPECIES_TORKOAL
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B3_02, SunbakedQuarryFloor_Text_Trainer02Intro, SunbakedQuarryFloor_Text_Trainer02Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer02_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer02_Band4::
+	goto_if_defeated TRAINER_QUARRY_B4_02, SunbakedQuarryFloor_EventScript_Trainer02_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_CAMERUPT
+	setvar VAR_0x8005, SPECIES_TORKOAL
+	setvar VAR_0x8006, SPECIES_MAGCARGO
+	trainerbattle_single TRAINER_QUARRY_B4_02, SunbakedQuarryFloor_Text_Trainer02Intro, SunbakedQuarryFloor_Text_Trainer02Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer02_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer02_Band5::
+	goto_if_defeated TRAINER_QUARRY_B5_02, SunbakedQuarryFloor_EventScript_Trainer02_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_CAMERUPT
+	setvar VAR_0x8005, SPECIES_TORKOAL
+	setvar VAR_0x8006, SPECIES_MAGCARGO
+	trainerbattle_single TRAINER_QUARRY_B5_02, SunbakedQuarryFloor_Text_Trainer02Intro, SunbakedQuarryFloor_Text_Trainer02Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer02_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer02_Win::
+	addvar VAR_QUARRY_FLOOR_COUNT, 1
+	msgbox SunbakedQuarryFloor_Text_HealOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarryFloor_EventScript_Trainer02_NoHeal
+	special HealPlayerParty
+	msgbox SunbakedQuarryFloor_Text_Healed, MSGBOX_DEFAULT
+SunbakedQuarryFloor_EventScript_Trainer02_NoHeal::
+	call SunbakedQuarryFloor_EventScript_EggRoll
+	goto_if_eq VAR_QUARRY_FLOOR_COUNT, 9, SunbakedQuarryFloor_EventScript_Trainer02_BossReady
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer02_BossReady::
+	msgbox SunbakedQuarryFloor_Text_BossReady, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer02_AlreadyBeaten::
+	msgbox SunbakedQuarryFloor_Text_AlreadyBeaten, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer03::
+	lock
+	faceplayer
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_Trainer03_Band1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_Trainer03_Band2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_Trainer03_Band3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_Trainer03_Band4
+	goto SunbakedQuarryFloor_EventScript_Trainer03_Band5
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer03_Band1::
+	goto_if_defeated TRAINER_QUARRY_B1_03, SunbakedQuarryFloor_EventScript_Trainer03_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_SANDSHREW
+	setvar VAR_0x8005, SPECIES_TRAPINCH
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B1_03, SunbakedQuarryFloor_Text_Trainer03Intro, SunbakedQuarryFloor_Text_Trainer03Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer03_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer03_Band2::
+	goto_if_defeated TRAINER_QUARRY_B2_03, SunbakedQuarryFloor_EventScript_Trainer03_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_SANDSHREW
+	setvar VAR_0x8005, SPECIES_TRAPINCH
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B2_03, SunbakedQuarryFloor_Text_Trainer03Intro, SunbakedQuarryFloor_Text_Trainer03Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer03_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer03_Band3::
+	goto_if_defeated TRAINER_QUARRY_B3_03, SunbakedQuarryFloor_EventScript_Trainer03_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_SANDSLASH
+	setvar VAR_0x8005, SPECIES_TRAPINCH
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B3_03, SunbakedQuarryFloor_Text_Trainer03Intro, SunbakedQuarryFloor_Text_Trainer03Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer03_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer03_Band4::
+	goto_if_defeated TRAINER_QUARRY_B4_03, SunbakedQuarryFloor_EventScript_Trainer03_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_SANDSLASH
+	setvar VAR_0x8005, SPECIES_VIBRAVA
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B4_03, SunbakedQuarryFloor_Text_Trainer03Intro, SunbakedQuarryFloor_Text_Trainer03Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer03_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer03_Band5::
+	goto_if_defeated TRAINER_QUARRY_B5_03, SunbakedQuarryFloor_EventScript_Trainer03_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_SANDSLASH
+	setvar VAR_0x8005, SPECIES_FLYGON
+	setvar VAR_0x8006, SPECIES_VIBRAVA
+	trainerbattle_single TRAINER_QUARRY_B5_03, SunbakedQuarryFloor_Text_Trainer03Intro, SunbakedQuarryFloor_Text_Trainer03Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer03_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer03_Win::
+	addvar VAR_QUARRY_FLOOR_COUNT, 1
+	msgbox SunbakedQuarryFloor_Text_HealOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarryFloor_EventScript_Trainer03_NoHeal
+	special HealPlayerParty
+	msgbox SunbakedQuarryFloor_Text_Healed, MSGBOX_DEFAULT
+SunbakedQuarryFloor_EventScript_Trainer03_NoHeal::
+	call SunbakedQuarryFloor_EventScript_EggRoll
+	goto_if_eq VAR_QUARRY_FLOOR_COUNT, 9, SunbakedQuarryFloor_EventScript_Trainer03_BossReady
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer03_BossReady::
+	msgbox SunbakedQuarryFloor_Text_BossReady, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer03_AlreadyBeaten::
+	msgbox SunbakedQuarryFloor_Text_AlreadyBeaten, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer04::
+	lock
+	faceplayer
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_Trainer04_Band1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_Trainer04_Band2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_Trainer04_Band3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_Trainer04_Band4
+	goto SunbakedQuarryFloor_EventScript_Trainer04_Band5
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer04_Band1::
+	goto_if_defeated TRAINER_QUARRY_B1_04, SunbakedQuarryFloor_EventScript_Trainer04_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GEODUDE
+	setvar VAR_0x8005, SPECIES_ONIX
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B1_04, SunbakedQuarryFloor_Text_Trainer04Intro, SunbakedQuarryFloor_Text_Trainer04Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer04_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer04_Band2::
+	goto_if_defeated TRAINER_QUARRY_B2_04, SunbakedQuarryFloor_EventScript_Trainer04_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GEODUDE
+	setvar VAR_0x8005, SPECIES_ONIX
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B2_04, SunbakedQuarryFloor_Text_Trainer04Intro, SunbakedQuarryFloor_Text_Trainer04Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer04_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer04_Band3::
+	goto_if_defeated TRAINER_QUARRY_B3_04, SunbakedQuarryFloor_EventScript_Trainer04_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GRAVELER
+	setvar VAR_0x8005, SPECIES_ONIX
+	setvar VAR_0x8006, SPECIES_NOSEPASS
+	trainerbattle_single TRAINER_QUARRY_B3_04, SunbakedQuarryFloor_Text_Trainer04Intro, SunbakedQuarryFloor_Text_Trainer04Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer04_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer04_Band4::
+	goto_if_defeated TRAINER_QUARRY_B4_04, SunbakedQuarryFloor_EventScript_Trainer04_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GRAVELER
+	setvar VAR_0x8005, SPECIES_STEELIX
+	setvar VAR_0x8006, SPECIES_NOSEPASS
+	trainerbattle_single TRAINER_QUARRY_B4_04, SunbakedQuarryFloor_Text_Trainer04Intro, SunbakedQuarryFloor_Text_Trainer04Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer04_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer04_Band5::
+	goto_if_defeated TRAINER_QUARRY_B5_04, SunbakedQuarryFloor_EventScript_Trainer04_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GOLEM
+	setvar VAR_0x8005, SPECIES_STEELIX
+	setvar VAR_0x8006, SPECIES_NOSEPASS
+	trainerbattle_single TRAINER_QUARRY_B5_04, SunbakedQuarryFloor_Text_Trainer04Intro, SunbakedQuarryFloor_Text_Trainer04Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer04_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer04_Win::
+	addvar VAR_QUARRY_FLOOR_COUNT, 1
+	msgbox SunbakedQuarryFloor_Text_HealOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarryFloor_EventScript_Trainer04_NoHeal
+	special HealPlayerParty
+	msgbox SunbakedQuarryFloor_Text_Healed, MSGBOX_DEFAULT
+SunbakedQuarryFloor_EventScript_Trainer04_NoHeal::
+	call SunbakedQuarryFloor_EventScript_EggRoll
+	goto_if_eq VAR_QUARRY_FLOOR_COUNT, 9, SunbakedQuarryFloor_EventScript_Trainer04_BossReady
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer04_BossReady::
+	msgbox SunbakedQuarryFloor_Text_BossReady, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer04_AlreadyBeaten::
+	msgbox SunbakedQuarryFloor_Text_AlreadyBeaten, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer05::
+	lock
+	faceplayer
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_Trainer05_Band1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_Trainer05_Band2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_Trainer05_Band3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_Trainer05_Band4
+	goto SunbakedQuarryFloor_EventScript_Trainer05_Band5
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer05_Band1::
+	goto_if_defeated TRAINER_QUARRY_B1_05, SunbakedQuarryFloor_EventScript_Trainer05_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_NUMEL
+	setvar VAR_0x8005, SPECIES_SANDSHREW
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B1_05, SunbakedQuarryFloor_Text_Trainer05Intro, SunbakedQuarryFloor_Text_Trainer05Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer05_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer05_Band2::
+	goto_if_defeated TRAINER_QUARRY_B2_05, SunbakedQuarryFloor_EventScript_Trainer05_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_NUMEL
+	setvar VAR_0x8005, SPECIES_SANDSHREW
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B2_05, SunbakedQuarryFloor_Text_Trainer05Intro, SunbakedQuarryFloor_Text_Trainer05Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer05_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer05_Band3::
+	goto_if_defeated TRAINER_QUARRY_B3_05, SunbakedQuarryFloor_EventScript_Trainer05_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_CAMERUPT
+	setvar VAR_0x8005, SPECIES_SANDSLASH
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B3_05, SunbakedQuarryFloor_Text_Trainer05Intro, SunbakedQuarryFloor_Text_Trainer05Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer05_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer05_Band4::
+	goto_if_defeated TRAINER_QUARRY_B4_05, SunbakedQuarryFloor_EventScript_Trainer05_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_CAMERUPT
+	setvar VAR_0x8005, SPECIES_SANDSLASH
+	setvar VAR_0x8006, SPECIES_TORKOAL
+	trainerbattle_single TRAINER_QUARRY_B4_05, SunbakedQuarryFloor_Text_Trainer05Intro, SunbakedQuarryFloor_Text_Trainer05Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer05_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer05_Band5::
+	goto_if_defeated TRAINER_QUARRY_B5_05, SunbakedQuarryFloor_EventScript_Trainer05_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_CAMERUPT
+	setvar VAR_0x8005, SPECIES_SANDSLASH
+	setvar VAR_0x8006, SPECIES_TORKOAL
+	trainerbattle_single TRAINER_QUARRY_B5_05, SunbakedQuarryFloor_Text_Trainer05Intro, SunbakedQuarryFloor_Text_Trainer05Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer05_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer05_Win::
+	addvar VAR_QUARRY_FLOOR_COUNT, 1
+	msgbox SunbakedQuarryFloor_Text_HealOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarryFloor_EventScript_Trainer05_NoHeal
+	special HealPlayerParty
+	msgbox SunbakedQuarryFloor_Text_Healed, MSGBOX_DEFAULT
+SunbakedQuarryFloor_EventScript_Trainer05_NoHeal::
+	call SunbakedQuarryFloor_EventScript_EggRoll
+	goto_if_eq VAR_QUARRY_FLOOR_COUNT, 9, SunbakedQuarryFloor_EventScript_Trainer05_BossReady
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer05_BossReady::
+	msgbox SunbakedQuarryFloor_Text_BossReady, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer05_AlreadyBeaten::
+	msgbox SunbakedQuarryFloor_Text_AlreadyBeaten, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer06::
+	lock
+	faceplayer
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_Trainer06_Band1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_Trainer06_Band2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_Trainer06_Band3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_Trainer06_Band4
+	goto SunbakedQuarryFloor_EventScript_Trainer06_Band5
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer06_Band1::
+	goto_if_defeated TRAINER_QUARRY_B1_06, SunbakedQuarryFloor_EventScript_Trainer06_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_SLUGMA
+	setvar VAR_0x8005, SPECIES_NUMEL
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B1_06, SunbakedQuarryFloor_Text_Trainer06Intro, SunbakedQuarryFloor_Text_Trainer06Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer06_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer06_Band2::
+	goto_if_defeated TRAINER_QUARRY_B2_06, SunbakedQuarryFloor_EventScript_Trainer06_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_MAGCARGO
+	setvar VAR_0x8005, SPECIES_NUMEL
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B2_06, SunbakedQuarryFloor_Text_Trainer06Intro, SunbakedQuarryFloor_Text_Trainer06Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer06_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer06_Band3::
+	goto_if_defeated TRAINER_QUARRY_B3_06, SunbakedQuarryFloor_EventScript_Trainer06_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_MAGCARGO
+	setvar VAR_0x8005, SPECIES_CAMERUPT
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B3_06, SunbakedQuarryFloor_Text_Trainer06Intro, SunbakedQuarryFloor_Text_Trainer06Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer06_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer06_Band4::
+	goto_if_defeated TRAINER_QUARRY_B4_06, SunbakedQuarryFloor_EventScript_Trainer06_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_MAGCARGO
+	setvar VAR_0x8005, SPECIES_CAMERUPT
+	setvar VAR_0x8006, SPECIES_TORKOAL
+	trainerbattle_single TRAINER_QUARRY_B4_06, SunbakedQuarryFloor_Text_Trainer06Intro, SunbakedQuarryFloor_Text_Trainer06Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer06_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer06_Band5::
+	goto_if_defeated TRAINER_QUARRY_B5_06, SunbakedQuarryFloor_EventScript_Trainer06_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_MAGCARGO
+	setvar VAR_0x8005, SPECIES_CAMERUPT
+	setvar VAR_0x8006, SPECIES_TORKOAL
+	trainerbattle_single TRAINER_QUARRY_B5_06, SunbakedQuarryFloor_Text_Trainer06Intro, SunbakedQuarryFloor_Text_Trainer06Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer06_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer06_Win::
+	addvar VAR_QUARRY_FLOOR_COUNT, 1
+	msgbox SunbakedQuarryFloor_Text_HealOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarryFloor_EventScript_Trainer06_NoHeal
+	special HealPlayerParty
+	msgbox SunbakedQuarryFloor_Text_Healed, MSGBOX_DEFAULT
+SunbakedQuarryFloor_EventScript_Trainer06_NoHeal::
+	call SunbakedQuarryFloor_EventScript_EggRoll
+	goto_if_eq VAR_QUARRY_FLOOR_COUNT, 9, SunbakedQuarryFloor_EventScript_Trainer06_BossReady
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer06_BossReady::
+	msgbox SunbakedQuarryFloor_Text_BossReady, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer06_AlreadyBeaten::
+	msgbox SunbakedQuarryFloor_Text_AlreadyBeaten, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer07::
+	lock
+	faceplayer
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_Trainer07_Band1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_Trainer07_Band2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_Trainer07_Band3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_Trainer07_Band4
+	goto SunbakedQuarryFloor_EventScript_Trainer07_Band5
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer07_Band1::
+	goto_if_defeated TRAINER_QUARRY_B1_07, SunbakedQuarryFloor_EventScript_Trainer07_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_TRAPINCH
+	setvar VAR_0x8005, SPECIES_SANDSHREW
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B1_07, SunbakedQuarryFloor_Text_Trainer07Intro, SunbakedQuarryFloor_Text_Trainer07Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer07_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer07_Band2::
+	goto_if_defeated TRAINER_QUARRY_B2_07, SunbakedQuarryFloor_EventScript_Trainer07_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_TRAPINCH
+	setvar VAR_0x8005, SPECIES_VIBRAVA
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B2_07, SunbakedQuarryFloor_Text_Trainer07Intro, SunbakedQuarryFloor_Text_Trainer07Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer07_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer07_Band3::
+	goto_if_defeated TRAINER_QUARRY_B3_07, SunbakedQuarryFloor_EventScript_Trainer07_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_VIBRAVA
+	setvar VAR_0x8005, SPECIES_SANDSLASH
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B3_07, SunbakedQuarryFloor_Text_Trainer07Intro, SunbakedQuarryFloor_Text_Trainer07Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer07_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer07_Band4::
+	goto_if_defeated TRAINER_QUARRY_B4_07, SunbakedQuarryFloor_EventScript_Trainer07_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_VIBRAVA
+	setvar VAR_0x8005, SPECIES_FLYGON
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B4_07, SunbakedQuarryFloor_Text_Trainer07Intro, SunbakedQuarryFloor_Text_Trainer07Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer07_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer07_Band5::
+	goto_if_defeated TRAINER_QUARRY_B5_07, SunbakedQuarryFloor_EventScript_Trainer07_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_FLYGON
+	setvar VAR_0x8005, SPECIES_SANDSLASH
+	setvar VAR_0x8006, SPECIES_VIBRAVA
+	trainerbattle_single TRAINER_QUARRY_B5_07, SunbakedQuarryFloor_Text_Trainer07Intro, SunbakedQuarryFloor_Text_Trainer07Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer07_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer07_Win::
+	addvar VAR_QUARRY_FLOOR_COUNT, 1
+	msgbox SunbakedQuarryFloor_Text_HealOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarryFloor_EventScript_Trainer07_NoHeal
+	special HealPlayerParty
+	msgbox SunbakedQuarryFloor_Text_Healed, MSGBOX_DEFAULT
+SunbakedQuarryFloor_EventScript_Trainer07_NoHeal::
+	call SunbakedQuarryFloor_EventScript_EggRoll
+	goto_if_eq VAR_QUARRY_FLOOR_COUNT, 9, SunbakedQuarryFloor_EventScript_Trainer07_BossReady
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer07_BossReady::
+	msgbox SunbakedQuarryFloor_Text_BossReady, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer07_AlreadyBeaten::
+	msgbox SunbakedQuarryFloor_Text_AlreadyBeaten, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer08::
+	lock
+	faceplayer
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_Trainer08_Band1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_Trainer08_Band2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_Trainer08_Band3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_Trainer08_Band4
+	goto SunbakedQuarryFloor_EventScript_Trainer08_Band5
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer08_Band1::
+	goto_if_defeated TRAINER_QUARRY_B1_08, SunbakedQuarryFloor_EventScript_Trainer08_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GEODUDE
+	setvar VAR_0x8005, SPECIES_NUMEL
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B1_08, SunbakedQuarryFloor_Text_Trainer08Intro, SunbakedQuarryFloor_Text_Trainer08Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer08_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer08_Band2::
+	goto_if_defeated TRAINER_QUARRY_B2_08, SunbakedQuarryFloor_EventScript_Trainer08_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GRAVELER
+	setvar VAR_0x8005, SPECIES_CAMERUPT
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B2_08, SunbakedQuarryFloor_Text_Trainer08Intro, SunbakedQuarryFloor_Text_Trainer08Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer08_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer08_Band3::
+	goto_if_defeated TRAINER_QUARRY_B3_08, SunbakedQuarryFloor_EventScript_Trainer08_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GRAVELER
+	setvar VAR_0x8005, SPECIES_TORKOAL
+	setvar VAR_0x8006, SPECIES_ONIX
+	trainerbattle_single TRAINER_QUARRY_B3_08, SunbakedQuarryFloor_Text_Trainer08Intro, SunbakedQuarryFloor_Text_Trainer08Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer08_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer08_Band4::
+	goto_if_defeated TRAINER_QUARRY_B4_08, SunbakedQuarryFloor_EventScript_Trainer08_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GOLEM
+	setvar VAR_0x8005, SPECIES_TORKOAL
+	setvar VAR_0x8006, SPECIES_STEELIX
+	trainerbattle_single TRAINER_QUARRY_B4_08, SunbakedQuarryFloor_Text_Trainer08Intro, SunbakedQuarryFloor_Text_Trainer08Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer08_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer08_Band5::
+	goto_if_defeated TRAINER_QUARRY_B5_08, SunbakedQuarryFloor_EventScript_Trainer08_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_GOLEM
+	setvar VAR_0x8005, SPECIES_TORKOAL
+	setvar VAR_0x8006, SPECIES_STEELIX
+	trainerbattle_single TRAINER_QUARRY_B5_08, SunbakedQuarryFloor_Text_Trainer08Intro, SunbakedQuarryFloor_Text_Trainer08Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer08_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer08_Win::
+	addvar VAR_QUARRY_FLOOR_COUNT, 1
+	msgbox SunbakedQuarryFloor_Text_HealOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarryFloor_EventScript_Trainer08_NoHeal
+	special HealPlayerParty
+	msgbox SunbakedQuarryFloor_Text_Healed, MSGBOX_DEFAULT
+SunbakedQuarryFloor_EventScript_Trainer08_NoHeal::
+	call SunbakedQuarryFloor_EventScript_EggRoll
+	goto_if_eq VAR_QUARRY_FLOOR_COUNT, 9, SunbakedQuarryFloor_EventScript_Trainer08_BossReady
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer08_BossReady::
+	msgbox SunbakedQuarryFloor_Text_BossReady, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer08_AlreadyBeaten::
+	msgbox SunbakedQuarryFloor_Text_AlreadyBeaten, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer09::
+	lock
+	faceplayer
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_Trainer09_Band1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_Trainer09_Band2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_Trainer09_Band3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_Trainer09_Band4
+	goto SunbakedQuarryFloor_EventScript_Trainer09_Band5
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer09_Band1::
+	goto_if_defeated TRAINER_QUARRY_B1_09, SunbakedQuarryFloor_EventScript_Trainer09_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_ONIX
+	setvar VAR_0x8005, SPECIES_GEODUDE
+	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	trainerbattle_single TRAINER_QUARRY_B1_09, SunbakedQuarryFloor_Text_Trainer09Intro, SunbakedQuarryFloor_Text_Trainer09Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer09_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer09_Band2::
+	goto_if_defeated TRAINER_QUARRY_B2_09, SunbakedQuarryFloor_EventScript_Trainer09_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_ONIX
+	setvar VAR_0x8005, SPECIES_GRAVELER
+	setvar VAR_0x8006, SPECIES_SANDSHREW
+	trainerbattle_single TRAINER_QUARRY_B2_09, SunbakedQuarryFloor_Text_Trainer09Intro, SunbakedQuarryFloor_Text_Trainer09Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer09_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer09_Band3::
+	goto_if_defeated TRAINER_QUARRY_B3_09, SunbakedQuarryFloor_EventScript_Trainer09_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_STEELIX
+	setvar VAR_0x8005, SPECIES_GRAVELER
+	setvar VAR_0x8006, SPECIES_SANDSLASH
+	trainerbattle_single TRAINER_QUARRY_B3_09, SunbakedQuarryFloor_Text_Trainer09Intro, SunbakedQuarryFloor_Text_Trainer09Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer09_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer09_Band4::
+	goto_if_defeated TRAINER_QUARRY_B4_09, SunbakedQuarryFloor_EventScript_Trainer09_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_STEELIX
+	setvar VAR_0x8005, SPECIES_GOLEM
+	setvar VAR_0x8006, SPECIES_SANDSLASH
+	trainerbattle_single TRAINER_QUARRY_B4_09, SunbakedQuarryFloor_Text_Trainer09Intro, SunbakedQuarryFloor_Text_Trainer09Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer09_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer09_Band5::
+	goto_if_defeated TRAINER_QUARRY_B5_09, SunbakedQuarryFloor_EventScript_Trainer09_AlreadyBeaten
+	setvar VAR_0x8004, SPECIES_STEELIX
+	setvar VAR_0x8005, SPECIES_GOLEM
+	setvar VAR_0x8006, SPECIES_SANDSLASH
+	trainerbattle_single TRAINER_QUARRY_B5_09, SunbakedQuarryFloor_Text_Trainer09Intro, SunbakedQuarryFloor_Text_Trainer09Defeated
+	goto SunbakedQuarryFloor_EventScript_Trainer09_Win
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer09_Win::
+	addvar VAR_QUARRY_FLOOR_COUNT, 1
+	msgbox SunbakedQuarryFloor_Text_HealOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarryFloor_EventScript_Trainer09_NoHeal
+	special HealPlayerParty
+	msgbox SunbakedQuarryFloor_Text_Healed, MSGBOX_DEFAULT
+SunbakedQuarryFloor_EventScript_Trainer09_NoHeal::
+	call SunbakedQuarryFloor_EventScript_EggRoll
+	goto_if_eq VAR_QUARRY_FLOOR_COUNT, 9, SunbakedQuarryFloor_EventScript_Trainer09_BossReady
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer09_BossReady::
+	msgbox SunbakedQuarryFloor_Text_BossReady, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_Trainer09_AlreadyBeaten::
+	msgbox SunbakedQuarryFloor_Text_AlreadyBeaten, MSGBOX_DEFAULT
+	release
+	end
+
+@ Egg roll (dungeon-only by construction: only the floor trainer
+@ scripts call it). VAR_0x8004/0x8005/0x8006 hold the beaten trainer's
+@ party species (SPECIES_NONE for empty slots), set before the call.
+@ 90% chance of an egg; if it hits, one of the 3 slots is picked at
+@ random. Empty slot or full party: no egg, no message spam (full
+@ party gets one short line). The boss does NOT get this roll.
+SunbakedQuarryFloor_EventScript_EggRoll::
+	randompercentage 90
+	goto_if_eq VAR_RESULT, FALSE, SunbakedQuarryFloor_EventScript_EggRollEnd
+	random 3
+	goto_if_eq VAR_RESULT, 0, SunbakedQuarryFloor_EventScript_EggRollSlot1
+	goto_if_eq VAR_RESULT, 1, SunbakedQuarryFloor_EventScript_EggRollSlot2
+	copyvar VAR_RESULT, VAR_0x8006
+	goto SunbakedQuarryFloor_EventScript_EggRollCheck
+	end
+
+SunbakedQuarryFloor_EventScript_EggRollSlot1::
+	copyvar VAR_RESULT, VAR_0x8004
+	goto SunbakedQuarryFloor_EventScript_EggRollCheck
+	end
+
+SunbakedQuarryFloor_EventScript_EggRollSlot2::
+	copyvar VAR_RESULT, VAR_0x8005
+	goto SunbakedQuarryFloor_EventScript_EggRollCheck
+	end
+
+SunbakedQuarryFloor_EventScript_EggRollCheck::
+	goto_if_eq VAR_RESULT, SPECIES_NONE, SunbakedQuarryFloor_EventScript_EggRollEnd
+	getpartysize
+	goto_if_eq VAR_RESULT, PARTY_SIZE, SunbakedQuarryFloor_EventScript_EggRollPartyFull
+	bufferspeciesname STR_VAR_1, VAR_RESULT
+	playfanfare MUS_OBTAIN_ITEM
+	message SunbakedQuarryFloor_Text_ReceivedEgg
+	waitfanfare
+	giveegg VAR_RESULT
+SunbakedQuarryFloor_EventScript_EggRollEnd::
+	return
+
+SunbakedQuarryFloor_EventScript_EggRollPartyFull::
+	msgbox SunbakedQuarryFloor_Text_PartyFull, MSGBOX_DEFAULT
+	return
+
+@ Boss: only talks when all 9 trainers on the floor are beaten.
+@ Lose or run and the boss stays - retry any time.
+@ (Battle/outcome pattern: Route120 Kecleon, old lobby boss.)
+SunbakedQuarryFloor_EventScript_TyranitarBoss::
+	lock
+	faceplayer
+	goto_if_eq VAR_QUARRY_FLOOR_BOSS, 1, SunbakedQuarryFloor_EventScript_TyranitarBossDone
+	goto_if_eq VAR_QUARRY_FLOOR_COUNT, 9, SunbakedQuarryFloor_EventScript_TyranitarBossBattle
+	msgbox SunbakedQuarryFloor_Text_BossLocked, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_TyranitarBossDone::
+	msgbox SunbakedQuarryFloor_Text_BossDone, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarryFloor_EventScript_TyranitarBossBattle::
+	msgbox SunbakedQuarryFloor_Text_TyranitarBoss, MSGBOX_DEFAULT
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_TyranitarBossLv22
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_TyranitarBossLv26
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_TyranitarBossLv30
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_TyranitarBossLv34
+	setvar VAR_0x8005, 38
+	goto SunbakedQuarryFloor_EventScript_TyranitarBossFight
+	end
+
+SunbakedQuarryFloor_EventScript_TyranitarBossLv22::
+	setvar VAR_0x8005, 22
+	goto SunbakedQuarryFloor_EventScript_TyranitarBossFight
+	end
+
+SunbakedQuarryFloor_EventScript_TyranitarBossLv26::
+	setvar VAR_0x8005, 26
+	goto SunbakedQuarryFloor_EventScript_TyranitarBossFight
+	end
+
+SunbakedQuarryFloor_EventScript_TyranitarBossLv30::
+	setvar VAR_0x8005, 30
+	goto SunbakedQuarryFloor_EventScript_TyranitarBossFight
+	end
+
+SunbakedQuarryFloor_EventScript_TyranitarBossLv34::
+	setvar VAR_0x8005, 34
+	goto SunbakedQuarryFloor_EventScript_TyranitarBossFight
+	end
+
+SunbakedQuarryFloor_EventScript_TyranitarBossFight::
+	setvar VAR_0x8004, SPECIES_TYRANITAR
+	special CreateWildMonFromVars
+	dowildbattle
+	specialvar VAR_RESULT, GetBattleOutcome
+	goto_if_eq VAR_RESULT, B_OUTCOME_WON, SunbakedQuarryFloor_EventScript_TyranitarBossWin
+	release
+	end
+
+@ Win: guaranteed loot first (bag-space checks FIRST - full bag means
+@ the boss is NOT beaten and the stairs stay locked), then the 30%
+@ egg roll (raised from the old 15%). Loot mirrors the old lobby
+@ boss exactly: 1 Rare Token + 2 Sun Shards + 1 Hyper Potion.
+SunbakedQuarryFloor_EventScript_TyranitarBossWin::
+	checkitemspace ITEM_RARE_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, SunbakedQuarryFloor_EventScript_TyranitarBossNoRoom
+	checkitemspace ITEM_SUN_SHARD, 2
+	goto_if_eq VAR_RESULT, FALSE, SunbakedQuarryFloor_EventScript_TyranitarBossNoRoom
+	checkitemspace ITEM_HYPER_POTION
+	goto_if_eq VAR_RESULT, FALSE, SunbakedQuarryFloor_EventScript_TyranitarBossNoRoom
+	giveitem ITEM_RARE_TOKEN
+	giveitem ITEM_SUN_SHARD, 2
+	giveitem ITEM_HYPER_POTION
+	setflag FLAG_QUARRY_BOSS_BEATEN
+	randompercentage 30
+	goto_if_eq VAR_RESULT, TRUE, SunbakedQuarryFloor_EventScript_TyranitarBossEgg
+	goto SunbakedQuarryFloor_EventScript_TyranitarBossBeaten
+	end
+
+SunbakedQuarryFloor_EventScript_TyranitarBossNoRoom::
+	msgbox SunbakedQuarryFloor_Text_TyranitarBossNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+@ Egg roll won. Party-full check first, Mart style. If the party is
+@ full the egg is lost for this win - the boss is still beaten and
+@ the stairs still open, so make room before the next floor.
+SunbakedQuarryFloor_EventScript_TyranitarBossEgg::
+	getpartysize
+	goto_if_eq VAR_RESULT, PARTY_SIZE, SunbakedQuarryFloor_EventScript_TyranitarBossEggNoRoom
+	playfanfare MUS_OBTAIN_ITEM
+	message SunbakedQuarryFloor_Text_ReceivedLarvitarEgg
+	waitfanfare
+	giveegg SPECIES_LARVITAR
+	goto SunbakedQuarryFloor_EventScript_TyranitarBossBeaten
+	end
+
+SunbakedQuarryFloor_EventScript_TyranitarBossEggNoRoom::
+	msgbox SunbakedQuarryFloor_Text_TyranitarBossEggNoRoom, MSGBOX_DEFAULT
+	goto SunbakedQuarryFloor_EventScript_TyranitarBossBeaten
+	end
+
+SunbakedQuarryFloor_EventScript_TyranitarBossBeaten::
+	setvar VAR_QUARRY_FLOOR_BOSS, 1
+	msgbox SunbakedQuarryFloor_Text_StairsOpen, MSGBOX_DEFAULT
+	release
+	end
+
+@ Stairs gate (coord trigger at (10,3), in front of the stairs at
+@ (10,2)). Floor 25: dungeon complete, back to the lobby. Boss not
+@ beaten: blocked, walk the player one step back down (lab door
+@ pattern: LittlerootTown_ProfessorBirchsLab). Else: climb one floor
+@ and re-enter this map - OnLoad resets count/boss and clears the
+@ next band's trainer flags.
+SunbakedQuarryFloor_EventScript_Stairs::
+	lockall
+	goto_if_eq VAR_QUARRY_FLOOR, 25, SunbakedQuarryFloor_EventScript_StairsTop
+	goto_if_eq VAR_QUARRY_FLOOR_BOSS, 0, SunbakedQuarryFloor_EventScript_StairsBlocked
+	addvar VAR_QUARRY_FLOOR, 1
+	setvar VAR_QUARRY_FLOOR_COUNT, 0
+	setvar VAR_QUARRY_FLOOR_BOSS, 0
+	warp MAP_SUNBAKED_QUARRY_FLOOR, 0
+	waitstate
+
+SunbakedQuarryFloor_EventScript_StairsTop::
+	msgbox SunbakedQuarryFloor_Text_Top, MSGBOX_DEFAULT
+	setvar VAR_QUARRY_FLOOR, 0
+	setvar VAR_QUARRY_FLOOR_COUNT, 0
+	setvar VAR_QUARRY_FLOOR_BOSS, 0
+	warp MAP_SUNBAKED_QUARRY, 2
+	waitstate
+
+SunbakedQuarryFloor_EventScript_StairsBlocked::
+	msgbox SunbakedQuarryFloor_Text_StairsBlocked, MSGBOX_DEFAULT
+	closemessage
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkDown
+	waitmovement 0
+	releaseall
+	end
+
+SunbakedQuarryFloor_EventScript_Sign::
+	buffernumberstring STR_VAR_1, VAR_QUARRY_FLOOR
+	msgbox SunbakedQuarryFloor_Text_Sign, MSGBOX_SIGN
+	end
+
+SunbakedQuarryFloor_Text_HealOffer:
+	.string "Take a breather?\nI'll heal your team.$"
+SunbakedQuarryFloor_Text_Healed:
+	.string "Your team is healed.\nGood luck up ahead.$"
+SunbakedQuarryFloor_Text_AlreadyBeaten:
+	.string "We already battled.\nThe TYRANITAR waits.$"
+SunbakedQuarryFloor_Text_BossReady:
+	.string "That's all 9!\nThe TYRANITAR is ready.$"
+SunbakedQuarryFloor_Text_PartyFull:
+	.string "Your party is full!\nThe egg is lost.$"
+SunbakedQuarryFloor_Text_ReceivedEgg:
+	.string "{PLAYER} received the {STR_VAR_1} EGG!$"
+SunbakedQuarryFloor_Text_BossLocked:
+	.string "Beat all 9 trainers\non this floor first.$"
+SunbakedQuarryFloor_Text_BossDone:
+	.string "The stairs are open.\nClimb when ready.$"
+SunbakedQuarryFloor_Text_TyranitarBoss:
+	.string "The TYRANITAR blocks\nthe stairs. It glares!$"
+SunbakedQuarryFloor_Text_TyranitarBossNoRoom:
+	.string "Your BAG is full.\nMake room, then come back.$"
+SunbakedQuarryFloor_Text_ReceivedLarvitarEgg:
+	.string "{PLAYER} received the LARVITAR EGG!$"
+SunbakedQuarryFloor_Text_TyranitarBossEggNoRoom:
+	.string "Your party is full!\nThe LARVITAR EGG is lost.$"
+SunbakedQuarryFloor_Text_StairsOpen:
+	.string "The stairs are open!\nClimb to the next floor.$"
+SunbakedQuarryFloor_Text_StairsBlocked:
+	.string "The stairs are blocked.\nBeat the TYRANITAR first.$"
+SunbakedQuarryFloor_Text_Top:
+	.string "You reached the top\nof the quarry dungeon!$"
+SunbakedQuarryFloor_Text_Sign:
+	.string "SUNBAKED QUARRY - FLOOR {STR_VAR_1} / 25$"
+SunbakedQuarryFloor_Text_Trainer01Intro:
+	.string "These rocks are mine!\n"
+	.string "Step up and battle!$"
+SunbakedQuarryFloor_Text_Trainer01Defeated:
+	.string "Hmph... the rocks\n"
+	.string "chose you today...$"
+SunbakedQuarryFloor_Text_Trainer02Intro:
+	.string "The quarry heat\n"
+	.string "never bothers me!$"
+SunbakedQuarryFloor_Text_Trainer02Defeated:
+	.string "Too hot for me...\n"
+	.string "You win.$"
+SunbakedQuarryFloor_Text_Trainer03Intro:
+	.string "I dig the quarry\n"
+	.string "every day. Every day!$"
+SunbakedQuarryFloor_Text_Trainer03Defeated:
+	.string "Strong arms,\n"
+	.string "stronger trainer...$"
+SunbakedQuarryFloor_Text_Trainer04Intro:
+	.string "I'm the toughest\n"
+	.string "in the quarry!$"
+SunbakedQuarryFloor_Text_Trainer04Defeated:
+	.string "Toughest... except\n"
+	.string "you, I guess...$"
+SunbakedQuarryFloor_Text_Trainer05Intro:
+	.string "The quarry tests everyone.\n"
+	.string "Even me.$"
+SunbakedQuarryFloor_Text_Trainer05Defeated:
+	.string "Test passed.\n"
+	.string "On to the next...$"
+SunbakedQuarryFloor_Text_Trainer06Intro:
+	.string "I picnic where\n"
+	.string "the rocks stay warm.$"
+SunbakedQuarryFloor_Text_Trainer06Defeated:
+	.string "The warmth faded...\n"
+	.string "You win.$"
+SunbakedQuarryFloor_Text_Trainer07Intro:
+	.string "TRAPINCH dig pits\n"
+	.string "everywhere! Watch out!$"
+SunbakedQuarryFloor_Text_Trainer07Defeated:
+	.string "My pits... all\n"
+	.string "filled in...$"
+SunbakedQuarryFloor_Text_Trainer08Intro:
+	.string "The quarry glows\n"
+	.string "for battlers.$"
+SunbakedQuarryFloor_Text_Trainer08Defeated:
+	.string "What a glowing\n"
+	.string "kind of battle...$"
+SunbakedQuarryFloor_Text_Trainer09Intro:
+	.string "This quarry is my gym.\n"
+	.string "My rock gym!$"
+SunbakedQuarryFloor_Text_Trainer09Defeated:
+	.string "Hmph. The quarry\n"
+	.string "chose you today.$"

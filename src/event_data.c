@@ -138,6 +138,18 @@ void ClearMysteryGiftVars(void)
     VarSet(VAR_SOOTOPOLIS_EGG_COMMON, 0); // was VAR_GIFT_UNUSED_5
     VarSet(VAR_SOOTOPOLIS_EGG_UNCOMMON, 0); // was VAR_GIFT_UNUSED_6
     VarSet(VAR_SOOTOPOLIS_EGG_RARE, 0); // was VAR_GIFT_UNUSED_7
+    VarSet(VAR_MIRE_FLOOR, 0);
+    VarSet(VAR_MIRE_FLOOR_COUNT, 0);
+    VarSet(VAR_MIRE_FLOOR_BOSS, 0);
+    VarSet(VAR_QUARRY_FLOOR, 0);
+    VarSet(VAR_QUARRY_FLOOR_COUNT, 0);
+    VarSet(VAR_QUARRY_FLOOR_BOSS, 0);
+    VarSet(VAR_COVES_FLOOR, 0);
+    VarSet(VAR_COVES_FLOOR_COUNT, 0);
+    VarSet(VAR_COVES_FLOOR_BOSS, 0);
+    VarSet(VAR_RIDGE_FLOOR, 0);
+    VarSet(VAR_RIDGE_FLOOR_COUNT, 0);
+    VarSet(VAR_RIDGE_FLOOR_BOSS, 0);
 }
 
 void DisableResetRTC(void)

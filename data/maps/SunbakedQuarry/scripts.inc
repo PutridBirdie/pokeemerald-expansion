@@ -1,4 +1,4 @@
-@ Sunbaked Quarry — Fire grind area (Badge 1, first wild Sun Shard source).
+@ Sunbaked Quarry - Fire grind area (Badge 1, first wild Sun Shard source).
 @ Donor layout: Terra Cave Entrance (20x20, General + Cave tilesets).
 @ The old roaming Tyranitar boss is gone: the Quarry is now a dungeon
 @ (data/maps/SunbakedQuarryFloor). Warp [2] at (10,7), where the boss

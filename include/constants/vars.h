@@ -287,8 +287,20 @@
 #define VAR_QUARRY_GRUNT_STATE                           0x4104 // Grind area hack: Sunbaked Quarry grunt cutscene state (0 = not done, 1 = done)
 #define VAR_COVES_GRUNT_STATE                            0x4105 // Grind area hack: Tidal Coves grunt cutscene state (0 = not done, 1 = done)
 #define VAR_RIDGE_GRUNT_STATE                            0x4106 // Grind area hack: Storm Ridge grunt cutscene state (0 = not done, 1 = done)
+#define VAR_MIRE_FLOOR                                   0x4107 // Mire dungeon hack: current dungeon floor (1-25, 0 = not in dungeon)
+#define VAR_MIRE_FLOOR_COUNT                             0x4108 // Mire dungeon hack: trainers beaten on the current floor (0-9)
+#define VAR_MIRE_FLOOR_BOSS                              0x4109 // Mire dungeon hack: 1 if the floor boss (Breloom) is beaten
+#define VAR_QUARRY_FLOOR                                 0x410A // Quarry dungeon hack: current dungeon floor (1-25, 0 = not in dungeon)
+#define VAR_QUARRY_FLOOR_COUNT                           0x410B // Quarry dungeon hack: trainers beaten on the current floor (0-9)
+#define VAR_QUARRY_FLOOR_BOSS                            0x410C // Quarry dungeon hack: 1 if the floor boss (Tyranitar) is beaten
+#define VAR_COVES_FLOOR                                   0x410D // Coves dungeon hack: current dungeon floor (1-25, 0 = not in dungeon)
+#define VAR_COVES_FLOOR_COUNT                             0x410E // Coves dungeon hack: trainers beaten on the current floor (0-9)
+#define VAR_COVES_FLOOR_BOSS                              0x410F // Coves dungeon hack: 1 if the floor boss (Gyarados) is beaten
+#define VAR_RIDGE_FLOOR                                   0x4110 // Ridge dungeon hack: current dungeon floor (1-25, 0 = not in dungeon)
+#define VAR_RIDGE_FLOOR_COUNT                             0x4111 // Ridge dungeon hack: trainers beaten on the current floor (0-9)
+#define VAR_RIDGE_FLOOR_BOSS                              0x4112 // Ridge dungeon hack: 1 if the floor boss (Electivire) is beaten
 
-#define VARS_END                                         0x4106
+#define VARS_END                                         0x4112
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
 // FRLG vars
