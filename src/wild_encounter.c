@@ -570,8 +570,9 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum WildPok
 
 // Fishing luck hack: better rods have a chance to upgrade the hooked Pokemon
 // to a rarer water species, one BST tier up (Common <400, Uncommon 400-499,
-// Rare 500-599, Ultra-Rare 600+). Chances: Old Rod 5%, Good Rod 15%,
-// Super Rod 30%. The level rolled for the original pick is kept.
+// Rare 500-599, Ultra-Rare 600+). Chances: Old Rod 5%, Good Rod 10%,
+// Super Rod 15% (capped at 15% — Brodie, 3 Dec 2026). The level rolled for
+// the original pick is kept.
 static const enum Species sFishingLuckUncommon[] =
 {
     SPECIES_SEAKING,
@@ -642,11 +643,11 @@ static enum Species TryUpgradeFishingSpecies(u8 rod, enum Species species)
         luckChance = 5;
         break;
     case GOOD_ROD:
-        luckChance = 15;
+        luckChance = 10;
         break;
     case SUPER_ROD:
     default:
-        luckChance = 30;
+        luckChance = 15;
         break;
     }
 
