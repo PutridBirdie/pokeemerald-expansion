@@ -147,23 +147,63 @@ Route102_Text_RouteSignPetalburg:
 	.string "ROUTE 102\n"
 	.string "{LEFT_ARROW} PETALBURG CITY$"
 
+@ Cutscene version: plays automatically when the player walks into the
+@ grunts from Oldale (coord triggers in map.json), or when the player
+@ talks to either grunt first. Magma brags about his MASTER BALL,
+@ Aqua doubts him, he throws it, it bounces off, Aqua laughs — then
+@ they catch the player laughing and turn on them. Nobody explains
+@ why BALLS don't work; the player just sees it happen.
+@ VAR_ROUTE102_STATE is only set to 1 at the very end, after the
+@ grunts are beaten — so if the player loses either battle and
+@ whites out, the coord triggers still fire and the scene replays.
 Route102_EventScript_GruntScene::
-	lock
-	faceplayer
+	lockall
+	goto_if_set FLAG_ROUTE102_GRUNTS_DONE, Route102_EventScript_GruntSceneEnd
+	@ Magma turns to Aqua to brag; Aqua turns up to doubt him.
+	applymovement LOCALID_ROUTE102_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterDown
+	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
 	msgbox Route102_Text_GruntSceneMagmaBrag, MSGBOX_DEFAULT
+	msgbox Route102_Text_GruntSceneAquaDoubt, MSGBOX_DEFAULT
+	@ Magma steps forward and throws the MASTER BALL east, into the grass.
+	applymovement LOCALID_ROUTE102_GRUNT_MAGMA, Route102_Movement_GruntMagmaStepEast
+	waitmovement 0
 	msgbox Route102_Text_GruntSceneMagmaThrow, MSGBOX_DEFAULT
+	playse SE_BALL_THROW
+	delay 30
+	msgbox Route102_Text_GruntSceneBallBounce, MSGBOX_DEFAULT
+	playse SE_BALL_BOUNCE_1
+	delay 20
+	@ Aqua laughs at him.
+	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
 	msgbox Route102_Text_GruntSceneAquaLaugh, MSGBOX_DEFAULT
+	@ Both turn on the player — caught laughing at them.
+	applymovement LOCALID_ROUTE102_GRUNT_MAGMA, Route102_Movement_GruntMagmaStepEast
+	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterRight
+	waitmovement 0
+	msgbox Route102_Text_GruntSceneCaughtLaughing, MSGBOX_DEFAULT
+	msgbox Route102_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
 	trainerbattle_single TRAINER_GRUNT_ROUTE102_MAGMA, Route102_Text_GruntMagmaIntro, Route102_Text_GruntMagmaDefeated
 	msgbox Route102_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
 	trainerbattle_single TRAINER_GRUNT_ROUTE102_AQUA, Route102_Text_GruntAquaIntro, Route102_Text_GruntAquaDefeated
 	setflag FLAG_ROUTE102_GRUNTS_DONE
+	setvar VAR_ROUTE102_STATE, 1
 	@ The hub guide appears now that the grunts are beaten — he comes to
 	@ take the player to the central hub. OnTransition handles later visits.
 	clearflag FLAG_HIDE_ROUTE102_HUB_GUIDE
 	addobject LOCALID_ROUTE102_HUB_GUIDE
 	msgbox Route102_Text_GruntSceneAfterBattle, MSGBOX_DEFAULT
-	release
+	releaseall
 	end
+
+Route102_EventScript_GruntSceneEnd::
+	releaseall
+	end
+
+Route102_Movement_GruntMagmaStepEast:
+	walk_right
+	step_end
 
 Route102_Text_HubGuideIntro:
 	.string "You beat those grunts!\n"
@@ -182,22 +222,44 @@ Route102_Text_HubGuideDecline:
 	.string "here when you're ready.$"
 
 Route102_Text_GruntSceneMagmaBrag:
-	.string "TEAM MAGMA GRUNT: Look!\n"
-	.string "I got a MASTER BALL!\p"
-	.string "It can catch any POKéMON,\n"
-	.string "no matter how strong!$"
+	.string "TEAM MAGMA GRUNT: Look at this.\n"
+	.string "A real MASTER BALL.\p"
+	.string "It catches any POKéMON.\n"
+	.string "No matter how strong!$"
+
+Route102_Text_GruntSceneAquaDoubt:
+	.string "TEAM AQUA GRUNT: Sure it does.\n"
+	.string "And I'm the CHAMPION.\p"
+	.string "Prove it, then.\n"
+	.string "Catch something with it!$"
 
 Route102_Text_GruntSceneMagmaThrow:
+	.string "TEAM MAGMA GRUNT: Fine! Watch.\n"
+	.string "One throw, and it's mine!$"
+
+Route102_Text_GruntSceneBallBounce:
 	.string "He throws the MASTER BALL\n"
-	.string "at a wild POKéMON!\p"
-	.string "It bounces off and rolls\n"
-	.string "away across the grass!$"
+	.string "into the tall grass!\p"
+	.string "It bounces off something\n"
+	.string "and rolls away!$"
 
 Route102_Text_GruntSceneAquaLaugh:
 	.string "TEAM AQUA GRUNT: Hah!\n"
-	.string "Nice try, MAGMA!\p"
-	.string "No BALL works any more.\n"
-	.string "Not even a MASTER BALL!$"
+	.string "Nice throw, MAGMA!\p"
+	.string "Some MASTER BALL.\n"
+	.string "It didn't even open!$"
+
+Route102_Text_GruntSceneCaughtLaughing:
+	.string "TEAM MAGMA GRUNT: ...What are\n"
+	.string "YOU laughing at?\p"
+	.string "TEAM AQUA GRUNT: Yeah!\n"
+	.string "What's so funny, kid?$"
+
+Route102_Text_GruntSceneMagmaChallenge:
+	.string "TEAM MAGMA GRUNT: You think\n"
+	.string "this is funny?\p"
+	.string "Let's see you laugh\n"
+	.string "after I beat you!$"
 
 Route102_Text_GruntMagmaIntro:
 	.string "TEAM MAGMA GRUNT: Don't laugh!\n"
