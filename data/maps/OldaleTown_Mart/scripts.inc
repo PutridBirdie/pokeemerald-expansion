@@ -589,3 +589,253 @@ OldaleTown_Mart_Text_ReceivedFlygonEgg:
 
 OldaleTown_Mart_Text_ReceivedSalamenceEgg:
 	.string "{PLAYER} received the SALAMENCE EGG!$"
+
+@ Buyer — buys items (standard shop, use its Sell option) and eggs (half Mart price)
+@ back from the player. He stands at (6,3) on open floor, clear of the counter.
+@ Egg prices (half Mart price): Lotad 250, Magikarp 375, Mudkip 500, Marill 750,
+@ Shroomish 1000, Ralts 1250, Aron 1500, Trapinch 2000, Bagon 2500, Gible 5000.
+@ Any other egg species (e.g. wild-drop eggs like Eevee) sells for a flat 100.
+@ VAR_0x8005 = sell price of the picked egg, VAR_0x8006 = its species.
+OldaleTown_Mart_EventScript_Buyer::
+	lock
+	faceplayer
+	msgbox OldaleTown_Mart_Text_BuyerIntro, MSGBOX_DEFAULT
+OldaleTown_Mart_BuyerChoice::
+	dynmultipush OldaleTown_Mart_Text_BuyerChoiceSellItems, 0
+	dynmultipush OldaleTown_Mart_Text_BuyerChoiceSellEggs, 1
+	dynmultipush OldaleTown_Mart_Text_BuyerChoiceLeave, 2
+	dynmultistack 0, 3, FALSE, 3, 0, 0, DYN_MULTICHOICE_CB_NONE
+	switch VAR_RESULT
+	case 0, OldaleTown_Mart_BuyerSellItems
+	case 1, OldaleTown_Mart_BuyerSellEggs
+	case 2, OldaleTown_Mart_BuyerLeave
+	case MULTI_B_PRESSED, OldaleTown_Mart_BuyerLeave
+	end
+
+OldaleTown_Mart_BuyerSellItems::
+	goto_if_set FLAG_ADVENTURE_STARTED, OldaleTown_Mart_BuyerSellItemsExpanded
+	pokemart OldaleTown_Mart_Pokemart_Basic
+	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_Mart_BuyerSellItemsExpanded::
+	pokemart OldaleTown_Mart_Pokemart_Expanded
+	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_Mart_BuyerLeave::
+	msgbox OldaleTown_Mart_Text_BuyerLeave, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_Mart_BuyerSellEggs::
+	specialvar VAR_RESULT, CountPartyEggs
+	goto_if_eq VAR_RESULT, 0, OldaleTown_Mart_BuyerNoEggs
+	msgbox OldaleTown_Mart_Text_BuyerChooseEgg, MSGBOX_DEFAULT
+	special ChoosePartyMon
+	goto_if_ge VAR_0x8004, PARTY_SIZE, OldaleTown_Mart_BuyerLeave
+	special IsSelectedMonEgg
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_BuyerNotEgg
+	getpartysize
+	goto_if_eq VAR_RESULT, 1, OldaleTown_Mart_BuyerOnlyMon
+	specialvar VAR_RESULT, GetSelectedMonNicknameAndSpecies
+	copyvar VAR_0x8006, VAR_RESULT
+	bufferspeciesname STR_VAR_1, VAR_RESULT
+	switch VAR_RESULT
+	case SPECIES_LOTAD, OldaleTown_Mart_BuyerPrice250
+	case SPECIES_MAGIKARP, OldaleTown_Mart_BuyerPrice375
+	case SPECIES_MUDKIP, OldaleTown_Mart_BuyerPrice500
+	case SPECIES_MARILL, OldaleTown_Mart_BuyerPrice750
+	case SPECIES_SHROOMISH, OldaleTown_Mart_BuyerPrice1000
+	case SPECIES_RALTS, OldaleTown_Mart_BuyerPrice1250
+	case SPECIES_ARON, OldaleTown_Mart_BuyerPrice1500
+	case SPECIES_TRAPINCH, OldaleTown_Mart_BuyerPrice2000
+	case SPECIES_BAGON, OldaleTown_Mart_BuyerPrice2500
+	case SPECIES_GIBLE, OldaleTown_Mart_BuyerPrice5000
+	setvar VAR_0x8005, 100
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerPrice250::
+	setvar VAR_0x8005, 250
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerPrice375::
+	setvar VAR_0x8005, 375
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerPrice500::
+	setvar VAR_0x8005, 500
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerPrice750::
+	setvar VAR_0x8005, 750
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerPrice1000::
+	setvar VAR_0x8005, 1000
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerPrice1250::
+	setvar VAR_0x8005, 1250
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerPrice1500::
+	setvar VAR_0x8005, 1500
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerPrice2000::
+	setvar VAR_0x8005, 2000
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerPrice2500::
+	setvar VAR_0x8005, 2500
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerPrice5000::
+	setvar VAR_0x8005, 5000
+	goto OldaleTown_Mart_BuyerConfirmSell
+	end
+
+OldaleTown_Mart_BuyerConfirmSell::
+	buffernumberstring STR_VAR_2, VAR_0x8005
+	msgbox OldaleTown_Mart_Text_BuyerConfirmSell, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_Mart_BuyerChoice
+	switch VAR_0x8006
+	case SPECIES_LOTAD, OldaleTown_Mart_BuyerPay250
+	case SPECIES_MAGIKARP, OldaleTown_Mart_BuyerPay375
+	case SPECIES_MUDKIP, OldaleTown_Mart_BuyerPay500
+	case SPECIES_MARILL, OldaleTown_Mart_BuyerPay750
+	case SPECIES_SHROOMISH, OldaleTown_Mart_BuyerPay1000
+	case SPECIES_RALTS, OldaleTown_Mart_BuyerPay1250
+	case SPECIES_ARON, OldaleTown_Mart_BuyerPay1500
+	case SPECIES_TRAPINCH, OldaleTown_Mart_BuyerPay2000
+	case SPECIES_BAGON, OldaleTown_Mart_BuyerPay2500
+	case SPECIES_GIBLE, OldaleTown_Mart_BuyerPay5000
+	addmoney 100
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerPay250::
+	addmoney 250
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerPay375::
+	addmoney 375
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerPay500::
+	addmoney 500
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerPay750::
+	addmoney 750
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerPay1000::
+	addmoney 1000
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerPay1250::
+	addmoney 1250
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerPay1500::
+	addmoney 1500
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerPay2000::
+	addmoney 2000
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerPay2500::
+	addmoney 2500
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerPay5000::
+	addmoney 5000
+	goto OldaleTown_Mart_BuyerSold
+	end
+
+OldaleTown_Mart_BuyerSold::
+	special RemoveSelectedPartyMon
+	msgbox OldaleTown_Mart_Text_BuyerSold, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_Mart_BuyerNoEggs::
+	msgbox OldaleTown_Mart_Text_BuyerNoEggs, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_Mart_BuyerNotEgg::
+	msgbox OldaleTown_Mart_Text_BuyerNotEgg, MSGBOX_DEFAULT
+	goto OldaleTown_Mart_BuyerChoice
+	end
+
+OldaleTown_Mart_BuyerOnlyMon::
+	msgbox OldaleTown_Mart_Text_BuyerOnlyMon, MSGBOX_DEFAULT
+	goto OldaleTown_Mart_BuyerChoice
+	end
+
+OldaleTown_Mart_Text_BuyerIntro:
+	.string "Welcome! I buy things back\n"
+	.string "from trainers. Items, EGGS,\p"
+	.string "anything you've got spare.$"
+
+OldaleTown_Mart_Text_BuyerChoiceSellItems:
+	.string "SELL ITEMS$"
+
+OldaleTown_Mart_Text_BuyerChoiceSellEggs:
+	.string "SELL EGGS$"
+
+OldaleTown_Mart_Text_BuyerChoiceLeave:
+	.string "LEAVE$"
+
+OldaleTown_Mart_Text_BuyerLeave:
+	.string "No worries! Come back anytime\n"
+	.string "if you want to sell.$"
+
+OldaleTown_Mart_Text_BuyerChooseEgg:
+	.string "Pick an EGG from your party\n"
+	.string "to sell to me.$"
+
+OldaleTown_Mart_Text_BuyerConfirmSell:
+	.string "I'll give you ¥{STR_VAR_2} for\n"
+	.string "that {STR_VAR_1} EGG. Deal?$"
+
+OldaleTown_Mart_Text_BuyerSold:
+	.string "Sold the {STR_VAR_1} EGG\n"
+	.string "for ¥{STR_VAR_2}. Thanks!$"
+
+OldaleTown_Mart_Text_BuyerNoEggs:
+	.string "You've got no EGGS in your\n"
+	.string "party for me to buy.$"
+
+OldaleTown_Mart_Text_BuyerNotEgg:
+	.string "That's not an EGG!\n"
+	.string "I only buy EGGS, sorry.$"
+
+OldaleTown_Mart_Text_BuyerOnlyMon:
+	.string "That's your only POKéMON!\n"
+	.string "I can't buy it from you.$"
