@@ -326,8 +326,10 @@ CentralHub_EventScript_HubSign::
 	msgbox CentralHub_Text_HubSign, MSGBOX_SIGN
 	end
 
-@ Common gacha — same pattern as the Oldale one: 1 COMMON TOKEN per pull,
-@ six level-5 hatched Pokemon. Tokens for gacha, money for Mart eggs.
+@ Common Gacha — 1 COMMON TOKEN per pull,
+@ 24 level-5 hatched Pokemon (givemon, hatches straight away).
+@ Same gacha sprite as the Common machine for now — recoloured
+@ sprites per rarity are a later job.
 CentralHub_EventScript_GachaCommon::
 	lock
 	faceplayer
@@ -335,13 +337,31 @@ CentralHub_EventScript_GachaCommon::
 	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_GachaCommonDecline
 	checkitem ITEM_COMMON_TOKEN
 	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_GachaCommonNoToken
-	random 6
+	random 24
 	goto_if_eq VAR_RESULT, 0, CentralHub_EventScript_GachaCommonZigzagoon
 	goto_if_eq VAR_RESULT, 1, CentralHub_EventScript_GachaCommonWurmple
 	goto_if_eq VAR_RESULT, 2, CentralHub_EventScript_GachaCommonPoochyena
 	goto_if_eq VAR_RESULT, 3, CentralHub_EventScript_GachaCommonTaillow
 	goto_if_eq VAR_RESULT, 4, CentralHub_EventScript_GachaCommonWingull
 	goto_if_eq VAR_RESULT, 5, CentralHub_EventScript_GachaCommonLotad
+	goto_if_eq VAR_RESULT, 6, CentralHub_EventScript_GachaCommonRattata
+	goto_if_eq VAR_RESULT, 7, CentralHub_EventScript_GachaCommonPidgey
+	goto_if_eq VAR_RESULT, 8, CentralHub_EventScript_GachaCommonCaterpie
+	goto_if_eq VAR_RESULT, 9, CentralHub_EventScript_GachaCommonWeedle
+	goto_if_eq VAR_RESULT, 10, CentralHub_EventScript_GachaCommonSpearow
+	goto_if_eq VAR_RESULT, 11, CentralHub_EventScript_GachaCommonSentret
+	goto_if_eq VAR_RESULT, 12, CentralHub_EventScript_GachaCommonHoothoot
+	goto_if_eq VAR_RESULT, 13, CentralHub_EventScript_GachaCommonLedyba
+	goto_if_eq VAR_RESULT, 14, CentralHub_EventScript_GachaCommonSpinarak
+	goto_if_eq VAR_RESULT, 15, CentralHub_EventScript_GachaCommonMarill
+	goto_if_eq VAR_RESULT, 16, CentralHub_EventScript_GachaCommonWooper
+	goto_if_eq VAR_RESULT, 17, CentralHub_EventScript_GachaCommonBidoof
+	goto_if_eq VAR_RESULT, 18, CentralHub_EventScript_GachaCommonStarly
+	goto_if_eq VAR_RESULT, 19, CentralHub_EventScript_GachaCommonShinx
+	goto_if_eq VAR_RESULT, 20, CentralHub_EventScript_GachaCommonKricketot
+	goto_if_eq VAR_RESULT, 21, CentralHub_EventScript_GachaCommonBunnelby
+	goto_if_eq VAR_RESULT, 22, CentralHub_EventScript_GachaCommonSkwovet
+	goto_if_eq VAR_RESULT, 23, CentralHub_EventScript_GachaCommonRookidee
 	end
 
 CentralHub_EventScript_GachaCommonZigzagoon::
@@ -374,6 +394,96 @@ CentralHub_EventScript_GachaCommonLotad::
 	goto CentralHub_EventScript_GachaCommonGiven
 	end
 
+CentralHub_EventScript_GachaCommonRattata::
+	givemon SPECIES_RATTATA, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonPidgey::
+	givemon SPECIES_PIDGEY, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonCaterpie::
+	givemon SPECIES_CATERPIE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonWeedle::
+	givemon SPECIES_WEEDLE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonSpearow::
+	givemon SPECIES_SPEAROW, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonSentret::
+	givemon SPECIES_SENTRET, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonHoothoot::
+	givemon SPECIES_HOOTHOOT, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonLedyba::
+	givemon SPECIES_LEDYBA, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonSpinarak::
+	givemon SPECIES_SPINARAK, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonMarill::
+	givemon SPECIES_MARILL, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonWooper::
+	givemon SPECIES_WOOPER, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonBidoof::
+	givemon SPECIES_BIDOOF, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonStarly::
+	givemon SPECIES_STARLY, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonShinx::
+	givemon SPECIES_SHINX, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonKricketot::
+	givemon SPECIES_KRICKETOT, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonBunnelby::
+	givemon SPECIES_BUNNELBY, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonSkwovet::
+	givemon SPECIES_SKWOVET, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
+CentralHub_EventScript_GachaCommonRookidee::
+	givemon SPECIES_ROOKIDEE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaCommonGiven
+	end
+
 CentralHub_EventScript_GachaCommonGiven::
 	goto_if_eq VAR_RESULT, 2, CentralHub_EventScript_GachaCommonNoRoom
 	removeitem ITEM_COMMON_TOKEN
@@ -396,7 +506,6 @@ CentralHub_EventScript_GachaCommonNoRoom::
 	msgbox CentralHub_Text_GachaCommonNoRoom, MSGBOX_DEFAULT
 	release
 	end
-
 CentralHub_Text_SlayerIntro:
 	.string "I hand out SLAYER tasks.\n"
 	.string "Hunt what I ask, earn rewards.\p"
@@ -500,5 +609,372 @@ CentralHub_Text_GachaCommonNoRoom:
 	.string "Make room and come back.$"
 
 CentralHub_Text_GachaCommonGotMon:
+	.string "The machine whirs and clicks!\n"
+	.string "A POKéMON hatched straight away!$"
+
+@ Uncommon Gacha — 1 UNCOMMON TOKEN per pull,
+@ 15 level-5 hatched Pokemon (givemon, hatches straight away).
+@ Same gacha sprite as the Common machine for now — recoloured
+@ sprites per rarity are a later job.
+CentralHub_EventScript_GachaUncommon::
+	lock
+	faceplayer
+	msgbox CentralHub_Text_GachaUncommonIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_GachaUncommonDecline
+	checkitem ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_GachaUncommonNoToken
+	random 15
+	goto_if_eq VAR_RESULT, 0, CentralHub_EventScript_GachaUncommonRaticate
+	goto_if_eq VAR_RESULT, 1, CentralHub_EventScript_GachaUncommonFearow
+	goto_if_eq VAR_RESULT, 2, CentralHub_EventScript_GachaUncommonFurret
+	goto_if_eq VAR_RESULT, 3, CentralHub_EventScript_GachaUncommonNoctowl
+	goto_if_eq VAR_RESULT, 4, CentralHub_EventScript_GachaUncommonQuagsire
+	goto_if_eq VAR_RESULT, 5, CentralHub_EventScript_GachaUncommonBibarel
+	goto_if_eq VAR_RESULT, 6, CentralHub_EventScript_GachaUncommonStaraptor
+	goto_if_eq VAR_RESULT, 7, CentralHub_EventScript_GachaUncommonFloatzel
+	goto_if_eq VAR_RESULT, 8, CentralHub_EventScript_GachaUncommonAmbipom
+	goto_if_eq VAR_RESULT, 9, CentralHub_EventScript_GachaUncommonMismagius
+	goto_if_eq VAR_RESULT, 10, CentralHub_EventScript_GachaUncommonToxicroak
+	goto_if_eq VAR_RESULT, 11, CentralHub_EventScript_GachaUncommonScolipede
+	goto_if_eq VAR_RESULT, 12, CentralHub_EventScript_GachaUncommonDarmanitan
+	goto_if_eq VAR_RESULT, 13, CentralHub_EventScript_GachaUncommonTalonflame
+	goto_if_eq VAR_RESULT, 14, CentralHub_EventScript_GachaUncommonLycanroc
+	end
+
+CentralHub_EventScript_GachaUncommonRaticate::
+	givemon SPECIES_RATICATE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonFearow::
+	givemon SPECIES_FEAROW, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonFurret::
+	givemon SPECIES_FURRET, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonNoctowl::
+	givemon SPECIES_NOCTOWL, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonQuagsire::
+	givemon SPECIES_QUAGSIRE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonBibarel::
+	givemon SPECIES_BIBAREL, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonStaraptor::
+	givemon SPECIES_STARAPTOR, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonFloatzel::
+	givemon SPECIES_FLOATZEL, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonAmbipom::
+	givemon SPECIES_AMBIPOM, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonMismagius::
+	givemon SPECIES_MISMAGIUS, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonToxicroak::
+	givemon SPECIES_TOXICROAK, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonScolipede::
+	givemon SPECIES_SCOLIPEDE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonDarmanitan::
+	givemon SPECIES_DARMANITAN, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonTalonflame::
+	givemon SPECIES_TALONFLAME, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonLycanroc::
+	givemon SPECIES_LYCANROC, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUncommonGiven
+	end
+
+CentralHub_EventScript_GachaUncommonGiven::
+	goto_if_eq VAR_RESULT, 2, CentralHub_EventScript_GachaUncommonNoRoom
+	removeitem ITEM_UNCOMMON_TOKEN
+	playse SE_SHOP
+	msgbox CentralHub_Text_GachaUncommonGotMon, MSGBOX_DEFAULT
+	release
+	end
+
+CentralHub_EventScript_GachaUncommonDecline::
+	msgbox CentralHub_Text_GachaUncommonDecline, MSGBOX_DEFAULT
+	release
+	end
+
+CentralHub_EventScript_GachaUncommonNoToken::
+	msgbox CentralHub_Text_GachaUncommonNoToken, MSGBOX_DEFAULT
+	release
+	end
+
+CentralHub_EventScript_GachaUncommonNoRoom::
+	msgbox CentralHub_Text_GachaUncommonNoRoom, MSGBOX_DEFAULT
+	release
+	end
+CentralHub_Text_GachaUncommonIntro:
+	.string "This GACHA MACHINE is full of\n"
+	.string "bright, colourful eggs!\p"
+	.string "It costs 1 UNCOMMON TOKEN\n"
+	.string "for one pull. Want a go?$"
+
+CentralHub_Text_GachaUncommonDecline:
+	.string "Maybe next time, then!$"
+
+CentralHub_Text_GachaUncommonNoToken:
+	.string "You don't have an UNCOMMON TOKEN.\n"
+	.string "Tougher trainers drop them when you beat them.$"
+
+CentralHub_Text_GachaUncommonNoRoom:
+	.string "Your party and PC are both full!\n"
+	.string "Make room and come back.$"
+
+CentralHub_Text_GachaUncommonGotMon:
+	.string "The machine whirs and clicks!\n"
+	.string "A POKéMON hatched straight away!$"
+@ Rare Gacha — 1 RARE TOKEN per pull,
+@ 10 level-5 hatched Pokemon (givemon, hatches straight away).
+@ Same gacha sprite as the Common machine for now — recoloured
+@ sprites per rarity are a later job.
+CentralHub_EventScript_GachaRare::
+	lock
+	faceplayer
+	msgbox CentralHub_Text_GachaRareIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_GachaRareDecline
+	checkitem ITEM_RARE_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_GachaRareNoToken
+	random 10
+	goto_if_eq VAR_RESULT, 0, CentralHub_EventScript_GachaRareDrapion
+	goto_if_eq VAR_RESULT, 1, CentralHub_EventScript_GachaRareLeavanny
+	goto_if_eq VAR_RESULT, 2, CentralHub_EventScript_GachaRareKrookodile
+	goto_if_eq VAR_RESULT, 3, CentralHub_EventScript_GachaRareRoserade
+	goto_if_eq VAR_RESULT, 4, CentralHub_EventScript_GachaRareWeavile
+	goto_if_eq VAR_RESULT, 5, CentralHub_EventScript_GachaRareGliscor
+	goto_if_eq VAR_RESULT, 6, CentralHub_EventScript_GachaRareTogekiss
+	goto_if_eq VAR_RESULT, 7, CentralHub_EventScript_GachaRareElectivire
+	goto_if_eq VAR_RESULT, 8, CentralHub_EventScript_GachaRareMagmortar
+	goto_if_eq VAR_RESULT, 9, CentralHub_EventScript_GachaRareHaxorus
+	end
+
+CentralHub_EventScript_GachaRareDrapion::
+	givemon SPECIES_DRAPION, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaRareGiven
+	end
+
+CentralHub_EventScript_GachaRareLeavanny::
+	givemon SPECIES_LEAVANNY, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaRareGiven
+	end
+
+CentralHub_EventScript_GachaRareKrookodile::
+	givemon SPECIES_KROOKODILE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaRareGiven
+	end
+
+CentralHub_EventScript_GachaRareRoserade::
+	givemon SPECIES_ROSERADE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaRareGiven
+	end
+
+CentralHub_EventScript_GachaRareWeavile::
+	givemon SPECIES_WEAVILE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaRareGiven
+	end
+
+CentralHub_EventScript_GachaRareGliscor::
+	givemon SPECIES_GLISCOR, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaRareGiven
+	end
+
+CentralHub_EventScript_GachaRareTogekiss::
+	givemon SPECIES_TOGEKISS, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaRareGiven
+	end
+
+CentralHub_EventScript_GachaRareElectivire::
+	givemon SPECIES_ELECTIVIRE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaRareGiven
+	end
+
+CentralHub_EventScript_GachaRareMagmortar::
+	givemon SPECIES_MAGMORTAR, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaRareGiven
+	end
+
+CentralHub_EventScript_GachaRareHaxorus::
+	givemon SPECIES_HAXORUS, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaRareGiven
+	end
+
+CentralHub_EventScript_GachaRareGiven::
+	goto_if_eq VAR_RESULT, 2, CentralHub_EventScript_GachaRareNoRoom
+	removeitem ITEM_RARE_TOKEN
+	playse SE_SHOP
+	msgbox CentralHub_Text_GachaRareGotMon, MSGBOX_DEFAULT
+	release
+	end
+
+CentralHub_EventScript_GachaRareDecline::
+	msgbox CentralHub_Text_GachaRareDecline, MSGBOX_DEFAULT
+	release
+	end
+
+CentralHub_EventScript_GachaRareNoToken::
+	msgbox CentralHub_Text_GachaRareNoToken, MSGBOX_DEFAULT
+	release
+	end
+
+CentralHub_EventScript_GachaRareNoRoom::
+	msgbox CentralHub_Text_GachaRareNoRoom, MSGBOX_DEFAULT
+	release
+	end
+CentralHub_Text_GachaRareIntro:
+	.string "This GACHA MACHINE is full of\n"
+	.string "bright, colourful eggs!\p"
+	.string "It costs 1 RARE TOKEN\n"
+	.string "for one pull. Want a go?$"
+
+CentralHub_Text_GachaRareDecline:
+	.string "Maybe next time, then!$"
+
+CentralHub_Text_GachaRareNoToken:
+	.string "You don't have a RARE TOKEN.\n"
+	.string "Hard trainers drop them when you beat them.$"
+
+CentralHub_Text_GachaRareNoRoom:
+	.string "Your party and PC are both full!\n"
+	.string "Make room and come back.$"
+
+CentralHub_Text_GachaRareGotMon:
+	.string "The machine whirs and clicks!\n"
+	.string "A POKéMON hatched straight away!$"
+@ UltraRare Gacha — 1 ULTRA-RARE TOKEN per pull,
+@ 8 level-5 hatched Pokemon (givemon, hatches straight away).
+@ Same gacha sprite as the Common machine for now — recoloured
+@ sprites per rarity are a later job.
+CentralHub_EventScript_GachaUltraRare::
+	lock
+	faceplayer
+	msgbox CentralHub_Text_GachaUltraRareIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_GachaUltraRareDecline
+	checkitem ITEM_ULTRA_RARE_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_GachaUltraRareNoToken
+	random 8
+	goto_if_eq VAR_RESULT, 0, CentralHub_EventScript_GachaUltraRareDragonite
+	goto_if_eq VAR_RESULT, 1, CentralHub_EventScript_GachaUltraRareTyranitar
+	goto_if_eq VAR_RESULT, 2, CentralHub_EventScript_GachaUltraRareSalamence
+	goto_if_eq VAR_RESULT, 3, CentralHub_EventScript_GachaUltraRareMetagross
+	goto_if_eq VAR_RESULT, 4, CentralHub_EventScript_GachaUltraRareGarchomp
+	goto_if_eq VAR_RESULT, 5, CentralHub_EventScript_GachaUltraRareHydreigon
+	goto_if_eq VAR_RESULT, 6, CentralHub_EventScript_GachaUltraRareGoodra
+	goto_if_eq VAR_RESULT, 7, CentralHub_EventScript_GachaUltraRareDragapult
+	end
+
+CentralHub_EventScript_GachaUltraRareDragonite::
+	givemon SPECIES_DRAGONITE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUltraRareGiven
+	end
+
+CentralHub_EventScript_GachaUltraRareTyranitar::
+	givemon SPECIES_TYRANITAR, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUltraRareGiven
+	end
+
+CentralHub_EventScript_GachaUltraRareSalamence::
+	givemon SPECIES_SALAMENCE, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUltraRareGiven
+	end
+
+CentralHub_EventScript_GachaUltraRareMetagross::
+	givemon SPECIES_METAGROSS, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUltraRareGiven
+	end
+
+CentralHub_EventScript_GachaUltraRareGarchomp::
+	givemon SPECIES_GARCHOMP, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUltraRareGiven
+	end
+
+CentralHub_EventScript_GachaUltraRareHydreigon::
+	givemon SPECIES_HYDREIGON, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUltraRareGiven
+	end
+
+CentralHub_EventScript_GachaUltraRareGoodra::
+	givemon SPECIES_GOODRA, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUltraRareGiven
+	end
+
+CentralHub_EventScript_GachaUltraRareDragapult::
+	givemon SPECIES_DRAGAPULT, 5, ITEM_NONE
+	goto CentralHub_EventScript_GachaUltraRareGiven
+	end
+
+CentralHub_EventScript_GachaUltraRareGiven::
+	goto_if_eq VAR_RESULT, 2, CentralHub_EventScript_GachaUltraRareNoRoom
+	removeitem ITEM_ULTRA_RARE_TOKEN
+	playse SE_SHOP
+	msgbox CentralHub_Text_GachaUltraRareGotMon, MSGBOX_DEFAULT
+	release
+	end
+
+CentralHub_EventScript_GachaUltraRareDecline::
+	msgbox CentralHub_Text_GachaUltraRareDecline, MSGBOX_DEFAULT
+	release
+	end
+
+CentralHub_EventScript_GachaUltraRareNoToken::
+	msgbox CentralHub_Text_GachaUltraRareNoToken, MSGBOX_DEFAULT
+	release
+	end
+
+CentralHub_EventScript_GachaUltraRareNoRoom::
+	msgbox CentralHub_Text_GachaUltraRareNoRoom, MSGBOX_DEFAULT
+	release
+	end
+CentralHub_Text_GachaUltraRareIntro:
+	.string "This GACHA MACHINE is full of\n"
+	.string "bright, colourful eggs!\p"
+	.string "It costs 1 ULTRA-RARE TOKEN\n"
+	.string "for one pull. Want a go?$"
+
+CentralHub_Text_GachaUltraRareDecline:
+	.string "Maybe next time, then!$"
+
+CentralHub_Text_GachaUltraRareNoToken:
+	.string "You don't have an ULTRA-RARE TOKEN.\n"
+	.string "Gym Leaders drop them when you beat them.$"
+
+CentralHub_Text_GachaUltraRareNoRoom:
+	.string "Your party and PC are both full!\n"
+	.string "Make room and come back.$"
+
+CentralHub_Text_GachaUltraRareGotMon:
 	.string "The machine whirs and clicks!\n"
 	.string "A POKéMON hatched straight away!$"

@@ -1069,6 +1069,12 @@ enum __attribute__((packed)) Item
     ITEM_MOON_SHARD = 879,
     ITEM_SUN_SHARD = 880,
 
+    // Egg Drop hack: rarer gacha tokens (added 3 Dec 2026). Same pattern
+    // as ITEM_COMMON_TOKEN — added at the end of the enum on purpose.
+    ITEM_UNCOMMON_TOKEN = 881,
+    ITEM_RARE_TOKEN = 882,
+    ITEM_ULTRA_RARE_TOKEN = 883,
+
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,
 };
