@@ -123,36 +123,36 @@
 #define VAR_MAUVILLE_EGG_RARE                              0x4061 // Mart egg hack: Mauville - today's Rare pick (0 Omastar, 1 Kabutops, 2 Aerodactyl)
 #define VAR_MAUVILLE_EGG_SUPER                             0x4062 // Mart egg hack: Mauville - 1 if the Goodra egg is in stock today (1-in-20 roll), else 0
 #define VAR_ROUTE104_STATE                               0x4063
-#define VAR_ROUTE105_STATE                               0x4064 // Unused Var
-#define VAR_ROUTE106_STATE                               0x4065 // Unused Var
-#define VAR_ROUTE107_STATE                               0x4066 // Unused Var
-#define VAR_ROUTE108_STATE                               0x4067 // Unused Var
-#define VAR_ROUTE109_STATE                               0x4068 // Unused Var
+#define VAR_VERDANTURF_EGG_STOCK_DAY                       0x4064 // Mart egg hack: Verdanturf - RTC day count the current egg stock was rolled for
+#define VAR_VERDANTURF_EGG_COMMON                          0x4065 // Mart egg hack: Verdanturf - today's Common pick (0 Gyarados, 1 Swampert, 2 Cloyster)
+#define VAR_VERDANTURF_EGG_UNCOMMON                        0x4066 // Mart egg hack: Verdanturf - today's Uncommon pick (0 Kingdra, 1 Ludicolo, 2 Sharpedo)
+#define VAR_VERDANTURF_EGG_RARE                            0x4067 // Mart egg hack: Verdanturf - today's Rare pick (0 Milotic, 1 Lapras, 2 Walrein)
+#define VAR_VERDANTURF_EGG_SUPER                           0x4068 // Mart egg hack: Verdanturf - 1 if the Kommo-O egg is in stock today (1-in-20 roll), else 0
 #define VAR_ROUTE110_STATE                               0x4069
-#define VAR_ROUTE111_STATE                               0x406A // Unused Var
-#define VAR_ROUTE112_STATE                               0x406B // Unused Var
-#define VAR_ROUTE113_STATE                               0x406C // Unused Var
-#define VAR_ROUTE114_STATE                               0x406D // Unused Var
-#define VAR_ROUTE115_STATE                               0x406E // Unused Var
+#define VAR_FALLARBOR_EGG_STOCK_DAY                        0x406A // Mart egg hack: Fallarbor - RTC day count the current egg stock was rolled for
+#define VAR_FALLARBOR_EGG_COMMON                           0x406B // Mart egg hack: Fallarbor - today's Common pick (0 Azumarill, 1 Octillery, 2 Vaporeon)
+#define VAR_FALLARBOR_EGG_UNCOMMON                         0x406C // Mart egg hack: Fallarbor - today's Uncommon pick (0 Politoed, 1 Slowking, 2 Tentacruel)
+#define VAR_FALLARBOR_EGG_RARE                             0x406D // Mart egg hack: Fallarbor - today's Rare pick (0 Starmie, 1 Crawdaunt, 2 Seismitoad)
+#define VAR_FALLARBOR_EGG_SUPER                            0x406E // Mart egg hack: Fallarbor - 1 if the Haxorus egg is in stock today (1-in-20 roll), else 0
 #define VAR_ROUTE116_STATE                               0x406F
-#define VAR_ROUTE117_STATE                               0x4070 // Unused Var
+#define VAR_LAVARIDGE_EGG_STOCK_DAY                        0x4070 // Mart egg hack: Lavaridge - RTC day count the current egg stock was rolled for
 #define VAR_ROUTE118_STATE                               0x4071
 #define VAR_ROUTE119_STATE                               0x4072
-#define VAR_ROUTE120_STATE                               0x4073 // Unused Var
+#define VAR_LAVARIDGE_EGG_COMMON                           0x4073 // Mart egg hack: Lavaridge - today's Common pick (0 Primeape, 1 Hitmonlee, 2 Hitmonchan)
 #define VAR_ROUTE121_STATE                               0x4074
-#define VAR_ROUTE122_STATE                               0x4075 // Unused Var
-#define VAR_ROUTE123_STATE                               0x4076 // Unused Var
-#define VAR_ROUTE124_STATE                               0x4077 // Unused Var
-#define VAR_ROUTE125_STATE                               0x4078 // Unused Var
-#define VAR_ROUTE126_STATE                               0x4079 // Unused Var
-#define VAR_ROUTE127_STATE                               0x407A // Unused Var
+#define VAR_LAVARIDGE_EGG_UNCOMMON                         0x4075 // Mart egg hack: Lavaridge - today's Uncommon pick (0 Medicham, 1 Toxicroak, 2 Scrafty)
+#define VAR_LAVARIDGE_EGG_RARE                             0x4076 // Mart egg hack: Lavaridge - today's Rare pick (0 Lucario, 1 Gallade, 2 Conkeldurr)
+#define VAR_LAVARIDGE_EGG_SUPER                            0x4077 // Mart egg hack: Lavaridge - 1 if the Urshifu egg is in stock today (1-in-20 roll), else 0
+#define VAR_FORTREE_EGG_STOCK_DAY                          0x4078 // Mart egg hack: Fortree - RTC day count the current egg stock was rolled for
+#define VAR_FORTREE_EGG_COMMON                             0x4079 // Mart egg hack: Fortree - today's Common pick (0 Mightyena, 1 Sableye, 2 Banette)
+#define VAR_FORTREE_EGG_UNCOMMON                           0x407A // Mart egg hack: Fortree - today's Uncommon pick (0 Gengar, 1 Scizor, 2 Houndoom)
 #define VAR_ROUTE128_STATE                               0x407B
-#define VAR_ROUTE129_STATE                               0x407C // Unused Var
-#define VAR_ROUTE130_STATE                               0x407D // Unused Var
-#define VAR_ROUTE131_STATE                               0x407E // Unused Var
-#define VAR_ROUTE132_STATE                               0x407F // Unused Var
-#define VAR_ROUTE133_STATE                               0x4080 // Unused Var
-#define VAR_ROUTE134_STATE                               0x4081 // Unused Var
+#define VAR_FORTREE_EGG_RARE                               0x407C // Mart egg hack: Fortree - today's Rare pick (0 Chandelure, 1 Aegislash, 2 Volcarona)
+#define VAR_FORTREE_EGG_SUPER                              0x407D // Mart egg hack: Fortree - 1 if the Zoroark egg is in stock today (1-in-20 roll), else 0
+#define VAR_MOSSDEEP_EGG_STOCK_DAY                         0x407E // Mart egg hack: Mossdeep - RTC day count the current egg stock was rolled for
+#define VAR_MOSSDEEP_EGG_COMMON                            0x407F // Mart egg hack: Mossdeep - today's Common pick (0 Raichu, 1 Ampharos, 2 Leafeon)
+#define VAR_MOSSDEEP_EGG_UNCOMMON                          0x4080 // Mart egg hack: Mossdeep - today's Uncommon pick (0 Manectric, 1 Roserade, 2 Luxray)
+#define VAR_MOSSDEEP_EGG_RARE                              0x4081 // Mart egg hack: Mossdeep - today's Rare pick (0 Magnezone, 1 Electivire, 2 Torterra)
 #define VAR_LITTLEROOT_HOUSES_STATE_MAY                  0x4082
 #define VAR_PETALBURG_EGG_UNCOMMON                         0x4083 // Mart egg hack: Petalburg - today's Uncommon pick (0 Hariyama, 1 Cacturne, 2 Quagsire)
 #define VAR_BIRCH_LAB_STATE                              0x4084
@@ -247,12 +247,12 @@
 #define VAR_GIFT_PICHU_SLOT                              0x40DD
 #define VAR_GIFT_UNUSED_1                                0x40DE // Var is written to, but never read
 #define VAR_STORM_RIDGE_BOSS_DAY                         0x40DE // Grind area hack: alias of VAR_GIFT_UNUSED_1 — RTC day count the Storm Ridge boss was last beaten
-#define VAR_GIFT_UNUSED_2                                0x40DF // Var is written to, but never read
+#define VAR_MOSSDEEP_EGG_SUPER                             0x40DF // Mart egg hack: Mossdeep - 1 if the Rotom egg is in stock today (1-in-20 roll), else 0
 #define VAR_QUARRY_BOSS_DAY                              0x40E0 // Grind area hack: RTC day count the Sunbaked Quarry boss was last beaten (was VAR_GIFT_UNUSED_3)
-#define VAR_GIFT_UNUSED_4                                0x40E1 // Var is written to, but never read
-#define VAR_GIFT_UNUSED_5                                0x40E2 // Var is written to, but never read
-#define VAR_GIFT_UNUSED_6                                0x40E3 // Var is written to, but never read
-#define VAR_GIFT_UNUSED_7                                0x40E4 // var is written to, but never read
+#define VAR_SOOTOPOLIS_EGG_STOCK_DAY                       0x40E1 // Mart egg hack: Sootopolis - RTC day count the current egg stock was rolled for
+#define VAR_SOOTOPOLIS_EGG_COMMON                          0x40E2 // Mart egg hack: Sootopolis - today's Common pick (0 Nidoking, 1 Nidoqueen, 2 Arcanine)
+#define VAR_SOOTOPOLIS_EGG_UNCOMMON                        0x40E3 // Mart egg hack: Sootopolis - today's Uncommon pick (0 Staraptor, 1 Weavile, 2 Heracross)
+#define VAR_SOOTOPOLIS_EGG_RARE                            0x40E4 // Mart egg hack: Sootopolis - today's Rare pick (0 Alakazam, 1 Excadrill, 2 Espeon)
 #define VAR_DELIVERY_QUEST_STATE                           0x40E5 // Delivery quests hack: 0 Q1 not offered, 1 Q1 accepted, 2 Q1 done, 3 Q2 accepted, 4 Q2 done, 5 Q3 accepted, 6 all done
 #define VAR_DAILY_SLOTS                                  0x40E6
 #define VAR_DAILY_WILDS                                  0x40E7
@@ -282,8 +282,9 @@
 #define VAR_FOUNTAIN_LAST_DAY                            0x40FF // Fountain hack: RTC day count the fountain was last used
 #define VAR_CANOPY_MIRE_BOSS_DAY                         0x4100 // Grind area hack: RTC day count the Canopy Mire boss was last beaten
 #define VAR_TIDAL_COVES_BOSS_DAY                         0x4101 // Grind area hack: RTC day count the Tidal Coves boss was last beaten
+#define VAR_SOOTOPOLIS_EGG_SUPER                         0x4102 // Mart egg hack: Sootopolis - 1 if the Greninja egg is in stock today (1-in-20 roll), else 0
 
-#define VARS_END                                         0x4101
+#define VARS_END                                         0x4102
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
 // FRLG vars

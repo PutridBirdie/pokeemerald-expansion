@@ -132,12 +132,12 @@ void ClearMysteryGiftVars(void)
 {
     VarSet(VAR_GIFT_PICHU_SLOT, 0);
     VarSet(VAR_GIFT_UNUSED_1, 0); // also zeroes VAR_STORM_RIDGE_BOSS_DAY (0x40DE alias)
-    VarSet(VAR_GIFT_UNUSED_2, 0);
+    VarSet(VAR_MOSSDEEP_EGG_SUPER, 0); // was VAR_GIFT_UNUSED_2
     VarSet(VAR_QUARRY_BOSS_DAY, 0); // was VAR_GIFT_UNUSED_3
-    VarSet(VAR_GIFT_UNUSED_4, 0);
-    VarSet(VAR_GIFT_UNUSED_5, 0);
-    VarSet(VAR_GIFT_UNUSED_6, 0);
-    VarSet(VAR_GIFT_UNUSED_7, 0);
+    VarSet(VAR_SOOTOPOLIS_EGG_STOCK_DAY, 0); // was VAR_GIFT_UNUSED_4
+    VarSet(VAR_SOOTOPOLIS_EGG_COMMON, 0); // was VAR_GIFT_UNUSED_5
+    VarSet(VAR_SOOTOPOLIS_EGG_UNCOMMON, 0); // was VAR_GIFT_UNUSED_6
+    VarSet(VAR_SOOTOPOLIS_EGG_RARE, 0); // was VAR_GIFT_UNUSED_7
 }
 
 void DisableResetRTC(void)
