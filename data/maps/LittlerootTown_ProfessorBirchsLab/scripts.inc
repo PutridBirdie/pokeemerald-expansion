@@ -461,11 +461,20 @@ LittlerootTown_ProfessorBirchsLab_EventScript_ReceivedJohtoStarter::
 LittlerootTown_ProfessorBirchsLab_EventScript_Birch::
 	lock
 	faceplayer
+	@ Egg Drop hack: the POKéDEX comes later, so while the player doesn't
+	@ have it yet, Birch talks about still working on it instead of
+	@ offering a POKéDEX rating for a POKéDEX they don't own.
+	goto_if_unset FLAG_SYS_POKEDEX_GET, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYet
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 5, LittlerootTown_ProfessorBirchsLab_EventScript_CanHaveAnyOneOfRarePokemon
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 2, LittlerootTown_ProfessorBirchsLab_EventScript_GrassyPatchWaiting
 	goto_if_unset FLAG_HAS_MATCH_CALL, LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
 	goto_if_unset FLAG_ENABLE_PROF_BIRCH_MATCH_CALL, EventScript_RegisterProfBirch
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYet::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNoPokedexYet, MSGBOX_DEFAULT
+	release
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_CanHaveAnyOneOfRarePokemon::
@@ -502,26 +511,32 @@ EventScript_RegisterProfBirch::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex, MSGBOX_DEFAULT
-	closemessage
-	delay 30
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex, MSGBOX_DEFAULT
-	closemessage
-	delay 30
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls, MSGBOX_DEFAULT
+	@ Egg Drop hack, intro rework: the POKéDEX comes LATER in this game.
+	@ This first meeting is the gacha pull only — Birch is tinkering with
+	@ his machine, shows it off, and the POKéDEX on his desk isn't working
+	@ yet. No ReceivePokedex call and no FLAG_SYS_POKEDEX_GET here.
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchTinkering, MSGBOX_DEFAULT
 	closemessage
 	delay 30
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs, MSGBOX_DEFAULT
 	closemessage
 	delay 30
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainEggTiers, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls, MSGBOX_DEFAULT
+	closemessage
+	delay 30
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainMissing, MSGBOX_DEFAULT
 	closemessage
 	delay 30
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_TakePokedex, MSGBOX_DEFAULT
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterUp
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_DexNotReady, MSGBOX_DEFAULT
 	closemessage
-	delay 60
-	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
-	delay 60
+	delay 30
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterDown
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToGacha
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	delay 30
@@ -539,7 +554,6 @@ delay 60
 	setvar VAR_LITTLEROOT_INTRO_STATE, 8
 	setvar VAR_ROUTE101_STATE, 3
 	setflag FLAG_SYS_POKEMON_GET
-	setflag FLAG_SYS_POKEDEX_GET
 	setflag FLAG_ADVENTURE_STARTED
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
 	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
@@ -743,6 +757,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BrendanGivePokeBalls::
 	setvar VAR_RESULT, 1
 	return
 
+@ Egg Drop hack: kept for the LATER POKéDEX handover (not called during the
+@ first meeting any more — Birch's POKéDEX isn't working yet then).
 LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex::
 	playfanfare MUS_OBTAIN_ITEM
 	message LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex
@@ -932,36 +948,31 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome:
 	.string "If you or your POKéMON get tired,\n"
 	.string "you should get some rest at home.$"
 
-LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex:
-	.string "BIRCH: {PLAYER}! You made it!\n"
-	.string "Sorry, I tripped over my bag.\p"
-	.string "Listen, something is wrong.\n"
-	.string "Something strange is\p"
-	.string "happening to the POKéMON.\n"
-	.string "I can feel it.\p"
-	.string "When you beat a POKéMON, it\n"
-	.string "may leave an egg behind.\p"
-	.string "The tougher the POKéMON, the\n"
-	.string "rarer the egg.\p"
-	.string "And the rarest ones are\n"
-	.string "going missing!$"
+LittlerootTown_ProfessorBirchsLab_Text_BirchTinkering:
+	.string "Come on... just one more\n"
+	.string "tweak and she'll—\p"
+	.string "Oh! {PLAYER}! When did\n"
+	.string "you get here?\p"
+	.string "Sorry. I've been at that\n"
+	.string "gacha all morning.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNoPokedexYet:
+	.string "Still working on that\n"
+	.string "POKéDEX, {PLAYER}.\p"
+	.string "It blinks at me. I blink back.\n"
+	.string "Neither of us is winning.\p"
+	.string "Come back soon. I'll have\n"
+	.string "it figured out.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex:
 	.string "{PLAYER} received the POKéDEX!$"
 
-LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex:
-	.string "Right! Where was I? Oh, yes.\n"
-	.string "This POKéDEX.\p"
-	.string "It doesn't record the ones\n"
-	.string "you catch.\p"
-	.string "It records the ones\n"
-	.string "you hatch.\p"
+LittlerootTown_ProfessorBirchsLab_Text_ExplainEggTiers:
 	.string "Every egg has a tier.\n"
 	.string "Common, Uncommon, Rare,\p"
-	.string "and Ultra-Rare. The POKéDEX\n"
-	.string "will tell you what tier\p"
-	.string "an egg is, and what it can\n"
-	.string "hatch into.$"
+	.string "and Ultra-Rare. The rarer\n"
+	.string "the egg, the tougher the\p"
+	.string "POKéMON inside. Usually.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls:
 	.string "The POKéMON aren't right.\n"
@@ -989,9 +1000,13 @@ LittlerootTown_ProfessorBirchsLab_Text_ExplainMissing:
 	.string "Someone is taking them.\n"
 	.string "I need your help, {PLAYER}.$"
 
-LittlerootTown_ProfessorBirchsLab_Text_TakePokedex:
-	.string "Here, take this POKéDEX.\n"
-	.string "Oops! I dropped it again.$"
+LittlerootTown_ProfessorBirchsLab_Text_DexNotReady:
+	.string "Oh, and that thing on my\n"
+	.string "desk? That's the POKéDEX.\p"
+	.string "That one's still thinking\n"
+	.string "about it, I'm afraid.\p"
+	.string "Come back once I've figured\n"
+	.string "out what it's doing.$"
 
 	LittlerootTown_ProfessorBirchsLab_Text_ExplainGacha:
 	.string "This beauty? My starter\n"
