@@ -964,8 +964,7 @@ LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex:
 LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls:
 	.string "But... the POKé BALLS.\n"
 	.string "They just bounce off.\p"
-	.string "Not just yours. Everyone's.\n"
-	.string "Even a MASTER BALL.\p"
+	.string "Not just yours. Everyone's.\p"
 	.string "I have tested it. Twice.\n"
 	.string "I still don't know why.\p"
 	.string "And that... that worries me.$"
