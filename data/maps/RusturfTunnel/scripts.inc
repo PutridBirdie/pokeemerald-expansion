@@ -6,9 +6,12 @@ RusturfTunnel_MapScripts::
 RusturfTunnel_OnFrame:
 	map_script_2 VAR_RUSTURF_TUNNEL_STATE, 4, RusturfTunnel_EventScript_ClearTunnelScene
 	map_script_2 VAR_RUSTURF_TUNNEL_STATE, 5, RusturfTunnel_EventScript_ClearTunnelScene
+	map_script_2 VAR_TEMP_3, 0, RusturfTunnel_EventScript_TunnelQuestMarker
 	.2byte 0
 
 RusturfTunnel_OnTransition:
+	setvar VAR_TEMP_3, 0
+	setvar VAR_TEMP_4, 0
 	call_if_eq VAR_RUSTURF_TUNNEL_STATE, 2, RusturfTunnel_EventScript_SetAquaGruntAndPeekoPos
 	end
 
@@ -416,6 +419,311 @@ RusturfTunnel_EventScript_Mike::
 	msgbox RusturfTunnel_Text_MikePostBattle, MSGBOX_AUTOCLOSE
 	end
 
+@ Rustboro quest 1 - CLEAR THE TUNNEL (clear-out, open straight
+@ away, no gym lock). Tracked by VAR_RUSTBORO_TUNNEL_QUEST
+@ (coordinator: define at 0x411B, verified free):
+@ 0 not offered, 1 active (0 cleared), 2 one cleared,
+@ 3 two cleared, 4 all three cleared (ready to hand in), 5 done.
+@ Giver: a tunnel worker at (19,5), south row of the corridor,
+@ west of the nesters - the north row stays open so he never
+@ blocks the path. Nesters: Cubone Lv 10 at (20,5), Machop
+@ Lv 11 at (22,4), Kabuto Lv 12 at (22,5) - clustered by the
+@ rocks at (24,4)/(24,5), each approachable from a free tile
+@ in any order (verified by flood fill over map.bin: the
+@ corridor is 2 tiles wide, so no two nesters share a row
+@ without a free approach lane - a straight north-row row of
+@ three would trap the middle one). Each nester hides behind
+@ its own flag (coordinator: 0x3C/0x3D/0x3E), so a cleared
+@ nester stays gone across map reloads. Lose or run from a
+@ nester battle and it stays - talk again to retry. No quest
+@ object sits on a vanilla Strength-scene tile (boyfriend path
+@ (23,4)-(27,4)-(27,11), Wanda path (25,4)-(29,4)-(29,11)).
+RusturfTunnel_EventScript_TunnelWorker::
+	lock
+	faceplayer
+	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 0, RusturfTunnel_EventScript_TunnelWorkerOffer
+	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 4, RusturfTunnel_EventScript_TunnelWorkerHandIn
+	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 5, RusturfTunnel_EventScript_TunnelWorkerDone
+	msgbox RusturfTunnel_Text_TunnelWorkerReminder, MSGBOX_DEFAULT
+	release
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerOffer::
+	msgbox RusturfTunnel_Text_TunnelWorkerOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, RusturfTunnel_EventScript_TunnelWorkerDecline
+	setvar VAR_RUSTBORO_TUNNEL_QUEST, 1
+	msgbox RusturfTunnel_Text_TunnelWorkerAccepted, MSGBOX_DEFAULT
+	release
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerDecline::
+	msgbox RusturfTunnel_Text_TunnelWorkerDecline, MSGBOX_DEFAULT
+	release
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerDone::
+	msgbox RusturfTunnel_Text_TunnelWorkerDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ Hand-in: roll the reward shard first (Oldale Q2 pattern), then
+@ check bag space for BOTH rewards before giving either, so a
+@ full bag leaves the quest at stage 4 to retry later.
+RusturfTunnel_EventScript_TunnelWorkerHandIn::
+	msgbox RusturfTunnel_Text_TunnelWorkerHandIn, MSGBOX_DEFAULT
+	closemessage
+	random 6
+	goto_if_eq VAR_RESULT, 0, RusturfTunnel_EventScript_TunnelWorkerShardFire
+	goto_if_eq VAR_RESULT, 1, RusturfTunnel_EventScript_TunnelWorkerShardWater
+	goto_if_eq VAR_RESULT, 2, RusturfTunnel_EventScript_TunnelWorkerShardThunder
+	goto_if_eq VAR_RESULT, 3, RusturfTunnel_EventScript_TunnelWorkerShardLeaf
+	goto_if_eq VAR_RESULT, 4, RusturfTunnel_EventScript_TunnelWorkerShardMoon
+	goto_if_eq VAR_RESULT, 5, RusturfTunnel_EventScript_TunnelWorkerShardSun
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerShardFire::
+	setvar VAR_TEMP_1, ITEM_FIRE_SHARD
+	goto RusturfTunnel_EventScript_TunnelWorkerHandInGive
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerShardWater::
+	setvar VAR_TEMP_1, ITEM_WATER_SHARD
+	goto RusturfTunnel_EventScript_TunnelWorkerHandInGive
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerShardThunder::
+	setvar VAR_TEMP_1, ITEM_THUNDER_SHARD
+	goto RusturfTunnel_EventScript_TunnelWorkerHandInGive
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerShardLeaf::
+	setvar VAR_TEMP_1, ITEM_LEAF_SHARD
+	goto RusturfTunnel_EventScript_TunnelWorkerHandInGive
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerShardMoon::
+	setvar VAR_TEMP_1, ITEM_MOON_SHARD
+	goto RusturfTunnel_EventScript_TunnelWorkerHandInGive
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerShardSun::
+	setvar VAR_TEMP_1, ITEM_SUN_SHARD
+	goto RusturfTunnel_EventScript_TunnelWorkerHandInGive
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerHandInGive::
+	bufferitemname STR_VAR_1, VAR_TEMP_1
+	checkitemspace ITEM_COMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, RusturfTunnel_EventScript_TunnelWorkerNoRoom
+	checkitemspace VAR_TEMP_1
+	goto_if_eq VAR_RESULT, FALSE, RusturfTunnel_EventScript_TunnelWorkerNoRoom
+	giveitem ITEM_COMMON_TOKEN, 2
+	giveitem VAR_TEMP_1
+	setvar VAR_RUSTBORO_TUNNEL_QUEST, 5
+	msgbox RusturfTunnel_Text_TunnelWorkerHandInDone, MSGBOX_DEFAULT
+	release
+	end
+
+RusturfTunnel_EventScript_TunnelWorkerNoRoom::
+	msgbox RusturfTunnel_Text_TunnelWorkerNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+@ Quest marker - the established 120-frame pulse (OldaleTown
+@ pattern): VAR_TEMP_3 is the frame-table gate (must stay 0,
+@ reset in OnTransition), VAR_TEMP_4 the frame counter. The
+@ bubble re-shows every 120 frames while the state warrants it.
+@ "!" while the quest is unoffered (var 0), "?" when it is ready
+@ to hand in (var 4), nothing otherwise.
+RusturfTunnel_EventScript_TunnelQuestMarker::
+	addvar VAR_TEMP_4, 1
+	goto_if_lt VAR_TEMP_4, 120, RusturfTunnel_EventScript_TunnelQuestMarkerEnd
+	setvar VAR_TEMP_4, 0
+	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 0, RusturfTunnel_EventScript_TunnelQuestMarkerExclaim
+	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 4, RusturfTunnel_EventScript_TunnelQuestMarkerQuestion
+	goto RusturfTunnel_EventScript_TunnelQuestMarkerEnd
+
+RusturfTunnel_EventScript_TunnelQuestMarkerExclaim::
+	applymovement LOCALID_RUSTURF_TUNNEL_WORKER, Common_Movement_ExclamationMark
+	end
+
+RusturfTunnel_EventScript_TunnelQuestMarkerQuestion::
+	applymovement LOCALID_RUSTURF_TUNNEL_WORKER, Common_Movement_QuestionMark
+	end
+
+RusturfTunnel_EventScript_TunnelQuestMarkerEnd::
+	end
+
+@ Nester 1 - Cubone Lv 10 at (20,5). Wild battle pattern:
+@ CanopyMireFloor boss (setvar VAR_0x8004 species /
+@ VAR_0x8005 level, special CreateWildMonFromVars, dowildbattle,
+@ specialvar VAR_RESULT, GetBattleOutcome). A win hides the
+@ nester behind its flag and advances the quest var by one
+@ (stage = 1 + nesters cleared); a loss or run leaves it there.
+RusturfTunnel_EventScript_TunnelNester1::
+	lock
+	faceplayer
+	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 0, RusturfTunnel_EventScript_TunnelNester1NotOffered
+	msgbox RusturfTunnel_Text_TunnelNester1Battle, MSGBOX_DEFAULT
+	setvar VAR_0x8004, SPECIES_CUBONE
+	setvar VAR_0x8005, 10
+	special CreateWildMonFromVars
+	dowildbattle
+	specialvar VAR_RESULT, GetBattleOutcome
+	goto_if_eq VAR_RESULT, B_OUTCOME_WON, RusturfTunnel_EventScript_TunnelNester1Win
+	release
+	end
+
+RusturfTunnel_EventScript_TunnelNester1NotOffered::
+	msgbox RusturfTunnel_Text_TunnelNester1NotOffered, MSGBOX_DEFAULT
+	release
+	end
+
+RusturfTunnel_EventScript_TunnelNester1Win::
+	setflag FLAG_HIDE_RUSTURF_TUNNEL_NESTER_1
+	addvar VAR_RUSTBORO_TUNNEL_QUEST, 1
+	msgbox RusturfTunnel_Text_TunnelNester1Win, MSGBOX_DEFAULT
+	closemessage
+	goto_if_unset FLAG_HIDE_RUSTURF_TUNNEL_NESTER_1, RusturfTunnel_EventScript_TunnelNester1WinEnd
+	goto_if_unset FLAG_HIDE_RUSTURF_TUNNEL_NESTER_2, RusturfTunnel_EventScript_TunnelNester1WinEnd
+	goto_if_unset FLAG_HIDE_RUSTURF_TUNNEL_NESTER_3, RusturfTunnel_EventScript_TunnelNester1WinEnd
+	goto RusturfTunnel_EventScript_TunnelClearingScene
+	end
+
+RusturfTunnel_EventScript_TunnelNester1WinEnd::
+	release
+	end
+
+@ Nester 2 - Machop Lv 11 at (22,4). Same pattern as nester 1.
+RusturfTunnel_EventScript_TunnelNester2::
+	lock
+	faceplayer
+	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 0, RusturfTunnel_EventScript_TunnelNester2NotOffered
+	msgbox RusturfTunnel_Text_TunnelNester2Battle, MSGBOX_DEFAULT
+	setvar VAR_0x8004, SPECIES_MACHOP
+	setvar VAR_0x8005, 11
+	special CreateWildMonFromVars
+	dowildbattle
+	specialvar VAR_RESULT, GetBattleOutcome
+	goto_if_eq VAR_RESULT, B_OUTCOME_WON, RusturfTunnel_EventScript_TunnelNester2Win
+	release
+	end
+
+RusturfTunnel_EventScript_TunnelNester2NotOffered::
+	msgbox RusturfTunnel_Text_TunnelNester2NotOffered, MSGBOX_DEFAULT
+	release
+	end
+
+RusturfTunnel_EventScript_TunnelNester2Win::
+	setflag FLAG_HIDE_RUSTURF_TUNNEL_NESTER_2
+	addvar VAR_RUSTBORO_TUNNEL_QUEST, 1
+	msgbox RusturfTunnel_Text_TunnelNester2Win, MSGBOX_DEFAULT
+	closemessage
+	goto_if_unset FLAG_HIDE_RUSTURF_TUNNEL_NESTER_1, RusturfTunnel_EventScript_TunnelNester2WinEnd
+	goto_if_unset FLAG_HIDE_RUSTURF_TUNNEL_NESTER_2, RusturfTunnel_EventScript_TunnelNester2WinEnd
+	goto_if_unset FLAG_HIDE_RUSTURF_TUNNEL_NESTER_3, RusturfTunnel_EventScript_TunnelNester2WinEnd
+	goto RusturfTunnel_EventScript_TunnelClearingScene
+	end
+
+RusturfTunnel_EventScript_TunnelNester2WinEnd::
+	release
+	end
+
+@ Nester 3 - Kabuto Lv 12 at (22,5). Same pattern as nester 1.
+RusturfTunnel_EventScript_TunnelNester3::
+	lock
+	faceplayer
+	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 0, RusturfTunnel_EventScript_TunnelNester3NotOffered
+	msgbox RusturfTunnel_Text_TunnelNester3Battle, MSGBOX_DEFAULT
+	setvar VAR_0x8004, SPECIES_KABUTO
+	setvar VAR_0x8005, 12
+	special CreateWildMonFromVars
+	dowildbattle
+	specialvar VAR_RESULT, GetBattleOutcome
+	goto_if_eq VAR_RESULT, B_OUTCOME_WON, RusturfTunnel_EventScript_TunnelNester3Win
+	release
+	end
+
+RusturfTunnel_EventScript_TunnelNester3NotOffered::
+	msgbox RusturfTunnel_Text_TunnelNester3NotOffered, MSGBOX_DEFAULT
+	release
+	end
+
+RusturfTunnel_EventScript_TunnelNester3Win::
+	setflag FLAG_HIDE_RUSTURF_TUNNEL_NESTER_3
+	addvar VAR_RUSTBORO_TUNNEL_QUEST, 1
+	msgbox RusturfTunnel_Text_TunnelNester3Win, MSGBOX_DEFAULT
+	closemessage
+	goto_if_unset FLAG_HIDE_RUSTURF_TUNNEL_NESTER_1, RusturfTunnel_EventScript_TunnelNester3WinEnd
+	goto_if_unset FLAG_HIDE_RUSTURF_TUNNEL_NESTER_2, RusturfTunnel_EventScript_TunnelNester3WinEnd
+	goto_if_unset FLAG_HIDE_RUSTURF_TUNNEL_NESTER_3, RusturfTunnel_EventScript_TunnelNester3WinEnd
+	goto RusturfTunnel_EventScript_TunnelClearingScene
+	end
+
+RusturfTunnel_EventScript_TunnelNester3WinEnd::
+	release
+	end
+
+@ Clearing cutscene - plays once, right after the third nester
+@ is beaten (reached from any nester's Win label once all three
+@ hide flags are set). Staging, in order:
+@   1. lockall (player locked throughout; releaseall at the end).
+@   2. "!" over the worker + SE_PIN, then a Delay48 beat
+@      (WandasBoyfriendNotice pattern) - he has noticed.
+@   3. Worker walks to the cleared mouth: (19,5) up to (19,4),
+@      then east along the north row (20,4) (21,4) (22,4) (23,4).
+@      Every tile is walkable (decoded from map.bin: collision
+@      bits 0, elevation 3) and free - the only nester that stood
+@      on this path, at (22,4), is hidden by now. (23,4) is a
+@      vanilla coord-trigger tile (TunnelBlockagePos1); NPC
+@      movement does not fire coord triggers.
+@   4. SE_EXIT as he reaches the mouth, then he faces the player.
+@   5. His reaction lines, then he walks back the same way:
+@      (23,4) (22,4) (21,4) (20,4) (19,4) (19,5), ending facing
+@      right (toward the mouth, his home facing).
+@ Engine note (verified in src/event_object_movement.c):
+@ applymovement steps do NOT collision-check (InitNpcForMovement
+@ shifts coords with no GetCollisionAtCoords call - which is why
+@ the vanilla grunt script moves the player aside first). So the
+@ worker always reaches (23,4) and always returns to (19,5);
+@ if the player happens to stand on a path tile, the worker
+@ briefly passes through them. Cosmetic only, never a lock.
+RusturfTunnel_EventScript_TunnelClearingScene::
+	lockall
+	playse SE_PIN
+	applymovement LOCALID_RUSTURF_TUNNEL_WORKER, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_RUSTURF_TUNNEL_WORKER, Common_Movement_Delay48
+	waitmovement 0
+	applymovement LOCALID_RUSTURF_TUNNEL_WORKER, RusturfTunnel_Movement_WorkerToMouth
+	waitmovement 0
+	playse SE_EXIT
+	applymovement LOCALID_RUSTURF_TUNNEL_WORKER, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox RusturfTunnel_Text_TunnelClearingScene, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_RUSTURF_TUNNEL_WORKER, RusturfTunnel_Movement_WorkerBackToPost
+	waitmovement 0
+	releaseall
+	end
+
+RusturfTunnel_Movement_WorkerToMouth:
+	walk_up
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	step_end
+
+RusturfTunnel_Movement_WorkerBackToPost:
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_down
+	walk_in_place_faster_right
+	step_end
+
 RusturfTunnel_Text_ComeAndGetSome:
 	.string "What, are you coming?\n"
 	.string "Come and get some, then!$"
@@ -522,4 +830,90 @@ RusturfTunnel_Text_MikePostBattle:
 	.string "They halted development here to\n"
 	.string "protect POKéMON, right?\l"
 	.string "There's a feel-good story!$"
+
+RusturfTunnel_Text_TunnelWorkerOffer:
+	.string "Wild POKéMON moved into\n"
+	.string "the tunnel mouth.\p"
+	.string "We can't get through to\n"
+	.string "VERDANTURF at all.\p"
+	.string "Clear them out for us?\n"
+	.string "There's three of them.$"
+
+RusturfTunnel_Text_TunnelWorkerAccepted:
+	.string "Thanks! They're just up\n"
+	.string "the tunnel, by the rocks.$"
+
+RusturfTunnel_Text_TunnelWorkerDecline:
+	.string "No worries. The tunnel\n"
+	.string "will still be here.$"
+
+RusturfTunnel_Text_TunnelWorkerReminder:
+	.string "Three nesters, all up by\n"
+	.string "the rocks. Good luck!$"
+
+RusturfTunnel_Text_TunnelWorkerHandIn:
+	.string "That's the last of them?\n"
+	.string "The mouth is clear!$"
+
+RusturfTunnel_Text_TunnelWorkerHandInDone:
+	.string "Here - 2 COMMON TOKENS\n"
+	.string "and a {STR_VAR_1} for you.\p"
+	.string "We can get back to work now.\n"
+	.string "Thanks!$"
+
+RusturfTunnel_Text_TunnelWorkerNoRoom:
+	.string "Your bag is full.\n"
+	.string "Come back when it isn't.$"
+
+RusturfTunnel_Text_TunnelWorkerDone:
+	.string "All clear, all quiet.\n"
+	.string "Thanks for the help.$"
+
+RusturfTunnel_Text_TunnelNester1NotOffered:
+	.string "A CUBONE is curled up here,\n"
+	.string "nesting in the tunnel.\p"
+	.string "The worker to the west\n"
+	.string "can tell you more.$"
+
+RusturfTunnel_Text_TunnelNester2NotOffered:
+	.string "A MACHOP is nesting here,\n"
+	.string "blocking the tunnel.\p"
+	.string "The worker to the west\n"
+	.string "can tell you more.$"
+
+RusturfTunnel_Text_TunnelNester3NotOffered:
+	.string "A KABUTO is nesting here,\n"
+	.string "blocking the tunnel.\p"
+	.string "The worker to the west\n"
+	.string "can tell you more.$"
+
+RusturfTunnel_Text_TunnelNester1Battle:
+	.string "The CUBONE stands its ground!\n"
+	.string "It won't move!$"
+
+RusturfTunnel_Text_TunnelNester2Battle:
+	.string "The MACHOP flexes!\n"
+	.string "It won't move!$"
+
+RusturfTunnel_Text_TunnelNester3Battle:
+	.string "The KABUTO digs in!\n"
+	.string "It won't move!$"
+
+RusturfTunnel_Text_TunnelNester1Win:
+	.string "The CUBONE scurries off\n"
+	.string "into the dark.$"
+
+RusturfTunnel_Text_TunnelNester2Win:
+	.string "The MACHOP stomps off\n"
+	.string "into the dark.$"
+
+RusturfTunnel_Text_TunnelNester3Win:
+	.string "The KABUTO scuttles off\n"
+	.string "into the dark.$"
+
+RusturfTunnel_Text_TunnelClearingScene:
+	.string "That's the last of them!\n"
+	.string "The mouth is clear!\p"
+	.string "No more scratching in\n"
+	.string "the walls. Quiet at last.$"
 

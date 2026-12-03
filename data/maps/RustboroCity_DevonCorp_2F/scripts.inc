@@ -1,10 +1,25 @@
 RustboroCity_DevonCorp_2F_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, RustboroCity_DevonCorp_2F_OnTransition
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, RustboroCity_DevonCorp_2F_OnFrame
+	map_script MAP_SCRIPT_ON_LOAD, RustboroCity_DevonCorp_2F_OnLoad
 	.byte 0
 
 RustboroCity_DevonCorp_2F_OnTransition:
 	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
 	end
+
+@ Reset the quest-marker timer on map entry. VAR_TEMP_3 is the
+@ frame-table gate (it must stay 0 for the OnFrame script to run
+@ every frame) and VAR_TEMP_4 is the frame counter. Both are
+@ scratch — no other 2F script uses them.
+RustboroCity_DevonCorp_2F_OnLoad::
+	setvar VAR_TEMP_3, 0
+	setvar VAR_TEMP_4, 0
+	end
+
+RustboroCity_DevonCorp_2F_OnFrame:
+	map_script_2 VAR_TEMP_3, 0, RustboroCity_DevonCorp_2F_EventScript_QuestMarker
+	.2byte 0
 
 RustboroCity_DevonCorp_2F_EventScript_SetFossilReady::
 	setvar VAR_FOSSIL_RESURRECTION_STATE, 2
@@ -268,6 +283,178 @@ RustboroCity_DevonCorp_2F_EventScript_WorkOnNext::
 	release
 	end
 
+@ Quest marker — one OnFrame script for the night-shift guard, on
+@ the same 120-frame pulse as the Oldale quests (VAR_TEMP_3 is the
+@ frame-table gate, VAR_TEMP_4 the frame counter). The engine's
+@ icon bubble only lasts about 1 second (its animation is 60
+@ frames), so this re-shows it every 120 frames while the quest
+@ state warrants it: the bubble pulses above the guard. It
+@ re-checks the state every tick, so taking or handing in the
+@ quest updates the marker without a map reload. Uses the existing
+@ Common_Movement_ExclamationMark / QuestionMark movements.
+@ "!" when the quest is unoffered (var 0) AND the player has the
+@ Roxanne badge (FLAG_BADGE01_GET) — never before the badge.
+@ "?" when the egg crate has been found (var 2, ready to report).
+@ Nothing otherwise (1 in progress, 3 done, or pre-badge var 0).
+RustboroCity_DevonCorp_2F_EventScript_QuestMarker::
+	addvar VAR_TEMP_4, 1
+	goto_if_lt VAR_TEMP_4, 120, RustboroCity_DevonCorp_2F_EventScript_QuestMarkerEnd
+	setvar VAR_TEMP_4, 0
+	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 2, RustboroCity_DevonCorp_2F_EventScript_QuestMarkerQuestion
+	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 0, RustboroCity_DevonCorp_2F_EventScript_QuestMarkerCheckBadge
+	goto RustboroCity_DevonCorp_2F_EventScript_QuestMarkerEnd
+
+RustboroCity_DevonCorp_2F_EventScript_QuestMarkerCheckBadge::
+	goto_if_unset FLAG_BADGE01_GET, RustboroCity_DevonCorp_2F_EventScript_QuestMarkerEnd
+	applymovement LOCALID_RUSTBORO_NIGHT_SHIFT_GUARD, Common_Movement_ExclamationMark
+	goto RustboroCity_DevonCorp_2F_EventScript_QuestMarkerEnd
+
+RustboroCity_DevonCorp_2F_EventScript_QuestMarkerQuestion::
+	applymovement LOCALID_RUSTBORO_NIGHT_SHIFT_GUARD, Common_Movement_QuestionMark
+	goto RustboroCity_DevonCorp_2F_EventScript_QuestMarkerEnd
+
+RustboroCity_DevonCorp_2F_EventScript_QuestMarkerEnd::
+	end
+
+@ THE NIGHT SHIFT — Rustboro quest 3 (gym-locked behind the
+@ Roxanne badge, FLAG_BADGE01_GET). A DEVON warehouse guard on
+@ this floor asks the player to check the crates after dark.
+@ The "after dark" framing is dialogue only — there is no RTC
+@ time gate. Tracked by VAR_RUSTBORO_NIGHT_SHIFT_QUEST (0x411D,
+@ define requested from the coordinator): 0 = not offered,
+@ 1 = active (crates not yet checked), 2 = egg crate found
+@ (ready to report), 3 = done. One-time quest, no battles.
+@ Giver: the guard at (15,2), just south-east of the 1F warp
+@ at (14,1), facing the entrance path. Reward: 1 UNCOMMON TOKEN
+@ + 2 COMMON TOKENS. No villain naming anywhere — the eggs are
+@ just "bound for a buyer" and nobody explains anything.
+RustboroCity_DevonCorp_2F_EventScript_NightShiftGuard::
+	lock
+	faceplayer
+	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 3, RustboroCity_DevonCorp_2F_EventScript_NightShiftDone
+	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 2, RustboroCity_DevonCorp_2F_EventScript_NightShiftHandIn
+	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 1, RustboroCity_DevonCorp_2F_EventScript_NightShiftReminder
+	goto_if_unset FLAG_BADGE01_GET, RustboroCity_DevonCorp_2F_EventScript_NightShiftNotYet
+	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, RustboroCity_DevonCorp_2F_EventScript_NightShiftDecline
+	setvar VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 1
+	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftAccepted, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_NightShiftNotYet::
+	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftNotYet, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_NightShiftDecline::
+	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftDecline, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_NightShiftReminder::
+	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftReminder, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_NightShiftHandIn::
+	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftHandIn, MSGBOX_DEFAULT
+	@ Bag space for BOTH rewards is checked before anything is
+	@ given, so a full bag keeps the quest ready (var stays 2).
+	checkitemspace ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, RustboroCity_DevonCorp_2F_EventScript_NightShiftNoRoom
+	checkitemspace ITEM_COMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, RustboroCity_DevonCorp_2F_EventScript_NightShiftNoRoom
+	giveitem ITEM_UNCOMMON_TOKEN
+	giveitem ITEM_COMMON_TOKEN, 2
+	setvar VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 3
+	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftQuiet, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_NightShiftNoRoom::
+	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_NightShiftDone::
+	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ The crates — four sign-type bg events on solid desk tiles,
+@ spread across the floor. The desks are the only solid tiles
+@ this floor has (there are no crate metatiles in the Facility
+@ tileset and map.bin is out of scope for this quest), so the
+@ "crates" are the stacked storage along the desk rows.
+@ Plain crates show one short ordinary line at any stage.
+@ The egg crate (2,4) is the only crate with a single approach
+@ tile — (2,3) facing south, since (2,5), (1,4) and (3,4) are
+@ all solid — so the opening cutscene's player step is
+@ unambiguous. Before accepting (var 0) it shows only the plain
+@ sealed line, with no egg reveal. At var 2/3 it shows the
+@ already-found line.
+RustboroCity_DevonCorp_2F_EventScript_CrateSpareParts::
+	msgbox RustboroCity_DevonCorp_2F_Text_CrateSpareParts, MSGBOX_SIGN
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_CratePaperwork::
+	msgbox RustboroCity_DevonCorp_2F_Text_CratePaperwork, MSGBOX_SIGN
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_CrateEmpty::
+	msgbox RustboroCity_DevonCorp_2F_Text_CrateEmpty, MSGBOX_SIGN
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_EggCrateExamine::
+	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 1, RustboroCity_DevonCorp_2F_EventScript_EggCrateScene
+	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 2, RustboroCity_DevonCorp_2F_EventScript_EggCrateFound
+	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 3, RustboroCity_DevonCorp_2F_EventScript_EggCrateFound
+	msgbox RustboroCity_DevonCorp_2F_Text_EggCrateSealed, MSGBOX_SIGN
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_EggCrateFound::
+	msgbox RustboroCity_DevonCorp_2F_Text_EggCrateFound, MSGBOX_SIGN
+	end
+
+@ CUTSCENE — "The night shift": opening the egg crate.
+@ Trigger: examining the egg-crate bg event at (2,4) while the
+@ quest is at stage 1 (accepted, crates not yet checked). Plays
+@ once. Beats: (1) the player lifts the lid; (2) a slow beat
+@ (delay 60) and the lid creaks (SE_DOOR); (3) the player steps
+@ closer — a step in place facing south toward the crate, since
+@ the crate tile itself is solid and there is no walkable tile
+@ to step onto (player stands at (2,3), the only approach);
+@ (4) the eggs are revealed — a whole crate, every one labelled
+@ "bound for a buyer"; (5) the state is set to 2 right here, so
+@ the quest can never strand on the scene finishing; (6) the
+@ guard at (15,2) notices — SE_PIN, "!" bubble, turns to face
+@ the player — and says nothing more than "say nothing yet";
+@ (7) he turns back to face the entrance path. lockall /
+@ releaseall throughout, so the player is never left stuck.
+RustboroCity_DevonCorp_2F_EventScript_EggCrateScene::
+	lockall
+	msgbox RustboroCity_DevonCorp_2F_Text_EggCrateOpen1, MSGBOX_DEFAULT
+	closemessage
+	delay 60
+	playse SE_DOOR
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterDown
+	waitmovement 0
+	msgbox RustboroCity_DevonCorp_2F_Text_EggCrateOpen2, MSGBOX_DEFAULT
+	setvar VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 2
+	closemessage
+	playse SE_PIN
+	applymovement LOCALID_RUSTBORO_NIGHT_SHIFT_GUARD, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_RUSTBORO_NIGHT_SHIFT_GUARD, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox RustboroCity_DevonCorp_2F_Text_GuardSceneReact, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_RUSTBORO_NIGHT_SHIFT_GUARD, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	releaseall
+	end
+
 RustboroCity_DevonCorp_2F_Text_DeviceForTalkingToPokemon:
 	.string "We're developing a device for talking\n"
 	.string "with POKéMON.\p"
@@ -379,4 +566,82 @@ RustboroCity_DevonCorp_2F_Text_WhatToWorkOnNext:
 	.string "inspirations into reality.\p"
 	.string "One couldn't ask for a better\n"
 	.string "environment as an engineer.$"
+
+RustboroCity_DevonCorp_2F_Text_NightShiftNotYet:
+	.string "Sorry. Night shift's\n"
+	.string "no place for visitors.\p"
+	.string "Come back when you've\n"
+	.string "got the STONE BADGE.$"
+
+RustboroCity_DevonCorp_2F_Text_NightShiftOffer:
+	.string "You're the TRAINER\n"
+	.string "with the BADGE, right?\p"
+	.string "Good. I need a hand\n"
+	.string "on the night shift.\p"
+	.string "Walk the floor and check\n"
+	.string "the crates for me.\p"
+	.string "Will you do it?$"
+
+RustboroCity_DevonCorp_2F_Text_NightShiftAccepted:
+	.string "Thanks. Check every\n"
+	.string "crate on this floor.\p"
+	.string "Shout if anything\n"
+	.string "looks wrong.$"
+
+RustboroCity_DevonCorp_2F_Text_NightShiftDecline:
+	.string "No harm done.\n"
+	.string "Ask me again any time.$"
+
+RustboroCity_DevonCorp_2F_Text_NightShiftReminder:
+	.string "Crates, all of them.\n"
+	.string "Every last one.$"
+
+RustboroCity_DevonCorp_2F_Text_NightShiftHandIn:
+	.string "Well? Find anything?$"
+
+RustboroCity_DevonCorp_2F_Text_NightShiftQuiet:
+	.string "Eggs... A whole crate\n"
+	.string "of them.\p"
+	.string "Bound for a buyer.\n"
+	.string "That's all it says.\p"
+	.string "Here. For checking.\n"
+	.string "You earned it.$"
+
+RustboroCity_DevonCorp_2F_Text_NightShiftNoRoom:
+	.string "Make room and come back.$"
+
+RustboroCity_DevonCorp_2F_Text_NightShiftDone:
+	.string "Night shift's quiet\n"
+	.string "again. Thanks.$"
+
+RustboroCity_DevonCorp_2F_Text_CrateSpareParts:
+	.string "Spare parts.$"
+
+RustboroCity_DevonCorp_2F_Text_CratePaperwork:
+	.string "Paperwork. Years of it.$"
+
+RustboroCity_DevonCorp_2F_Text_CrateEmpty:
+	.string "Empty. Just dust.$"
+
+RustboroCity_DevonCorp_2F_Text_EggCrateSealed:
+	.string "Sealed tight.$"
+
+RustboroCity_DevonCorp_2F_Text_EggCrateFound:
+	.string "The egg crate.\n"
+	.string "Still full of eggs.$"
+
+RustboroCity_DevonCorp_2F_Text_EggCrateOpen1:
+	.string "You lift the lid.\n"
+	.string "It is heavy.$"
+
+RustboroCity_DevonCorp_2F_Text_EggCrateOpen2:
+	.string "Eggs. A whole crate\n"
+	.string "of them, packed in straw.\p"
+	.string "Every one is labelled.\n"
+	.string "Bound for a buyer.$"
+
+RustboroCity_DevonCorp_2F_Text_GuardSceneReact:
+	.string "Eggs...\p"
+	.string "Say nothing yet.\n"
+	.string "Come and see me.$"
 

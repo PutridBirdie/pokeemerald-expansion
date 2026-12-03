@@ -257,6 +257,60 @@ static const struct QuestLogEntry sQuestLogEntries[] =
         .doneText = COMPOUND_STRING("DONE"),
         .progressKind = QUEST_PROGRESS_NONE,
     },
+    // Rustboro main story: clear the tunnel (VAR_RUSTBORO_TUNNEL_QUEST:
+    // 0 not offered, 1 active, 2 one cleared, 3 two cleared,
+    // 4 all cleared (ready to hand in), 5 done).
+    {
+        .name = COMPOUND_STRING("Clear the Tunnel"),
+        .stateVar = VAR_RUSTBORO_TUNNEL_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_VAR,
+        .progressId = VAR_RUSTBORO_TUNNEL_QUEST,
+        .progressTarget = 4,
+    },
+    // Rustboro main story: Devon's broken machine
+    // (VAR_RUSTBORO_MACHINE_QUEST: 0 not offered, 1 active,
+    // 2 gear found (ready to hand in), 3 done).
+    {
+        .name = COMPOUND_STRING("Devon's Broken Machine"),
+        .stateVar = VAR_RUSTBORO_MACHINE_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 3,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_VAR,
+        .progressId = VAR_RUSTBORO_MACHINE_QUEST,
+        .progressTarget = 2,
+    },
+    // Rustboro main story: the night shift (VAR_RUSTBORO_NIGHT_SHIFT_QUEST:
+    // 0 not offered (locked before the Roxanne badge), 1 active,
+    // 2 egg crate found (ready to report), 3 done).
+    {
+        .name = COMPOUND_STRING("The Night Shift"),
+        .stateVar = VAR_RUSTBORO_NIGHT_SHIFT_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 3,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_VAR,
+        .progressId = VAR_RUSTBORO_NIGHT_SHIFT_QUEST,
+        .progressTarget = 2,
+    },
+    // Rustboro main story: the fossil thief (VAR_RUSTBORO_FOSSIL_QUEST:
+    // 0 not offered (locked before the Roxanne badge), 1 active,
+    // 2 fossil recovered (ready to hand in), 3 done).
+    {
+        .name = COMPOUND_STRING("The Fossil Thief"),
+        .stateVar = VAR_RUSTBORO_FOSSIL_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 3,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
 };
 
 #define QUEST_LOG_COUNT (ARRAY_COUNT(sQuestLogEntries))

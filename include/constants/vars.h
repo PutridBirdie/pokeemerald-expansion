@@ -307,8 +307,12 @@
 #define VAR_AIDE_TEST_QUEST                          0x4118 // Littleroot quest: the lab aide's practice battle (0 not offered, 1 active, 2 done)
 #define VAR_VANISHED_EGG_QUEST                             0x4119 // Oldale quest: old woman's vanished egg (0 not offered, 1 active, 2 clue found, 3 witnesses asked, 4 done)
 #define VAR_EGG_MERCHANT_QUEST                             0x411A // Oldale quest: egg merchant (0 not offered, 1 met, 2 done)
+#define VAR_RUSTBORO_TUNNEL_QUEST                          0x411B // Rustboro quest 1: clear the tunnel (0 not offered, 1 active, 2 one cleared, 3 two cleared, 4 all cleared, 5 done)
+#define VAR_RUSTBORO_MACHINE_QUEST                         0x411C // Rustboro quest 2: Devon's broken machine (0 not offered, 1 active, 2 gear found, 3 done)
+#define VAR_RUSTBORO_NIGHT_SHIFT_QUEST                     0x411D // Rustboro quest 3: the night shift (0 not offered, 1 active, 2 egg crate found, 3 done)
+#define VAR_RUSTBORO_FOSSIL_QUEST                          0x411E // Rustboro quest 4: the fossil thief (0 not offered, 1 active, 2 fossil recovered, 3 done)
 
-#define VARS_END                                         0x411A
+#define VARS_END                                         0x411E
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
 // FRLG vars

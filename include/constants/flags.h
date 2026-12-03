@@ -79,9 +79,9 @@
 #define FLAG_RIDGE_REMATCH_WON   0x39 // Unique quest: Ridge rematch beaten with 2 mons (reward still to collect from the kid)
 #define FLAG_VANISHED_EGG_ASKED_GIRL    0x3A // Vanished-egg quest: gossip girl already asked (witness)
 #define FLAG_VANISHED_EGG_ASKED_WATCHER 0x3B // Vanished-egg quest: west watcher already asked (witness)
-#define FLAG_UNUSED_0x03C    0x3C // Unused Flag
-#define FLAG_UNUSED_0x03D    0x3D // Unused Flag
-#define FLAG_UNUSED_0x03E    0x3E // Unused Flag
+#define FLAG_HIDE_RUSTURF_TUNNEL_NESTER_1 0x3C // Rustboro quest: tunnel nester 1 (Cubone) hidden once beaten
+#define FLAG_HIDE_RUSTURF_TUNNEL_NESTER_2 0x3D // Rustboro quest: tunnel nester 2 (Machop) hidden once beaten
+#define FLAG_HIDE_RUSTURF_TUNNEL_NESTER_3 0x3E // Rustboro quest: tunnel nester 3 (Kabuto) hidden once beaten
 #define FLAG_UNUSED_0x03F    0x3F // Unused Flag
 #define FLAG_UNUSED_0x040    0x40 // Unused Flag
 #define FLAG_UNUSED_0x041    0x41 // Unused Flag
@@ -664,7 +664,7 @@
 #define FLAG_HIDDEN_ITEM_ROUTE_123_RARE_CANDY                (FLAG_HIDDEN_ITEMS_START + 0x6E)
 #define FLAG_HIDDEN_ITEM_ROUTE_105_BIG_PEARL                 (FLAG_HIDDEN_ITEMS_START + 0x6F)
 
-#define FLAG_UNUSED_0x264  0x264 // Unused Flag
+#define FLAG_HIDE_RUSTBORO_CITY_FOSSIL_STRANGER 0x264 // Rustboro quest: fossil thief's stranger hidden except during the alley scene
 #define FLAG_UNUSED_0x265  0x265 // Unused Flag
 #define FLAG_UNUSED_0x266  0x266 // Unused Flag
 #define FLAG_UNUSED_0x267  0x267 // Unused Flag
@@ -776,7 +776,7 @@
 #define FLAG_HIDE_MOSSDEEP_CITY_STEVENS_HOUSE_INVISIBLE_NINJA_BOY   0x2D7
 #define FLAG_HIDE_PETALBURG_CITY_WALLYS_MOM                         0x2D8
 
-#define FLAG_UNUSED_0x2D9                                           0x2D9 // Unused Flag
+#define FLAG_HIDE_RUSTBORO_CITY_FOSSIL_SUSPECT 0x2D9 // Rustboro quest: fossil thief suspect hidden until the quest is accepted
 
 #define FLAG_HIDE_LILYCOVE_FAN_CLUB_INTERVIEWER                     0x2DA
 #define FLAG_HIDE_RUSTBORO_CITY_AQUA_GRUNT                          0x2DB

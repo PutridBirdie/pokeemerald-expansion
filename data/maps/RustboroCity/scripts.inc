@@ -5,6 +5,13 @@ RustboroCity_MapScripts::
 
 RustboroCity_OnTransition:
 	setflag FLAG_VISITED_RUSTBORO_CITY
+	@ Reset the fossil-quest marker timer on map entry. VAR_TEMP_3 is the
+	@ frame-table gate (it must stay 0 for the OnFrame script to run
+	@ every frame) and VAR_TEMP_4 is the frame counter. Same 120-frame
+	@ pulse pattern as Oldale. VAR_TEMP_0/1 are used below by
+	@ getplayerxy, so the marker temps are separate.
+	setvar VAR_TEMP_3, 0
+	setvar VAR_TEMP_4, 0
 	call Common_EventScript_SetupRivalGfxId
 	call_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_HideMapNamePopup
 	getplayerxy VAR_TEMP_0, VAR_TEMP_1
@@ -26,6 +33,7 @@ RustboroCity_EventScript_HideMapNamePopup::
 
 RustboroCity_OnFrame:
 	map_script_2 VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_ScientistAddMatchCall
+	map_script_2 VAR_TEMP_3, 0, RustboroCity_EventScript_FossilQuestMarker
 	.2byte 0
 
 RustboroCity_EventScript_ScientistAddMatchCall::
@@ -1288,3 +1296,369 @@ RustboroCity_Text_YouCanHave2On2Battle:
 	.string "they'll both challenge you.\p"
 	.string "Don't you think it'd be cool if you\n"
 	.string "could beat two TRAINERS by yourself?$"
+
+@ ===========================================================================
+@ QUEST 4 - THE FOSSIL THIEF (Rustboro, gym-locked behind FLAG_BADGE01_GET)
+@ ===========================================================================
+@ A fossil has gone missing from the Devon display. The player tails the
+@ suspect through town to a back alley, where he is handing it to a
+@ stranger in a dark coat. The player scares him off and recovers it.
+@ The stranger is never named and never explains anything. One-time.
+@
+@ State var: VAR_RUSTBORO_FOSSIL_QUEST (coordinator: define as 0x411E in
+@ vars.h - verified free 3 Dec 2026: VARS_END is 0x411A, 0x411B-0x411E
+@ are all unused. Stages: 0 not offered (locked before the badge),
+@ 1 active (tail not yet done), 2 fossil recovered (ready to hand in),
+@ 3 done.
+@
+@ NPCs (coordinator: add these three defines to map_event_ids.h -
+@ Rustboro objects are numbered 1-based by map.json order, Boy1 is 16,
+@ so the three appended objects are 17/18/19):
+@   LOCALID_RUSTBORO_FOSSIL_GIVER    17 - Devon employee at (13,16),
+@     on the plaza in front of Devon Corp, facing south. Always present.
+@   LOCALID_RUSTBORO_FOSSIL_SUSPECT  18 - shady man at (14,17), hidden
+@     by FLAG_HIDE_RUSTBORO_CITY_FOSSIL_SUSPECT until the quest is
+@     accepted; then he walks the tail path below to the alley.
+@   LOCALID_RUSTBORO_FOSSIL_STRANGER 19 - dark-coated man at (30,18),
+@     hidden by FLAG_HIDE_RUSTBORO_CITY_FOSSIL_STRANGER; only ever
+@     added during the alley scene, then removed again.
+@ (Coordinator: add both hide flags to flags.h - suspect 0x2D9,
+@ replacing FLAG_UNUSED_0x2D9, stranger 0x264, replacing
+@ FLAG_UNUSED_0x264; both verified unused by grep 3 Dec 2026.)
+@
+@ The display: a bg sign event at (10,15), the Devon wall just west of
+@ the door. It shows the empty case (or the fossil back in its case
+@ once the quest is done). The giver stands at (13,16), so the case
+@ is readable from (10,16) without the giver in the way.
+@
+@ The tail: on accept the suspect appears at (14,17), shows a "!"
+@ bubble, then walks his fixed path while the player stays FREE -
+@ the walk is queued with applymovement and NO waitmovement, then the
+@ giver script releases. Every path tile was verified walkable from
+@ data/layouts/RustboroCity/map.bin (collision bits 0, behaviour
+@ MB_NORMAL, elevation 3):
+@   (14,17) start -> (14,18) -> (13,18) -> (13,19) -> (13,20) ->
+@   (13,21) -> (14,21) -> ... east along the y=21 road ... -> (30,21)
+@   -> (30,20) -> (30,19) -> (30,18) -> (30,17) end.
+@ The path deliberately avoids the blocked tiles on the y=20 road
+@ (14,20) and (17,20) and the blocked (16,19)/(17,19). It crosses
+@ the vanilla stolen-goods trigger at (23,21) - harmless: that
+@ trigger only fires while VAR_RUSTBORO_CITY_STATE == 1, and the
+@ badge gate means the player has crossed x=23 to reach the Gym
+@ long before this quest can be accepted.
+@ If the player talks to the suspect mid-path he just says to keep
+@ away; the walk may stall while blocked but never breaks, and the
+@ alley scene re-positions him anyway, so the quest can never strand.
+@ If the player leaves the map mid-tail and returns, the suspect is
+@ back at (14,17) (his permanent position) - he waits there with the
+@ same line until the player goes to the alley.
+@
+@ The alley: the 1-wide gap between the Gym (west wall x=25-29,
+@ y=16-19) and House1 (east wall x=31-35, y=16-19) - column x=30,
+@ y=14-20, all verified walkable. No vanilla object, warp, trigger
+@ or bg event touches x=30, y=15-19. Trigger tile (30,15) is the
+@ north mouth of the gap, one tile in from the y=14 road. The
+@ handoff is staged at (30,17) suspect / (30,18) stranger, player
+@ stepping in from (30,15) to (30,16). Stranger exits south then
+@ east: (30,19) (30,20) (31,20) (32,20) (33,20) (34,20) (35,20),
+@ then removed. Suspect flees south: (30,18) (30,19) (30,20) (30,21)
+@ (30,22), then removed. All exit tiles verified walkable.
+@ The player can only reach the trigger from the north mouth; coming
+@ up from the south the suspect blocks the gap, and the player loops
+@ around via the main road (x=21-23) to the north mouth.
+@
+@ Marker: pulsing "!" / "?" on the giver, same 120-frame pattern as
+@ Oldale (VAR_TEMP_3 gate, VAR_TEMP_4 counter, reset in
+@ OnTransition above). "!" only when var == 0 AND FLAG_BADGE01_GET
+@ is set; "?" when var == 2; nothing otherwise. The marker entry is
+@ SECOND in the OnFrame table so the vanilla ScientistAddMatchCall
+@ entry (VAR_RUSTBORO_CITY_STATE == 6) still takes priority.
+@
+@ Reward: 1 UNCOMMON TOKEN + 2 COMMON TOKENS (bag checked first,
+@ same pattern as the Oldale vanished-egg hand-in). The fossil
+@ itself is text only - no key item is given.
+@ No villain talk, no trainer battles.
+@ ===========================================================================
+
+RustboroCity_EventScript_FossilGiver::
+	lock
+	faceplayer
+	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 2, RustboroCity_EventScript_FossilHandIn
+	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 1, RustboroCity_EventScript_FossilReminder
+	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 3, RustboroCity_EventScript_FossilDone
+	goto_if_unset FLAG_BADGE01_GET, RustboroCity_EventScript_FossilNotYet
+	msgbox RustboroCity_Text_FossilOffer, MSGBOX_DEFAULT
+	closemessage
+	msgbox RustboroCity_Text_FossilOfferAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, RustboroCity_EventScript_FossilDecline
+	setvar VAR_RUSTBORO_FOSSIL_QUEST, 1
+	msgbox RustboroCity_Text_FossilAccepted, MSGBOX_DEFAULT
+	closemessage
+	clearflag FLAG_HIDE_RUSTBORO_CITY_FOSSIL_SUSPECT
+	addobject LOCALID_RUSTBORO_FOSSIL_SUSPECT
+	applymovement LOCALID_RUSTBORO_FOSSIL_SUSPECT, Common_Movement_FacePlayer
+	waitmovement 0
+	playse SE_PIN
+	applymovement LOCALID_RUSTBORO_FOSSIL_SUSPECT, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_RUSTBORO_FOSSIL_SUSPECT, Common_Movement_Delay48
+	waitmovement 0
+	applymovement LOCALID_RUSTBORO_FOSSIL_SUSPECT, RustboroCity_Movement_FossilSuspectTail
+	release
+	end
+
+RustboroCity_EventScript_FossilNotYet::
+	msgbox RustboroCity_Text_FossilNotYet, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_FossilDecline::
+	msgbox RustboroCity_Text_FossilDecline, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_FossilReminder::
+	msgbox RustboroCity_Text_FossilReminder, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_FossilDone::
+	msgbox RustboroCity_Text_FossilDone, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_FossilHandIn::
+	msgbox RustboroCity_Text_FossilHandIn, MSGBOX_DEFAULT
+	closemessage
+	@ Bag space for BOTH rewards is checked before anything is
+	@ given, so a full bag keeps the quest ready (var stays 2).
+	checkitemspace ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, RustboroCity_EventScript_FossilNoRoom
+	checkitemspace ITEM_COMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, RustboroCity_EventScript_FossilNoRoom
+	giveitem ITEM_UNCOMMON_TOKEN
+	giveitem ITEM_COMMON_TOKEN, 2
+	setvar VAR_RUSTBORO_FOSSIL_QUEST, 3
+	msgbox RustboroCity_Text_FossilReward, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_FossilNoRoom::
+	msgbox RustboroCity_Text_FossilNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_FossilSuspect::
+	lock
+	faceplayer
+	msgbox RustboroCity_Text_FossilSuspect, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_FossilDisplay::
+	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 3, RustboroCity_EventScript_FossilDisplayDone
+	msgbox RustboroCity_Text_FossilDisplayEmpty, MSGBOX_SIGN
+	end
+
+RustboroCity_EventScript_FossilDisplayDone::
+	msgbox RustboroCity_Text_FossilDisplayDone, MSGBOX_SIGN
+	end
+
+@ The alley handoff. Fires when the player steps on (30,15) with
+@ the quest active. lockall ONLY for this scene - the tail itself
+@ never locks the player. The suspect is re-positioned here so the
+@ scene works even if his walk was interrupted or the player ran
+@ ahead of him.
+RustboroCity_EventScript_FossilAlleyTrigger::
+	lockall
+	setobjectxyperm LOCALID_RUSTBORO_FOSSIL_SUSPECT, 30, 17
+	setobjectxyperm LOCALID_RUSTBORO_FOSSIL_STRANGER, 30, 18
+	clearflag FLAG_HIDE_RUSTBORO_CITY_FOSSIL_STRANGER
+	addobject LOCALID_RUSTBORO_FOSSIL_STRANGER
+	applymovement LOCALID_RUSTBORO_FOSSIL_SUSPECT, Common_Movement_WalkInPlaceFasterDown
+	applymovement LOCALID_RUSTBORO_FOSSIL_STRANGER, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	delay 30
+	msgbox RustboroCity_Text_FossilAlleySuspect, MSGBOX_DEFAULT
+	closemessage
+	msgbox RustboroCity_Text_FossilAlleyStranger, MSGBOX_DEFAULT
+	closemessage
+	delay 20
+	applymovement LOCALID_PLAYER, RustboroCity_Movement_FossilPlayerStepIn
+	waitmovement 0
+	playse SE_PIN
+	applymovement LOCALID_RUSTBORO_FOSSIL_SUSPECT, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_RUSTBORO_FOSSIL_SUSPECT, Common_Movement_Delay48
+	waitmovement 0
+	msgbox RustboroCity_Text_FossilAlleySpotted, MSGBOX_DEFAULT
+	closemessage
+	@ The stranger says nothing more. He just slips away, south
+	@ out of the alley and east along the road, then he is gone.
+	applymovement LOCALID_RUSTBORO_FOSSIL_STRANGER, RustboroCity_Movement_FossilStrangerExit
+	waitmovement 0
+	removeobject LOCALID_RUSTBORO_FOSSIL_STRANGER
+	setflag FLAG_HIDE_RUSTBORO_CITY_FOSSIL_STRANGER
+	msgbox RustboroCity_Text_FossilAlleyFlee, MSGBOX_DEFAULT
+	closemessage
+	playse SE_FLEE
+	applymovement LOCALID_RUSTBORO_FOSSIL_SUSPECT, RustboroCity_Movement_FossilSuspectFlee
+	waitmovement 0
+	removeobject LOCALID_RUSTBORO_FOSSIL_SUSPECT
+	setflag FLAG_HIDE_RUSTBORO_CITY_FOSSIL_SUSPECT
+	msgbox RustboroCity_Text_FossilRecovered, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_RUSTBORO_FOSSIL_QUEST, 2
+	releaseall
+	end
+
+RustboroCity_Movement_FossilSuspectTail:
+	walk_down
+	walk_left
+	walk_down
+	walk_down
+	walk_down
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+RustboroCity_Movement_FossilPlayerStepIn:
+	walk_down
+	walk_in_place_faster_down
+	step_end
+
+RustboroCity_Movement_FossilStrangerExit:
+	walk_fast_down
+	walk_fast_down
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	step_end
+
+RustboroCity_Movement_FossilSuspectFlee:
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	step_end
+
+@ Quest marker - one OnFrame script, same 120-frame pulse as Oldale.
+@ The bubble lasts about 1 second, so it is re-shown every 120
+@ frames while the quest state warrants it. "!" when the quest is
+@ available (var 0 AND the Roxanne badge is held), "?" when the
+@ fossil is recovered and ready to hand in (var 2), nothing
+@ otherwise - in particular nothing before the badge.
+RustboroCity_EventScript_FossilQuestMarker::
+	addvar VAR_TEMP_4, 1
+	goto_if_lt VAR_TEMP_4, 120, RustboroCity_EventScript_FossilQuestMarkerEnd
+	setvar VAR_TEMP_4, 0
+	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 2, RustboroCity_EventScript_FossilQuestMarkerQuestion
+	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 0, RustboroCity_EventScript_FossilQuestMarkerCheckBadge
+	goto RustboroCity_EventScript_FossilQuestMarkerEnd
+
+RustboroCity_EventScript_FossilQuestMarkerCheckBadge::
+	goto_if_unset FLAG_BADGE01_GET, RustboroCity_EventScript_FossilQuestMarkerEnd
+	applymovement LOCALID_RUSTBORO_FOSSIL_GIVER, Common_Movement_ExclamationMark
+	end
+
+RustboroCity_EventScript_FossilQuestMarkerQuestion::
+	applymovement LOCALID_RUSTBORO_FOSSIL_GIVER, Common_Movement_QuestionMark
+	end
+
+RustboroCity_EventScript_FossilQuestMarkerEnd::
+	end
+
+RustboroCity_Text_FossilNotYet:
+	.string "Sorry, I'm tied up now.\n"
+	.string "Come back after the GYM.$"
+
+RustboroCity_Text_FossilOffer:
+	.string "A FOSSIL went missing\n"
+	.string "from our display case.\p"
+	.string "I saw the man who took\n"
+	.string "it. He's still in town.$"
+
+RustboroCity_Text_FossilOfferAsk:
+	.string "Please, follow him and\n"
+	.string "get it back for me?$"
+
+RustboroCity_Text_FossilAccepted:
+	.string "Thank you! There he is.\n"
+	.string "Don't let him see you.$"
+
+RustboroCity_Text_FossilDecline:
+	.string "I see. I'll have to find\n"
+	.string "someone else, then.$"
+
+RustboroCity_Text_FossilReminder:
+	.string "Follow him, but don't\n"
+	.string "let him spot you.$"
+
+RustboroCity_Text_FossilDone:
+	.string "Thanks to you, the FOSSIL\n"
+	.string "is safe in its case.$"
+
+RustboroCity_Text_FossilHandIn:
+	.string "You got it back!\n"
+	.string "My FOSSIL! Thank you!$"
+
+RustboroCity_Text_FossilReward:
+	.string "Here - take these TOKENS.\n"
+	.string "You've earned them.$"
+
+RustboroCity_Text_FossilNoRoom:
+	.string "Your Bag is full!\n"
+	.string "Make some room first.$"
+
+RustboroCity_Text_FossilSuspect:
+	.string "Hey! Keep your distance.\n"
+	.string "I'm just out for a walk.$"
+
+RustboroCity_Text_FossilDisplayEmpty:
+	.string "The display case is empty.\n"
+	.string "A small card reads: FOSSIL.$"
+
+RustboroCity_Text_FossilDisplayDone:
+	.string "The FOSSIL sits in its\n"
+	.string "case, safe and sound.$"
+
+RustboroCity_Text_FossilAlleySuspect:
+	.string "Here it is.\n"
+	.string "Just like we agreed.$"
+
+RustboroCity_Text_FossilAlleyStranger:
+	.string "…$"
+
+RustboroCity_Text_FossilAlleySpotted:
+	.string "You! How did you find\n"
+	.string "me? Stay back!$"
+
+RustboroCity_Text_FossilAlleyFlee:
+	.string "Fine! Take it! Just\n"
+	.string "leave me alone!$"
+
+RustboroCity_Text_FossilRecovered:
+	.string "You picked up the FOSSIL.\n"
+	.string "It's safe now.$"
