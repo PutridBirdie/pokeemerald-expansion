@@ -570,9 +570,12 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum WildPok
 
 // Fishing luck hack: better rods have a chance to upgrade the hooked Pokemon
 // to a rarer water species, one BST tier up (Common <400, Uncommon 400-499,
-// Rare 500-599, Ultra-Rare 600+). Chances: Old Rod 5%, Good Rod 10%,
+// Rare 500-599). Chances: Old Rod 5%, Good Rod 10%,
 // Super Rod 15% (capped at 15% — Brodie, 3 Dec 2026). The level rolled for
-// the original pick is kept.
+// the original pick is kept. Only Pokemon you would naturally catch fishing
+// can be hooked — there is no Ultra-Rare tier here, because every 600+
+// water species is a legendary, and legendaries can never be hooked
+// (Brodie, 3 Dec 2026), so Rare hooks never upgrade.
 static const enum Species sFishingLuckUncommon[] =
 {
     SPECIES_SEAKING,
@@ -607,20 +610,6 @@ static const enum Species sFishingLuckRare[] =
     SPECIES_GRENINJA,
     SPECIES_PRIMARINA,
     SPECIES_INTELEON,
-};
-
-// Ultra-Rare pool: pseudo-legendaries only — no legendaries can be hooked
-// while fishing (Brodie, 3 Dec 2026).
-static const enum Species sFishingLuckUltraRare[] =
-{
-    SPECIES_DRAGONITE,
-    SPECIES_TYRANITAR,
-    SPECIES_SALAMENCE,
-    SPECIES_METAGROSS,
-    SPECIES_GARCHOMP,
-    SPECIES_HYDREIGON,
-    SPECIES_GOODRA,
-    SPECIES_DRAGAPULT,
 };
 
 static u32 GetFishingSpeciesBaseStatTotal(enum Species species)
@@ -659,8 +648,6 @@ static enum Species TryUpgradeFishingSpecies(u8 rod, enum Species species)
         return sFishingLuckUncommon[RandomUniform(RNG_FISHING_BITE, 0, ARRAY_COUNT(sFishingLuckUncommon) - 1)];
     if (baseStatTotal < 500)
         return sFishingLuckRare[RandomUniform(RNG_FISHING_BITE, 0, ARRAY_COUNT(sFishingLuckRare) - 1)];
-    if (baseStatTotal < 600)
-        return sFishingLuckUltraRare[RandomUniform(RNG_FISHING_BITE, 0, ARRAY_COUNT(sFishingLuckUltraRare) - 1)];
     return species;
 }
 
