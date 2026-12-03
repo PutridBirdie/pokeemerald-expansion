@@ -697,10 +697,25 @@ PetalburgCity_EventScript_GymBoy::
 	msgbox PetalburgCity_Text_AreYouRookieTrainer, MSGBOX_NPC
 	end
 
+@ The Oldale gossip girl, met again in PETALBURG CITY — she has
+@ travelled on and has a NEW May rumour. Same hearsay style as her
+@ Oldale line; nobody suspects May, she's PROF. BIRCH's kid.
+PetalburgCity_EventScript_GossipGirl::
+	msgbox PetalburgCity_Text_MayGossip2, MSGBOX_NPC
+	end
+
 PetalburgCity_Text_WhereIsWally:
 	.string "Where has our WALLY gone?\p"
 	.string "We have to leave for VERDANTURF TOWN\n"
 	.string "very soon…$"
+
+PetalburgCity_Text_MayGossip2:
+	.string "My cousin said May was here\n"
+	.string "in PETALBURG last week!\p"
+	.string "She bought every rare egg\n"
+	.string "in the shop, he reckons.\p"
+	.string "Still, she's PROF. BIRCH's kid,\n"
+	.string "so it's for research, right?$"
 
 PetalburgCity_Text_AreYouRookieTrainer:
 	.string "Hiya! Are you maybe…\n"

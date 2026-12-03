@@ -33,6 +33,22 @@ OldaleTown_EventScript_Girl::
 	msgbox OldaleTown_Text_MayGossip1, MSGBOX_NPC
 	end
 
+@ Flavour NPC by the west (ROUTE 102) entrance. His line changes
+@ after the first big story event — the ROUTE 102 grunt fight
+@ (FLAG_ROUTE102_GRUNTS_DONE). He only knows hearsay.
+OldaleTown_EventScript_WestWatcher::
+	lock
+	faceplayer
+	goto_if_set FLAG_ROUTE102_GRUNTS_DONE, OldaleTown_EventScript_WestWatcherAfter
+	msgbox OldaleTown_Text_WestWatcherBefore, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_WestWatcherAfter::
+	msgbox OldaleTown_Text_WestWatcherAfter, MSGBOX_DEFAULT
+	release
+	end
+
 OldaleTown_EventScript_MartEmployee::
 	lock
 	faceplayer
@@ -578,6 +594,19 @@ OldaleTown_EventScript_GachaCommonNoRoom::
 OldaleTown_Text_MayGossip1:
 	.string "My cousin said May battled him\n"
 	.string "and took all his money to buy eggs.$"
+
+OldaleTown_Text_WestWatcherBefore:
+	.string "I keep an eye on the road\n"
+	.string "west, out to ROUTE 102.\p"
+	.string "Strange folk have been\n"
+	.string "wandering through lately.$"
+
+OldaleTown_Text_WestWatcherAfter:
+	.string "So you heard it too? That\n"
+	.string "racket out on ROUTE 102?\p"
+	.string "Someone said a ball bounced\n"
+	.string "right off a POKéMON!\p"
+	.string "Ha! Can you believe it?$"
 
 OldaleTown_Text_GachaCommonIntro:
 	.string "This GACHA MACHINE is full of\n"
