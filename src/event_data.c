@@ -154,6 +154,12 @@ void ClearMysteryGiftVars(void)
     VarSet(VAR_QUARRY_DELIVERY_QUEST, 0);
     VarSet(VAR_COVES_FEEBAS_QUEST, 0);
     VarSet(VAR_RIDGE_REMATCH_QUEST, 0);
+    VarSet(VAR_NOTES_QUEST, 0);
+    VarSet(VAR_AIDE_TEST_QUEST, 0);
+    VarSet(VAR_VANISHED_EGG_QUEST, 0);
+    VarSet(VAR_EGG_MERCHANT_QUEST, 0);
+    FlagClear(FLAG_VANISHED_EGG_ASKED_GIRL);
+    FlagClear(FLAG_VANISHED_EGG_ASKED_WATCHER);
 }
 
 void DisableResetRTC(void)

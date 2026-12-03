@@ -2,6 +2,7 @@ LittlerootTown_ProfessorBirchsLab_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, LittlerootTown_ProfessorBirchsLab_OnTransition
 	map_script MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE, LittlerootTown_ProfessorBirchsLab_OnWarp
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, LittlerootTown_ProfessorBirchsLab_OnFrame
+	map_script MAP_SCRIPT_ON_LOAD, LittlerootTown_ProfessorBirchsLab_OnLoad
 	.byte 0
 
 	@ State descriptions for VAR_DEX_UPGRADE_JOHTO_STARTER_STATE
@@ -100,6 +101,7 @@ LittlerootTown_ProfessorBirchsLab_OnFrame:
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 7, LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 1, LittlerootTown_ProfessorBirchsLab_EventScript_UpgradeToNationalDex
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 4, LittlerootTown_ProfessorBirchsLab_EventScript_ChooseJohtoStarter
+	map_script_2 VAR_TEMP_3, 0, LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarker
 	.2byte 0
 
 @ The starter is technically given prior to this on Route 101 by special ChooseStarter
@@ -294,6 +296,14 @@ LittlerootTown_ProfessorBirchsLab_EventScript_Aide::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_AideNormal::
+	@ Egg Drop hack: Littleroot story quest 2 (the aide's practice
+	@ battle). Only after the intro (state 8) - and the starter
+	@ pull, since the flag check in EventScript_Aide already
+	@ passed - so the player always has a POKéMON for the battle.
+	@ Var 1 re-offers, so a loss can be retried by talking again.
+	goto_if_eq VAR_AIDE_TEST_QUEST, 2, LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDone
+	goto_if_eq VAR_AIDE_TEST_QUEST, 1, LittlerootTown_ProfessorBirchsLab_EventScript_AideTestOffer
+	goto_if_eq VAR_LITTLEROOT_INTRO_STATE, 8, LittlerootTown_ProfessorBirchsLab_EventScript_AideTestOffer
 	goto_if_ge VAR_BIRCH_LAB_STATE, 3, LittlerootTown_ProfessorBirchsLab_EventScript_AideReceivedStarter
 	goto_if_set FLAG_BIRCH_AIDE_MET, LittlerootTown_ProfessorBirchsLab_EventScript_AideAlreadyMet
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork, MSGBOX_DEFAULT
@@ -496,6 +506,15 @@ LittlerootTown_ProfessorBirchsLab_EventScript_ReceivedJohtoStarter::
 LittlerootTown_ProfessorBirchsLab_EventScript_Birch::
 	lock
 	faceplayer
+	@ Egg Drop hack: Littleroot story quest 1 (Birch's field notes).
+	@ Checked first so it works before and after the POKéDEX
+	@ handover, and never clashes with the intro (intro state 8).
+	@ Var 2 is the hand-in cutscene, var 1 the reminder, var 0
+	@ with the intro done is the offer. Anything else falls
+	@ through to the existing POKéDEX / research flow below.
+	goto_if_eq VAR_NOTES_QUEST, 2, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesHandIn
+	goto_if_eq VAR_NOTES_QUEST, 1, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesReminder
+	goto_if_eq VAR_LITTLEROOT_INTRO_STATE, 8, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesOffer
 	@ Egg Drop hack: the POKéDEX comes later, so while the player doesn't
 	@ have it yet, Birch talks about still working on it instead of
 	@ offering a POKéDEX rating for a POKéDEX they don't own.
@@ -1619,3 +1638,299 @@ Movement_BirchToPlayer:
 	walk_up
 	walk_in_place_faster_down
 	step_end
+@ ---------------------------------------------------------------------------
+@ Egg Drop hack: Littleroot main story quests.
+@   Quest 1 - Birch's field notes (VAR_NOTES_QUEST, 0x4117):
+@     0 not offered, 1 active (notes not found), 2 notes found
+@     (ready to hand in), 3 done. Reward: 2 COMMON TOKENs.
+@   Quest 2 - the aide's practice battle (VAR_AIDE_TEST_QUEST, 0x4118):
+@     0 not offered, 1 active, 2 done. Reward: 1 COMMON TOKEN
+@     plus a full party heal after the win.
+@ Both open only after the lab intro (VAR_LITTLEROOT_INTRO_STATE
+@ == 8). The var defines and quest-log rows are merged by the
+@ coordinator (include/constants/vars.h, src/event_data.c,
+@ src/quest_log.c) - see the handoff report for the exact entries.
+@ ---------------------------------------------------------------------------
+
+@ Reset the quest-marker timer on map entry. VAR_TEMP_3 is the
+@ frame-table gate (it must stay 0 for the OnFrame script to run
+@ every frame) and VAR_TEMP_4 is the frame counter. Both are
+@ scratch - no other lab script uses them (grep: only
+@ VAR_TEMP_TRANSFERRED_SPECIES appears in this file).
+LittlerootTown_ProfessorBirchsLab_OnLoad::
+	setvar VAR_TEMP_3, 0
+	setvar VAR_TEMP_4, 0
+	end
+
+@ Quest markers - a "!" bubble over Birch when the notes quest is
+@ available, a "?" when the notes are found and ready to hand in;
+@ a "!" over the aide when the practice battle is available (or
+@ still to be won). Same 120-frame pulse as Oldale (the bubble
+@ lasts about 60 frames). Both bubbles can show on the same tick.
+@ Gated on the intro being done, so it never fires during the
+@ intro cutscene. OnFrame scripts only run when no other script
+@ is active, so the marker can never interrupt a talk or a scene.
+@ NOTE: this entry MUST stay last in the OnFrame table above -
+@ MapHeaderCheckScriptTable runs the FIRST matching entry, and
+@ VAR_TEMP_3 is 0 almost always, so it would shadow the intro
+@ entries (GivePokedexEvent etc.) if it came first.
+LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarker::
+	addvar VAR_TEMP_4, 1
+	goto_if_lt VAR_TEMP_4, 120, LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerEnd
+	setvar VAR_TEMP_4, 0
+	goto_if_ne VAR_LITTLEROOT_INTRO_STATE, 8, LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerEnd
+	goto_if_eq VAR_NOTES_QUEST, 0, LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerBirchExclaim
+	goto_if_eq VAR_NOTES_QUEST, 2, LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerBirchQuestion
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerAideCheck
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerBirchExclaim::
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_ExclamationMark
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerAideCheck
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerBirchQuestion::
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_QuestionMark
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerAideCheck
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerAideCheck::
+	goto_if_eq VAR_AIDE_TEST_QUEST, 0, LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerAideExclaim
+	goto_if_eq VAR_AIDE_TEST_QUEST, 1, LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerAideExclaim
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerAideExclaim::
+	applymovement LOCALID_BIRCHS_LAB_AIDE, Common_Movement_ExclamationMark
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerEnd::
+	end
+
+@ Quest 1 - offer (var 0, intro done). A NO answer leaves the
+@ var at 0, so the "!" marker stays and the offer can be taken
+@ later by talking to Birch again.
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesOffer::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesDeclined
+	setvar VAR_NOTES_QUEST, 1
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesAccepted, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesDeclined::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesDeclined, MSGBOX_DEFAULT
+	release
+	end
+
+@ Quest 1 - reminder while the notes are still out there (var 1).
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesReminder::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesReminder, MSGBOX_DEFAULT
+	release
+	end
+
+@ Quest 1 - hand-in CUTSCENE (var 2). Birch reads the notes,
+@ goes quiet at the line about eggs going missing, then brushes
+@ it off. Beats:
+@   1. Birch takes the notes (he is already facing the player
+@      from the talk's faceplayer).
+@   2. He turns back to his desk to read (WalkInPlaceFasterUp -
+@      his computer is north of him at (3,3)), a 1-second pause.
+@   3. He reads the eggs line aloud.
+@   4. Quiet beat: a 1-second pause, then the "...Huh." box.
+@   5. Brush-off: he turns back to the player (FacePlayer) and
+@      waves it away as bad counting, then thanks and pays.
+@ All movement is in place at his computer (3,3) - no tile
+@ changes, nothing for Porymap to confirm. The quest state only
+@ advances to 3 after the reward, so talking to Birch again
+@ replays the scene if anything ever interrupts it.
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesHandIn::
+	lockall
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesReturn, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterUp
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	delay 60
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesRead, MSGBOX_DEFAULT
+	closemessage
+	delay 60
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesQuiet, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_FacePlayer
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesBrushOff, MSGBOX_DEFAULT
+	closemessage
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesThanks, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_COMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesBagFull
+	setvar VAR_NOTES_QUEST, 3
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesDone, MSGBOX_DEFAULT
+	releaseall
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesBagFull::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull, MSGBOX_DEFAULT
+	closemessage
+	releaseall
+	end
+
+@ Quest 2 - offer (var 0 with the intro done, or var 1 talking
+@ again to retry). A NO answer leaves the var alone, so the "!"
+@ marker stays and the test can be taken later.
+LittlerootTown_ProfessorBirchsLab_EventScript_AideTestOffer::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDeclined
+	setvar VAR_AIDE_TEST_QUEST, 1
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_AideTestScene
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDeclined::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestDeclined, MSGBOX_DEFAULT
+	release
+	end
+
+@ Quest 2 - done line (var 2).
+LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDone::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ Quest 2 - battle lead-in CUTSCENE, then the practice battle.
+@ Beats:
+@   1. The aide calls it on, right here in the lab.
+@   2. Birch turns from his computer (WalkInPlaceFasterRight -
+@      he faces up at (3,3) after the intro, and the aide and
+@      player are east of him) to watch, a short pause, then a
+@      line from him.
+@   3. The aide squares up to the player (FacePlayer, then a
+@      bracing step in place) and the battle starts.
+@ All movement is in place - the aide wanders (range 1 around
+@ (9,8)), so no fixed tile walk is safe, and none is needed.
+@ The scene replays on a retry, since it is the lead-in to the
+@ battle. On a loss the player whites out and VAR_AIDE_TEST_QUEST
+@ stays 1, so talking to the aide again re-offers the test.
+@ Only a win reaches the hint line and the reward (the lines
+@ after trainerbattle_single never run on a loss).
+LittlerootTown_ProfessorBirchsLab_EventScript_AideTestScene::
+	lockall
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestReady, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterRight
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	delay 30
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestBirchWatching, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_BIRCHS_LAB_AIDE, Common_Movement_FacePlayer
+	waitmovement LOCALID_BIRCHS_LAB_AIDE
+	applymovement LOCALID_BIRCHS_LAB_AIDE, Common_Movement_WalkInPlaceFasterUp
+	waitmovement LOCALID_BIRCHS_LAB_AIDE
+	trainerbattle_single TRAINER_LAB_AIDE, LittlerootTown_ProfessorBirchsLab_Text_AideTestIntro, LittlerootTown_ProfessorBirchsLab_Text_AideTestDefeated
+	special HealPlayerParty
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterUp
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestHint, MSGBOX_DEFAULT
+	closemessage
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestReward, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_COMMON_TOKEN, 1
+	goto_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_AideTestBagFull
+	setvar VAR_AIDE_TEST_QUEST, 2
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestWon, MSGBOX_DEFAULT
+	releaseall
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_AideTestBagFull::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull, MSGBOX_DEFAULT
+	closemessage
+	releaseall
+	end
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNotesOffer:
+	.string "I lost my field notes out\n"
+	.string "on Route 101.\p"
+	.string "Could you fetch them for me?$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNotesAccepted:
+	.string "Wonderful! They're somewhere\n"
+	.string "in the tall grass, I think.\p"
+	.string "Thank you, {PLAYER}!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNotesDeclined:
+	.string "No rush. They'll keep.\n"
+	.string "Probably.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNotesReminder:
+	.string "My notes are out on Route 101.\n"
+	.string "Somewhere in the tall grass.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNotesReturn:
+	.string "You found them!\n"
+	.string "Let me have a look.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNotesRead:
+	.string "Let's see... Route 101,\n"
+	.string "morning.\p"
+	.string "Fewer eggs this week.\n"
+	.string "I counted twice.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNotesQuiet:
+	.string "...Huh.\p"
+	.string "That's odd. I could have\n"
+	.string "sworn there were more.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNotesBrushOff:
+	.string "Ah, well. Probably just\n"
+	.string "my bad counting.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNotesThanks:
+	.string "Thanks for fetching them.\n"
+	.string "These are for you.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNotesDone:
+	.string "Now, off you go.\n"
+	.string "Route 101 won't study itself!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestOffer:
+	.string "Before you run off, how about\n"
+	.string "a practice battle?\p"
+	.string "I want to see what that\n"
+	.string "starter of yours can do!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestDeclined:
+	.string "No rush. The offer stands\n"
+	.string "whenever you're ready.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestReady:
+	.string "Then let's do it here!\n"
+	.string "No need to go outside.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestBirchWatching:
+	.string "I'll be watching, {PLAYER}.\n"
+	.string "Show me what you've got.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestIntro:
+	.string "Here I come!\n"
+	.string "No holding back!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestDefeated:
+	.string "Ha! That was a\n"
+	.string "proper test!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestHint:
+	.string "You and that starter...\n"
+	.string "you'll go far.\p"
+	.string "The PROF's been getting letters\n"
+	.string "about eggs lately.\p"
+	.string "He reads them twice, then\n"
+	.string "says nothing at all.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestReward:
+	.string "Here. For the practice.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestWon:
+	.string "Come back any time.\n"
+	.string "I'll always take a battle!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestDone:
+	.string "That starter of yours...\n"
+	.string "proper strong already.$"

@@ -77,8 +77,8 @@
 #define FLAG_COVES_BOSS_BEATEN   0x37 // Grind area hack: Tidal Coves boss (Gyarados) beaten at least once - never cleared
 #define FLAG_RIDGE_BOSS_BEATEN   0x38 // Grind area hack: Storm Ridge boss (Electivire) beaten at least once - never cleared
 #define FLAG_RIDGE_REMATCH_WON   0x39 // Unique quest: Ridge rematch beaten with 2 mons (reward still to collect from the kid)
-#define FLAG_UNUSED_0x03A    0x3A // Unused Flag
-#define FLAG_UNUSED_0x03B    0x3B // Unused Flag
+#define FLAG_VANISHED_EGG_ASKED_GIRL    0x3A // Vanished-egg quest: gossip girl already asked (witness)
+#define FLAG_VANISHED_EGG_ASKED_WATCHER 0x3B // Vanished-egg quest: west watcher already asked (witness)
 #define FLAG_UNUSED_0x03C    0x3C // Unused Flag
 #define FLAG_UNUSED_0x03D    0x3D // Unused Flag
 #define FLAG_UNUSED_0x03E    0x3E // Unused Flag

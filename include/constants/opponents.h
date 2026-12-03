@@ -1049,14 +1049,15 @@
 #define TRAINER_RIDGE_B3_09                 1042
 #define TRAINER_RIDGE_B4_09                 1043
 #define TRAINER_RIDGE_B5_09                 1044
+#define TRAINER_LAB_AIDE                    1045
 
 // NOTE: Because each Trainer uses a flag to determine when they are defeated, trainer flag space
 //       grows with MAX_TRAINERS_COUNT (see constants/flags.h: TRAINER_FLAGS_START). Bumping
 //       MAX_TRAINERS_COUNT shifts SYSTEM_FLAGS and everything after it, so old saves break.
 //       That is already accepted for this dev hack (the 864 -> 865 bump did the same).
 
-#define TRAINERS_COUNT_EMERALD     1045
-#define MAX_TRAINERS_COUNT_EMERALD 1045
+#define TRAINERS_COUNT_EMERALD     1046
+#define MAX_TRAINERS_COUNT_EMERALD 1046
 
 #if IS_FRLG
 #define TRAINERS_COUNT                      TRAINERS_COUNT_FRLG

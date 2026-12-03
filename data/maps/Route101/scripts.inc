@@ -320,3 +320,35 @@ Route101_Text_WrongEggKid:
 	.string "It came out a WURMPLE.\n"
 	.string "A WURMPLE!$"
 
+@ Egg Drop hack: Littleroot story quest 1 - Birch's lost field
+@ notes, at (3,3) in the tall grass. Tile verified against the
+@ Route 101 layout (data/layouts/Route101/map.bin): (3,3) is tall
+@ grass, reachable on foot from the path at (6,3); no object,
+@ trigger or sign within 2 tiles (nearest: the route sign at
+@ (5,9), the kid at (15,8), the Youngster at (16,8)). The
+@ bg_event is a "sign" (script-driven), not a true hidden item -
+@ hidden items can only dispense items, and the notes are a quest
+@ state, not an item. Before the quest is taken, or after the
+@ notes are found, the spot is just tall grass.
+Route101_EventScript_BirchNotes::
+	goto_if_eq VAR_NOTES_QUEST, 1, Route101_EventScript_BirchNotesFound
+	msgbox Route101_Text_JustTallGrass, MSGBOX_SIGN
+	end
+
+Route101_EventScript_BirchNotesFound::
+	msgbox Route101_Text_BirchNotesFound, MSGBOX_DEFAULT
+	msgbox Route101_Text_BirchNotesContent, MSGBOX_DEFAULT
+	setvar VAR_NOTES_QUEST, 2
+	end
+
+Route101_Text_JustTallGrass:
+	.string "Just tall grass.$"
+
+Route101_Text_BirchNotesFound:
+	.string "Something's lying in the grass...\p"
+	.string "It's PROF. BIRCH's field notes!$"
+
+Route101_Text_BirchNotesContent:
+	.string "One page says: fewer eggs\n"
+	.string "on Route 101 this week.\p"
+	.string "You pick up the notes.$"

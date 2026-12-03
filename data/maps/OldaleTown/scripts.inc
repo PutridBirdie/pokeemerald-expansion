@@ -45,15 +45,46 @@ OldaleTown_EventScript_TownSign::
 	end
 
 OldaleTown_EventScript_Girl::
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 2, OldaleTown_EventScript_GirlWitness
 	msgbox OldaleTown_Text_MayGossip1, MSGBOX_NPC
+	end
+
+@ Gossip girl as a witness for the vanished-egg quest. While the
+@ quest is at stage 2 (clue found), talking to her asks what she
+@ heard last night. Each witness is tracked by its own flag, so
+@ talking to the same witness twice never advances the quest;
+@ when both witness flags are set the quest moves to stage 3
+@ (ready to report back). Any other stage: her normal gossip line.
+OldaleTown_EventScript_GirlWitness::
+	lock
+	faceplayer
+	goto_if_set FLAG_VANISHED_EGG_ASKED_GIRL, OldaleTown_EventScript_GirlWitnessAlready
+	msgbox OldaleTown_Text_GirlWitness, MSGBOX_DEFAULT
+	setflag FLAG_VANISHED_EGG_ASKED_GIRL
+	goto_if_set FLAG_VANISHED_EGG_ASKED_WATCHER, OldaleTown_EventScript_GirlWitnessBoth
+	release
+	end
+
+OldaleTown_EventScript_GirlWitnessAlready::
+	msgbox OldaleTown_Text_GirlWitnessAlready, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_GirlWitnessBoth::
+	setvar VAR_VANISHED_EGG_QUEST, 3
+	release
 	end
 
 @ Flavour NPC by the west (ROUTE 102) entrance. His line changes
 @ after the first big story event — the ROUTE 102 grunt fight
 @ (FLAG_ROUTE102_GRUNTS_DONE). He only knows hearsay.
+@ He is also the second witness for the vanished-egg quest: he
+@ watches the road all night, so he is the one person who could
+@ have seen something. Same flag pattern as the gossip girl.
 OldaleTown_EventScript_WestWatcher::
 	lock
 	faceplayer
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 2, OldaleTown_EventScript_WestWatcherWitness
 	goto_if_set FLAG_ROUTE102_GRUNTS_DONE, OldaleTown_EventScript_WestWatcherAfter
 	msgbox OldaleTown_Text_WestWatcherBefore, MSGBOX_DEFAULT
 	release
@@ -61,6 +92,24 @@ OldaleTown_EventScript_WestWatcher::
 
 OldaleTown_EventScript_WestWatcherAfter::
 	msgbox OldaleTown_Text_WestWatcherAfter, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_WestWatcherWitness::
+	goto_if_set FLAG_VANISHED_EGG_ASKED_WATCHER, OldaleTown_EventScript_WestWatcherWitnessAlready
+	msgbox OldaleTown_Text_WestWatcherWitness, MSGBOX_DEFAULT
+	setflag FLAG_VANISHED_EGG_ASKED_WATCHER
+	goto_if_set FLAG_VANISHED_EGG_ASKED_GIRL, OldaleTown_EventScript_WestWatcherWitnessBoth
+	release
+	end
+
+OldaleTown_EventScript_WestWatcherWitnessAlready::
+	msgbox OldaleTown_Text_WestWatcherWitnessAlready, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_WestWatcherWitnessBoth::
+	setvar VAR_VANISHED_EGG_QUEST, 3
 	release
 	end
 
@@ -644,53 +693,82 @@ OldaleTown_Text_GachaCommonGotMon:
 	.string "The machine whirs and clicks!\n"
 	.string "A POKéMON hatched straight away!$"
 
-@ Quest marker — a "!" bubble over the old man when a new delivery
-@ quest is available, a "?" when the current quest is ready to hand
-@ in, nothing otherwise. The engine's icon bubble only lasts about
-@ 1 second (its animation is 60 frames), so this OnFrame script
-@ re-shows it every 120 frames while the quest state warrants it:
-@ the bubble pulses above him. It re-checks the state every tick,
-@ so taking or handing in a quest updates the marker without a
-@ map reload. Uses the existing Common_Movement_ExclamationMark /
-@ Common_Movement_QuestionMark movements (the same bubble trainers
-@ show when they spot you).
-@ States: 0/2/4 = a quest is waiting to be offered ("!").
-@ 1 = Q1 accepted, 3 = Q2 accepted, 5 = Q3 accepted — "?" only
-@ when the player already holds what the quest needs. 6 = all done.
+@ Quest markers — one OnFrame script for all THREE quest NPCs, on
+@ the same 120-frame pulse (timer untouched: VAR_TEMP_3 is the
+@ frame-table gate, VAR_TEMP_4 the frame counter). The engine's
+@ icon bubble only lasts about 1 second (its animation is 60
+@ frames), so this re-shows it every 120 frames while the quest
+@ state warrants it: the bubble pulses above the NPC. It re-checks
+@ the state every tick, so taking or handing in a quest updates
+@ the marker without a map reload. Uses the existing
+@ Common_Movement_ExclamationMark / Common_Movement_QuestionMark
+@ movements (the same bubble trainers show when they spot you).
+@ Delivery giver (old man): "!" when a quest is waiting to be
+@ offered (states 0/2/4), "?" when the current quest is ready
+@ to hand in (1/3/5 and the player already holds what it needs).
+@ Old woman (vanished egg): "!" when the quest is unoffered
+@ (VAR_VANISHED_EGG_QUEST == 0), "?" when both witnesses have
+@ been asked and she is ready for the report (== 3), nothing
+@ otherwise (1/2 in progress, 4 done).
+@ Egg merchant: "!" only while the quest is unoffered (== 0)
+@ AND the player holds an egg; nothing otherwise — no "?" state,
+@ the quest completes inside one conversation once it is taken.
+@ Each NPC's section falls through to the next, so all three
+@ bubbles can pulse on the same tick.
 OldaleTown_EventScript_QuestMarker::
 	addvar VAR_TEMP_4, 1
 	goto_if_lt VAR_TEMP_4, 120, OldaleTown_EventScript_QuestMarkerEnd
 	setvar VAR_TEMP_4, 0
-	goto_if_eq VAR_DELIVERY_QUEST_STATE, 0, OldaleTown_EventScript_QuestMarkerExclaim
-	goto_if_eq VAR_DELIVERY_QUEST_STATE, 2, OldaleTown_EventScript_QuestMarkerExclaim
-	goto_if_eq VAR_DELIVERY_QUEST_STATE, 4, OldaleTown_EventScript_QuestMarkerExclaim
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 0, OldaleTown_EventScript_QuestMarkerDeliveryExclaim
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 2, OldaleTown_EventScript_QuestMarkerDeliveryExclaim
+	goto_if_eq VAR_DELIVERY_QUEST_STATE, 4, OldaleTown_EventScript_QuestMarkerDeliveryExclaim
 	goto_if_eq VAR_DELIVERY_QUEST_STATE, 1, OldaleTown_EventScript_QuestMarkerCheckQ1
 	goto_if_eq VAR_DELIVERY_QUEST_STATE, 3, OldaleTown_EventScript_QuestMarkerCheckQ2
 	goto_if_eq VAR_DELIVERY_QUEST_STATE, 5, OldaleTown_EventScript_QuestMarkerCheckQ3
-	end
+	goto OldaleTown_EventScript_QuestMarkerOldWoman
 
 OldaleTown_EventScript_QuestMarkerCheckQ1::
 	checkitem ITEM_FIRE_SHARD, 5
-	goto_if_eq VAR_RESULT, TRUE, OldaleTown_EventScript_QuestMarkerQuestion
-	end
+	goto_if_eq VAR_RESULT, TRUE, OldaleTown_EventScript_QuestMarkerDeliveryQuestion
+	goto OldaleTown_EventScript_QuestMarkerOldWoman
 
 OldaleTown_EventScript_QuestMarkerCheckQ2::
 	setvar VAR_0x8004, SPECIES_LOTAD
 	specialvar VAR_RESULT, CheckPartyHasSpeciesEgg
-	goto_if_eq VAR_RESULT, TRUE, OldaleTown_EventScript_QuestMarkerQuestion
-	end
+	goto_if_eq VAR_RESULT, TRUE, OldaleTown_EventScript_QuestMarkerDeliveryQuestion
+	goto OldaleTown_EventScript_QuestMarkerOldWoman
 
 OldaleTown_EventScript_QuestMarkerCheckQ3::
 	checkitem ITEM_LEAF_SHARD, 10
-	goto_if_eq VAR_RESULT, TRUE, OldaleTown_EventScript_QuestMarkerQuestion
-	end
+	goto_if_eq VAR_RESULT, TRUE, OldaleTown_EventScript_QuestMarkerDeliveryQuestion
+	goto OldaleTown_EventScript_QuestMarkerOldWoman
 
-OldaleTown_EventScript_QuestMarkerExclaim::
+OldaleTown_EventScript_QuestMarkerDeliveryExclaim::
 	applymovement LOCALID_OLDALE_QUEST_GIVER, Common_Movement_ExclamationMark
-	end
+	goto OldaleTown_EventScript_QuestMarkerOldWoman
 
-OldaleTown_EventScript_QuestMarkerQuestion::
+OldaleTown_EventScript_QuestMarkerDeliveryQuestion::
 	applymovement LOCALID_OLDALE_QUEST_GIVER, Common_Movement_QuestionMark
+	goto OldaleTown_EventScript_QuestMarkerOldWoman
+
+OldaleTown_EventScript_QuestMarkerOldWoman::
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 0, OldaleTown_EventScript_QuestMarkerOldWomanExclaim
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 3, OldaleTown_EventScript_QuestMarkerOldWomanQuestion
+	goto OldaleTown_EventScript_QuestMarkerMerchant
+
+OldaleTown_EventScript_QuestMarkerOldWomanExclaim::
+	applymovement LOCALID_OLDALE_OLD_WOMAN, Common_Movement_ExclamationMark
+	goto OldaleTown_EventScript_QuestMarkerMerchant
+
+OldaleTown_EventScript_QuestMarkerOldWomanQuestion::
+	applymovement LOCALID_OLDALE_OLD_WOMAN, Common_Movement_QuestionMark
+	goto OldaleTown_EventScript_QuestMarkerMerchant
+
+OldaleTown_EventScript_QuestMarkerMerchant::
+	goto_if_ne VAR_EGG_MERCHANT_QUEST, 0, OldaleTown_EventScript_QuestMarkerEnd
+	specialvar VAR_RESULT, CountPartyEggs
+	goto_if_eq VAR_RESULT, 0, OldaleTown_EventScript_QuestMarkerEnd
+	applymovement LOCALID_OLDALE_EGG_MERCHANT, Common_Movement_ExclamationMark
 	end
 
 OldaleTown_EventScript_QuestMarkerEnd::
@@ -978,17 +1056,466 @@ OldaleTown_Text_QuestAllDone:
 	.string "Thanks again for everything,\n"
 	.string "lad. That's all I need for now.$"
 
-@ An old woman whose rare egg vanished from its nest overnight.
-@ Hearsay only: no Eclipse mention, no quest, just a small
-@ strange thing for the player to notice.
-OldaleTown_EventScript_EmptyNest::
-	msgbox OldaleTown_Text_EmptyNest, MSGBOX_NPC
+@ QUEST 3 — "The vanished egg" (main story, one-time).
+@ Giver: the old woman at (3,14). She asks the player to look
+@ into her rare egg vanishing from its nest overnight.
+@ Tracked by VAR_VANISHED_EGG_QUEST (0x4119, defined in vars.h):
+@ 0 = not offered, 1 = accepted (nest not yet examined),
+@ 2 = clue found (black feather), 3 = both witnesses asked
+@ (ready to report back), 4 = done.
+@ Witnesses are tracked separately by FLAG_VANISHED_EGG_ASKED_GIRL
+@ and FLAG_VANISHED_EGG_ASKED_WATCHER (0x3A/0x3B, defined in
+@ flags.h), so either witness can be asked first and talking to
+@ the same witness twice never advances the quest.
+@ Reward: 1 UNCOMMON TOKEN + 2 COMMON TOKENS. No new key item:
+@ the black feather is text only, conveyed by the nest scene.
+@ No Eclipse naming anywhere — the feather is just an odd thing
+@ no bird here would leave.
+OldaleTown_EventScript_OldWoman::
+	lock
+	faceplayer
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 0, OldaleTown_EventScript_VanishedEggOffer
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 1, OldaleTown_EventScript_VanishedEggReminderNest
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 2, OldaleTown_EventScript_VanishedEggReminderAsk
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 3, OldaleTown_EventScript_VanishedEggHandIn
+	msgbox OldaleTown_Text_VanishedEggDone, MSGBOX_DEFAULT
+	release
 	end
 
-OldaleTown_Text_EmptyNest:
+OldaleTown_EventScript_VanishedEggOffer::
+	msgbox OldaleTown_Text_VanishedEggOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_EventScript_VanishedEggDecline
+	setvar VAR_VANISHED_EGG_QUEST, 1
+	msgbox OldaleTown_Text_VanishedEggAccepted, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_VanishedEggDecline::
+	msgbox OldaleTown_Text_VanishedEggDecline, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_VanishedEggReminderNest::
+	msgbox OldaleTown_Text_VanishedEggReminderNest, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_VanishedEggReminderAsk::
+	msgbox OldaleTown_Text_VanishedEggReminderAsk, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_VanishedEggHandIn::
+	@ Bag space for BOTH rewards is checked before anything is
+	@ given, so a full bag keeps the quest ready (var stays 3).
+	checkitemspace ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_VanishedEggNoRoom
+	checkitemspace ITEM_COMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_VanishedEggNoRoom
+	giveitem ITEM_UNCOMMON_TOKEN
+	giveitem ITEM_COMMON_TOKEN, 2
+	setvar VAR_VANISHED_EGG_QUEST, 4
+	msgbox OldaleTown_Text_VanishedEggHandIn, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_VanishedEggNoRoom::
+	msgbox OldaleTown_Text_QuestNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+@ The nest — a sign-type bg event at (2,14), on the open ground
+@ just west of the old woman. Metatile 0x3001, the same open
+@ ground she stands on; reachable from (2,13). No object, warp,
+@ trigger or other bg event on the tile.
+@ First examine while the quest is at stage 1 plays the scene
+@ once (below): the player finds the black feather and the old
+@ woman turns to react. The quest state is set to 2 right after
+@ the feather is found, so the scene can never strand the quest
+@ — later examines just show a short line.
+OldaleTown_EventScript_EmptyNestExamine::
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 1, OldaleTown_EventScript_NestScene
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 0, OldaleTown_EventScript_NestBefore
+	goto_if_eq VAR_VANISHED_EGG_QUEST, 4, OldaleTown_EventScript_NestDone
+	msgbox OldaleTown_Text_NestClueFound, MSGBOX_SIGN
+	end
+
+OldaleTown_EventScript_NestBefore::
+	msgbox OldaleTown_Text_NestBefore, MSGBOX_SIGN
+	end
+
+OldaleTown_EventScript_NestDone::
+	msgbox OldaleTown_Text_NestDone, MSGBOX_SIGN
+	end
+
+@ CUTSCENE — "The vanished egg": the nest examination.
+@ Trigger: examining the nest bg event at (2,14) while the quest
+@ is at stage 1 (accepted, nest not yet examined). Plays once.
+@ Beats: (1) the player crouches by the empty nest and spots
+@ something dark in the lining; (2) the old woman turns to face
+@ the player; (3) she asks what was found; (4) the player lifts
+@ out a single black feather — long, glossy, no bird here leaves
+@ one; (5) she reacts — her birds are all brown and white;
+@ (6) she asks the player to ask around town. She then turns
+@ back to face down. No lockall: the player cannot move during
+@ the msgbox chain, and both NPCs here are static, so no other
+@ movement can interrupt the beats. The state is set to 2 the
+@ moment the feather is found, before her reaction lines, so
+@ the quest is never gated on the scene finishing.
+OldaleTown_EventScript_NestScene::
+	msgbox OldaleTown_Text_NestExamine1, MSGBOX_DEFAULT
+	applymovement LOCALID_OLDALE_OLD_WOMAN, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox OldaleTown_Text_NestExamine2, MSGBOX_DEFAULT
+	msgbox OldaleTown_Text_NestFeather, MSGBOX_DEFAULT
+	setvar VAR_VANISHED_EGG_QUEST, 2
+	msgbox OldaleTown_Text_NestOldWomanReact, MSGBOX_DEFAULT
+	msgbox OldaleTown_Text_NestOldWomanAsk, MSGBOX_DEFAULT
+	applymovement LOCALID_OLDALE_OLD_WOMAN, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	end
+
+OldaleTown_Text_VanishedEggOffer:
 	.string "My rare egg is gone!\n"
 	.string "It was here last night...\p"
 	.string "I kept it safe in its nest,\n"
 	.string "and this morning it was gone.\p"
-	.string "Gone. Just gone.\n"
-	.string "Not a crack, not a shell.$"
+	.string "Please, dear. Look into it\n"
+	.string "for me. Will you?$"
+
+OldaleTown_Text_VanishedEggAccepted:
+	.string "Oh, thank you, dear!\n"
+	.string "Start with the nest.$"
+
+OldaleTown_Text_VanishedEggDecline:
+	.string "Oh... never mind, dear.\n"
+	.string "I'll manage on my own.$"
+
+OldaleTown_Text_VanishedEggReminderNest:
+	.string "The nest is just over\n"
+	.string "there, dear. Have a look.$"
+
+OldaleTown_Text_VanishedEggReminderAsk:
+	.string "Ask around, dear.\n"
+	.string "Someone must have seen something.$"
+
+OldaleTown_Text_VanishedEggHandIn:
+	.string "So someone saw it too...\n"
+	.string "Thank you, dear.\p"
+	.string "Here - take these.\n"
+	.string "You earned them.$"
+
+OldaleTown_Text_VanishedEggDone:
+	.string "Thank you, dear.\n"
+	.string "I sleep easier now.$"
+
+OldaleTown_Text_NestBefore:
+	.string "An empty nest, lined\n"
+	.string "with soft down. Nothing in it.$"
+
+OldaleTown_Text_NestExamine1:
+	.string "You crouch by the nest.\n"
+	.string "It is empty, just as she said.\p"
+	.string "Wait. Something dark is\n"
+	.string "caught in the lining...$"
+
+OldaleTown_Text_NestExamine2:
+	.string "Well? Did you find\n"
+	.string "something, dear?$"
+
+OldaleTown_Text_NestFeather:
+	.string "You lift out a single\n"
+	.string "black feather.\p"
+	.string "It is long and glossy.\n"
+	.string "No bird here leaves one.$"
+
+OldaleTown_Text_NestOldWomanReact:
+	.string "A black feather...?\n"
+	.string "How strange.\p"
+	.string "My birds are all brown\n"
+	.string "and white, dear.$"
+
+OldaleTown_Text_NestOldWomanAsk:
+	.string "Ask around, dear.\n"
+	.string "Someone must have seen something.$"
+
+OldaleTown_Text_NestClueFound:
+	.string "The nest is empty now.\n"
+	.string "Only a little down is left.$"
+
+OldaleTown_Text_NestDone:
+	.string "The nest sits quiet.\n"
+	.string "It feels peaceful again.$"
+
+OldaleTown_Text_GirlWitness:
+	.string "Ooh, a mystery? I love\n"
+	.string "a mystery!\p"
+	.string "I heard wings last night.\n"
+	.string "Big wings, over the rooftops.$"
+
+OldaleTown_Text_GirlWitnessAlready:
+	.string "That's all I heard, sorry!\n"
+	.string "Just the wings.$"
+
+OldaleTown_Text_WestWatcherWitness:
+	.string "Aye, I was on the road\n"
+	.string "all night. I watch it.\p"
+	.string "Something big and dark\n"
+	.string "crossed the moon, low and fast.$"
+
+OldaleTown_Text_WestWatcherWitnessAlready:
+	.string "That's all I saw.\n"
+	.string "A dark shape, nothing more.$"
+
+@ QUEST 4 — "The egg merchant" (main story, one-time).
+@ Giver: a travelling merchant at (15,7), on the path right in
+@ front of the Mart. He offers to buy one of the player's eggs.
+@ Tracked by VAR_EGG_MERCHANT_QUEST (0x411A, defined in vars.h):
+@ 0 = not offered (scene not played), 1 = met (scene played,
+@ offer pending), 2 = done. The quest completes inside one
+@ conversation either way — sell or refuse — so there is no
+@ long-lived "active" state beyond the offer itself.
+@ SELL path: egg chooser (Oldale Q2 / Coves Feebas pattern:
+@ ChoosePartyMon + IsSelectedMonEgg + only-mon guard +
+@ GetSelectedMonNicknameAndSpecies switch), egg taken, paid
+@ DOUBLE the Oldale Mart buyer for the same egg (Mart buyer
+@ pays 250/750/1500/5000 by tier; the merchant pays
+@ 500/1500/3000/10000, 200 for any other egg) in money plus
+@ 1 UNCOMMON TOKEN. REFUSE path: he gets pushy and lets the
+@ same info slip — his buyer pays in TOKENS — and presses
+@ 1 COMMON TOKEN on the player. Both paths end the quest with
+@ the same info: someone out there buys eggs and pays in tokens.
+@ No egg in the party: his offer line says so and the quest
+@ stays unoffered (var stays 0, scene not played).
+@ Bag space for the token is checked BEFORE the egg is taken.
+@ addmoney takes an immediate only (no "addmoney VAR" anywhere
+@ in the repo), so each price tier has its own pay label, the
+@ same pattern as the Mart buyer's BuyerPay labels.
+OldaleTown_EventScript_EggMerchant::
+	lock
+	faceplayer
+	goto_if_eq VAR_EGG_MERCHANT_QUEST, 2, OldaleTown_EventScript_MerchantDone
+	goto_if_eq VAR_EGG_MERCHANT_QUEST, 1, OldaleTown_EventScript_MerchantOffer
+	specialvar VAR_RESULT, CountPartyEggs
+	goto_if_eq VAR_RESULT, 0, OldaleTown_EventScript_MerchantNoEggs
+	@ CUTSCENE — "The egg merchant": first meeting. Plays once.
+	@ Trigger: first talk while the quest is unoffered and the
+	@ player holds an egg. Beats: (1) he spots the player and
+	@ calls over with an exclamation bubble; (2) the pitch as
+	@ a little performance — he buys eggs, good money, no
+	@ questions, better than the Mart. The scene then flows
+	@ straight into the offer below. If the player declines
+	@ the offer, the quest still completes (refuse path), so
+	@ the scene never gates progress; if the player cancels
+	@ the egg chooser, the quest sits at stage 1 and the next
+	@ talk goes straight to the offer with no scene replay.
+	applymovement LOCALID_OLDALE_EGG_MERCHANT, Common_Movement_ExclamationMark
+	waitmovement 0
+	msgbox OldaleTown_Text_MerchantScene1, MSGBOX_DEFAULT
+	msgbox OldaleTown_Text_MerchantScene2, MSGBOX_DEFAULT
+	msgbox OldaleTown_Text_MerchantScene3, MSGBOX_DEFAULT
+	setvar VAR_EGG_MERCHANT_QUEST, 1
+	goto OldaleTown_EventScript_MerchantOffer
+	end
+
+OldaleTown_EventScript_MerchantOffer::
+	specialvar VAR_RESULT, CountPartyEggs
+	goto_if_eq VAR_RESULT, 0, OldaleTown_EventScript_MerchantNoEggs
+	msgbox OldaleTown_Text_MerchantOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, OldaleTown_EventScript_MerchantRefuse
+	msgbox OldaleTown_Text_MerchantChooseEgg, MSGBOX_DEFAULT
+	special ChoosePartyMon
+	goto_if_ge VAR_0x8004, PARTY_SIZE, OldaleTown_EventScript_MerchantCancelled
+	copyvar VAR_TEMP_2, VAR_0x8004
+	special IsSelectedMonEgg
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_MerchantNotEgg
+	getpartysize
+	goto_if_eq VAR_RESULT, 1, OldaleTown_EventScript_MerchantOnlyMon
+	specialvar VAR_RESULT, GetSelectedMonNicknameAndSpecies
+	bufferspeciesname STR_VAR_1, VAR_RESULT
+	switch VAR_RESULT
+	case SPECIES_LOTAD, OldaleTown_EventScript_MerchantPay500
+	case SPECIES_MAGIKARP, OldaleTown_EventScript_MerchantPay500
+	case SPECIES_MUDKIP, OldaleTown_EventScript_MerchantPay500
+	case SPECIES_MARILL, OldaleTown_EventScript_MerchantPay1500
+	case SPECIES_SHROOMISH, OldaleTown_EventScript_MerchantPay1500
+	case SPECIES_RALTS, OldaleTown_EventScript_MerchantPay1500
+	case SPECIES_ARON, OldaleTown_EventScript_MerchantPay3000
+	case SPECIES_TRAPINCH, OldaleTown_EventScript_MerchantPay3000
+	case SPECIES_BAGON, OldaleTown_EventScript_MerchantPay3000
+	case SPECIES_GIBLE, OldaleTown_EventScript_MerchantPay10000
+	goto OldaleTown_EventScript_MerchantPay200
+	end
+
+OldaleTown_EventScript_MerchantPay500::
+	checkitemspace ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_MerchantNoRoom
+	setvar VAR_0x8005, 500
+	buffernumberstring STR_VAR_2, VAR_0x8005
+	copyvar VAR_0x8004, VAR_TEMP_2
+	special RemoveSelectedPartyMon
+	addmoney 500
+	giveitem ITEM_UNCOMMON_TOKEN
+	setvar VAR_EGG_MERCHANT_QUEST, 2
+	playse SE_SHOP
+	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantPay1500::
+	checkitemspace ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_MerchantNoRoom
+	setvar VAR_0x8005, 1500
+	buffernumberstring STR_VAR_2, VAR_0x8005
+	copyvar VAR_0x8004, VAR_TEMP_2
+	special RemoveSelectedPartyMon
+	addmoney 1500
+	giveitem ITEM_UNCOMMON_TOKEN
+	setvar VAR_EGG_MERCHANT_QUEST, 2
+	playse SE_SHOP
+	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantPay3000::
+	checkitemspace ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_MerchantNoRoom
+	setvar VAR_0x8005, 3000
+	buffernumberstring STR_VAR_2, VAR_0x8005
+	copyvar VAR_0x8004, VAR_TEMP_2
+	special RemoveSelectedPartyMon
+	addmoney 3000
+	giveitem ITEM_UNCOMMON_TOKEN
+	setvar VAR_EGG_MERCHANT_QUEST, 2
+	playse SE_SHOP
+	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantPay10000::
+	checkitemspace ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_MerchantNoRoom
+	setvar VAR_0x8005, 10000
+	buffernumberstring STR_VAR_2, VAR_0x8005
+	copyvar VAR_0x8004, VAR_TEMP_2
+	special RemoveSelectedPartyMon
+	addmoney 10000
+	giveitem ITEM_UNCOMMON_TOKEN
+	setvar VAR_EGG_MERCHANT_QUEST, 2
+	playse SE_SHOP
+	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantPay200::
+	checkitemspace ITEM_UNCOMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_MerchantNoRoom
+	setvar VAR_0x8005, 200
+	buffernumberstring STR_VAR_2, VAR_0x8005
+	copyvar VAR_0x8004, VAR_TEMP_2
+	special RemoveSelectedPartyMon
+	addmoney 200
+	giveitem ITEM_UNCOMMON_TOKEN
+	setvar VAR_EGG_MERCHANT_QUEST, 2
+	playse SE_SHOP
+	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantRefuse::
+	msgbox OldaleTown_Text_MerchantRefuse1, MSGBOX_DEFAULT
+	checkitemspace ITEM_COMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_MerchantNoRoom
+	giveitem ITEM_COMMON_TOKEN
+	setvar VAR_EGG_MERCHANT_QUEST, 2
+	msgbox OldaleTown_Text_MerchantRefuse2, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantCancelled::
+	msgbox OldaleTown_Text_MerchantCancelled, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantNotEgg::
+	msgbox OldaleTown_Text_MerchantNotEgg, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantOnlyMon::
+	msgbox OldaleTown_Text_MerchantOnlyMon, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantNoEggs::
+	msgbox OldaleTown_Text_MerchantNoEggs, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantNoRoom::
+	msgbox OldaleTown_Text_QuestNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantDone::
+	msgbox OldaleTown_Text_MerchantDone, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_Text_MerchantScene1:
+	.string "You there! Yes, you!\n"
+	.string "The one with the EGGS!$"
+
+OldaleTown_Text_MerchantScene2:
+	.string "I buy EGGS, friend.\n"
+	.string "Good money, no questions.$"
+
+OldaleTown_Text_MerchantScene3:
+	.string "Better than the MART pays.\n"
+	.string "Much better. Trust me.$"
+
+OldaleTown_Text_MerchantOffer:
+	.string "So, what do you say?\n"
+	.string "Sell me an EGG?$"
+
+OldaleTown_Text_MerchantChooseEgg:
+	.string "Pick the EGG\n"
+	.string "from your party.$"
+
+OldaleTown_Text_MerchantCancelled:
+	.string "Changed your mind?\n"
+	.string "Come back any time.$"
+
+OldaleTown_Text_MerchantNotEgg:
+	.string "That's not an EGG at all!\n"
+	.string "Pick an EGG, friend.$"
+
+OldaleTown_Text_MerchantOnlyMon:
+	.string "That's your only POKéMON!\n"
+	.string "I can't take that one.$"
+
+OldaleTown_Text_MerchantSold:
+	.string "Sold! Here's ¥{STR_VAR_2}\n"
+	.string "and a token, friend.\p"
+	.string "My buyer pays in TOKENS.\n"
+	.string "That's my little secret.$"
+
+OldaleTown_Text_MerchantNoEggs:
+	.string "You've got no EGGS in\n"
+	.string "your party, friend.\p"
+	.string "Come back when you\n"
+	.string "have one to sell.$"
+
+OldaleTown_Text_MerchantRefuse1:
+	.string "Hold on, hold on!\n"
+	.string "Don't be hasty, friend.\p"
+	.string "My buyer pays in TOKENS.\n"
+	.string "Real TOKENS, not coins!$"
+
+OldaleTown_Text_MerchantRefuse2:
+	.string "Here. A token, on the house.\n"
+	.string "Come back when you're ready.$"
+
+OldaleTown_Text_MerchantDone:
+	.string "Pleasure doing business,\n"
+	.string "friend. That's all for now.$"

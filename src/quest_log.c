@@ -208,6 +208,55 @@ static const struct QuestLogEntry sQuestLogEntries[] =
         .doneText = COMPOUND_STRING("DONE"),
         .progressKind = QUEST_PROGRESS_NONE,
     },
+    // Littleroot main story: Birch's field notes (VAR_NOTES_QUEST:
+    // 0 not offered, 1 active, 2 notes found, 3 done).
+    {
+        .name = COMPOUND_STRING("Find Birch's Field Notes"),
+        .stateVar = VAR_NOTES_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 3,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Littleroot main story: the aide's test (VAR_AIDE_TEST_QUEST:
+    // 0 not offered, 1 active, 2 done).
+    {
+        .name = COMPOUND_STRING("The Aide's Test"),
+        .stateVar = VAR_AIDE_TEST_QUEST,
+        .stateMode = QUEST_STATE_VAR_EQUALS,
+        .stateActive = 1,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Oldale main story: the vanished egg (VAR_VANISHED_EGG_QUEST:
+    // 0 not offered, 1 active, 2 clue found, 3 witnesses asked,
+    // 4 done). Progress = quest stage out of 3 (ready at 3).
+    {
+        .name = COMPOUND_STRING("The Vanished Egg"),
+        .stateVar = VAR_VANISHED_EGG_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_VAR,
+        .progressId = VAR_VANISHED_EGG_QUEST,
+        .progressTarget = 3,
+    },
+    // Oldale main story: the egg merchant (VAR_EGG_MERCHANT_QUEST:
+    // 0 not offered, 1 met (scene played, offer pending), 2 done).
+    {
+        .name = COMPOUND_STRING("The Egg Merchant"),
+        .stateVar = VAR_EGG_MERCHANT_QUEST,
+        .stateMode = QUEST_STATE_VAR_EQUALS,
+        .stateActive = 1,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
 };
 
 #define QUEST_LOG_COUNT (ARRAY_COUNT(sQuestLogEntries))

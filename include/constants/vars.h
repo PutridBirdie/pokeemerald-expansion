@@ -303,8 +303,12 @@
 #define VAR_QUARRY_DELIVERY_QUEST                        0x4114 // Unique quest: Quarry potter's Lavaridge delivery (0 not offered, 1 active, 2 done)
 #define VAR_COVES_FEEBAS_QUEST                           0x4115 // Unique quest: Coves fisher's Feebas egg (0 not offered, 1 active, 2 done)
 #define VAR_RIDGE_REMATCH_QUEST                          0x4116 // Unique quest: Ridge kid's 2-mon Electivire rematch (0 not offered, 1 active, 2 done)
+#define VAR_NOTES_QUEST                              0x4117 // Littleroot quest: Birch's lost field notes (0 not offered, 1 active, 2 notes found, 3 done)
+#define VAR_AIDE_TEST_QUEST                          0x4118 // Littleroot quest: the lab aide's practice battle (0 not offered, 1 active, 2 done)
+#define VAR_VANISHED_EGG_QUEST                             0x4119 // Oldale quest: old woman's vanished egg (0 not offered, 1 active, 2 clue found, 3 witnesses asked, 4 done)
+#define VAR_EGG_MERCHANT_QUEST                             0x411A // Oldale quest: egg merchant (0 not offered, 1 met, 2 done)
 
-#define VARS_END                                         0x4116
+#define VARS_END                                         0x411A
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
 // FRLG vars
