@@ -482,7 +482,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYet::
 	@ again, so the handover happens exactly once.
 	goto_if_set FLAG_BADGE01_GET, LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNoPokedexYet, MSGBOX_DEFAULT
-	release
+	closemessage
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex::
@@ -491,6 +492,72 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex::
 	delay 30
 	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped, MSGBOX_DEFAULT
+	closemessage
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
+	end
+
+@ Egg Drop hack: Birch research hand-ins. Bring him a hatched POKéMON,
+@ he takes it, it ticks off the POKéDEX, and he pays in tokens +
+@ shards + money by evolution stage. (Late-game reveal: the player
+@ has been building the Eclipse army — not built here, and nothing
+@ in this dialogue hints at it.)
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchDone
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchChoose::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchChoose, MSGBOX_DEFAULT
+	special ChoosePartyMon
+	goto_if_ge VAR_0x8004, PARTY_SIZE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchDone
+	special IsSelectedMonEgg
+	goto_if_eq VAR_RESULT, TRUE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchEggRefusal
+	getpartysize
+	goto_if_eq VAR_RESULT, 1, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOnlyMonRefusal
+	specialvar VAR_RESULT, GetSelectedMonNicknameAndSpecies
+	copyvar VAR_0x8006, VAR_RESULT
+	bufferspeciesname STR_VAR_1, VAR_RESULT
+	specialvar VAR_RESULT, GetSelectedMonEvolutionStage
+	copyvar VAR_0x8005, VAR_RESULT
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
+	specialvar VAR_RESULT, GiveBirchResearchReward
+	goto_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchBagFull
+	special SetSelectedMonPokedexCaught
+	special RemoveSelectedPartyMon
+	goto_if_eq VAR_0x8005, 1, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchRewardStage1
+	goto_if_eq VAR_0x8005, 2, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchRewardStage2
+	addmoney 3000
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage3, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchRewardStage1::
+	addmoney 500
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage1, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchRewardStage2::
+	addmoney 1500
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage2, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchEggRefusal::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchEggRefusal, MSGBOX_DEFAULT
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOnlyMonRefusal::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchOnlyMon, MSGBOX_DEFAULT
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchBagFull::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchBagFull, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchDone::
 	release
 	end
 
@@ -799,7 +866,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_PokemonAwait::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait, MSGBOX_DEFAULT
-	release
+	closemessage
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_MayNoRoomForPokeBalls::
@@ -1007,6 +1075,50 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchDexReady:
 LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped:
 	.string "Oops! I dropped it again.\n"
 	.string "It still works, though. Probably.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchResearchAsk:
+	.string "Say, {PLAYER}. I'm collecting\n"
+	.string "POKéMON for my research.\p"
+	.string "Got one you could spare?\n"
+	.string "I'd make it worth your while.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchResearchChoose:
+	.string "Which one will you\n"
+	.string "give me?$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchResearchConfirm:
+	.string "You'll give me your\n"
+	.string "{STR_VAR_1}? Are you sure?$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage1:
+	.string "Thank you, {PLAYER}!\n"
+	.string "This helps my research a lot.\p"
+	.string "Here's a COMMON TOKEN, a SHARD,\n"
+	.string "and ¥500 for it.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage2:
+	.string "Thank you, {PLAYER}!\n"
+	.string "This helps my research a lot.\p"
+	.string "Here's an UNCOMMON TOKEN,\n"
+	.string "2 SHARDS, and ¥1,500 for it.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage3:
+	.string "Thank you, {PLAYER}!\n"
+	.string "This helps my research a lot.\p"
+	.string "Here's a RARE TOKEN, 3 SHARDS,\n"
+	.string "and ¥3,000 for it.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchResearchEggRefusal:
+	.string "Oh, that's an egg!\n"
+	.string "I need one that's hatched.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchResearchOnlyMon:
+	.string "That's your only POKéMON!\n"
+	.string "I can't take that one.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchResearchBagFull:
+	.string "Oh dear, your BAG is full!\n"
+	.string "I can't fit the reward in.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex:
 	.string "{PLAYER} received the POKéDEX!$"

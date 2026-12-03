@@ -607,3 +607,120 @@ void Script_GiveRandomBerry(struct ScriptContext *ctx)
 
     gSpecialVar_Result = BerryTypeToItemId(RandomUniform(RNG_RANDOM_BERRY, loBerry, hiBerry));
 }
+
+// Birch research hack (lab hand-ins): evolution stage of the selected party
+// mon (the slot picked with ChoosePartyMon, in gSpecialVar_0x8004).
+// Called from script as: specialvar VAR_RESULT, GetSelectedMonEvolutionStage
+// Returns 1 for a base species, 2 for once-evolved, 3 for twice-evolved
+// (capped at 3). Stage is counted by walking the pre-evolution chain with
+// GetSpeciesPreEvolution.
+u32 GetSelectedMonEvolutionStage(void)
+{
+    enum Species species = GetMonData(&gParties[B_TRAINER_PLAYER][gSpecialVar_0x8004], MON_DATA_SPECIES);
+    enum Species preEvolution;
+    u32 stage = 1;
+
+    preEvolution = GetSpeciesPreEvolution(species);
+    while (preEvolution != SPECIES_NONE && stage < 3)
+    {
+        stage++;
+        preEvolution = GetSpeciesPreEvolution(preEvolution);
+    }
+    return stage;
+}
+
+// Birch research hack: mark the selected party mon's species as caught in
+// the POKéDEX. Called from script as: special SetSelectedMonPokedexCaught
+// (Belt and braces — hatching already sets this flag; the hand-in
+// guarantees it is set for the species being handed over.)
+void SetSelectedMonPokedexCaught(void)
+{
+    enum Species species = GetMonData(&gParties[B_TRAINER_PLAYER][gSpecialVar_0x8004], MON_DATA_SPECIES);
+    GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_SET_CAUGHT);
+}
+
+// Birch research hack: grant the hand-in reward for an evolution stage
+// (stage in gSpecialVar_0x8005: 1, 2 or 3). Stage 1 = 1 Common Token +
+// 1 random shard; stage 2 = 1 Uncommon Token + 2 random shards; stage 3
+// = 1 Rare Token + 3 random shards. Money is paid by the script
+// (addmoney takes a literal). Bag space for the token and every shard is
+// checked FIRST — if anything does not fit, nothing is given and 0 is
+// returned, so the script can refuse and the player keeps the mon.
+// Called from script as: specialvar VAR_RESULT, GiveBirchResearchReward
+u32 GiveBirchResearchReward(void)
+{
+    enum Item token;
+    enum Item shards[3];
+    u32 shardCount;
+    u32 i, j;
+
+    switch (gSpecialVar_0x8005)
+    {
+    case 2:
+        token = ITEM_UNCOMMON_TOKEN;
+        shardCount = 2;
+        break;
+    case 3:
+        token = ITEM_RARE_TOKEN;
+        shardCount = 3;
+        break;
+    default:
+        token = ITEM_COMMON_TOKEN;
+        shardCount = 1;
+        break;
+    }
+
+    for (i = 0; i < shardCount; i++)
+    {
+        switch (RandomUniform(RNG_NONE, 0, 5))
+        {
+        case 0:
+            shards[i] = ITEM_FIRE_SHARD;
+            break;
+        case 1:
+            shards[i] = ITEM_WATER_SHARD;
+            break;
+        case 2:
+            shards[i] = ITEM_THUNDER_SHARD;
+            break;
+        case 3:
+            shards[i] = ITEM_LEAF_SHARD;
+            break;
+        case 4:
+            shards[i] = ITEM_MOON_SHARD;
+            break;
+        default:
+            shards[i] = ITEM_SUN_SHARD;
+            break;
+        }
+    }
+
+    if (!CheckBagHasSpace(token, 1))
+        return 0;
+
+    for (i = 0; i < shardCount; i++)
+    {
+        u32 count = 0;
+        bool32 seenBefore = FALSE;
+
+        for (j = 0; j < i; j++)
+        {
+            if (shards[j] == shards[i])
+                seenBefore = TRUE;
+        }
+        if (seenBefore)
+            continue;
+        for (j = i; j < shardCount; j++)
+        {
+            if (shards[j] == shards[i])
+                count++;
+        }
+        if (!CheckBagHasSpace(shards[i], count))
+            return 0;
+    }
+
+    AddBagItem(token, 1);
+    for (i = 0; i < shardCount; i++)
+        AddBagItem(shards[i], 1);
+    return 1;
+}
