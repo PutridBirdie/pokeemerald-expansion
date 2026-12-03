@@ -994,10 +994,10 @@ LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex:
 	.string "{PLAYER} received the POKéDEX!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls:
-	.string "The POKéMON aren't right.\n"
-	.string "Something is wrong with them.\p"
-	.string "I've never seen anything\n"
-	.string "like it before.\p"
+	.string "It's the eggs I'm worried\n"
+	.string "about. They're getting rarer.\p"
+	.string "Something is happening\n"
+	.string "to them. I just know it.\p"
 	.string "And that... that worries me.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs:
