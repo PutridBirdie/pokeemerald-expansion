@@ -284,18 +284,18 @@ LittlerootTown_BrendansHouse_1F_Movement_BrendanGoUpstairs2:
 	step_end
 
 PlayersHouse_1F_Text_IsntItNiceInHere:
-	.string "MOM: See, {PLAYER}?\n"
-	.string "Isn't it nice in here, too?$"
+	.string "MOM: There we are, {PLAYER}.\n"
+	.string "Home sweet home!$"
 
 PlayersHouse_1F_Text_GoToBirchsLab:
-	.string "MOM: {PLAYER}, we're home\n"
-	.string "at last!\p"
-	.string "PROF. BIRCH has been asking\n"
-	.string "about you all morning.\p"
-	.string "He says something strange is\n"
-	.string "happening to the POKéMON.\p"
-	.string "Go straight to his LAB and\n"
-	.string "see him, love!$"
+	.string "MOM: Oh, {PLAYER}!\n"
+	.string "You're home at last!\p"
+	.string "PROF. BIRCH came by twice\n"
+	.string "already this morning.\p"
+	.string "He says the POKéMON have been\n"
+	.string "acting strange lately.\p"
+	.string "Go straight to his LAB, love.\n"
+	.string "He's waiting for you!$"
 
 PlayersHouse_1F_Text_ArentYouInterestedInRoom:
 	.string "MOM: Well, {PLAYER}?\p"
@@ -330,8 +330,10 @@ PlayersHouse_1F_Text_SeeYouHoney:
 	.string "MOM: See you, honey!$"
 
 PlayersHouse_1F_Text_DidYouMeetProfBirch:
-	.string "MOM: Did you introduce yourself to\n"
-	.string "PROF. BIRCH?$"
+	.string "MOM: Off you go, love.\n"
+	.string "PROF. BIRCH is waiting.\p"
+	.string "And mind the POKéMON out there.\n"
+	.string "They've been acting strange.$"
 
 PlayersHouse_1F_Text_YouShouldRestABit:
 	.string "MOM: How are you doing, {PLAYER}?\n"

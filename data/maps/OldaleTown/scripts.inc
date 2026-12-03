@@ -910,3 +910,18 @@ OldaleTown_Text_Quest3Done:
 OldaleTown_Text_QuestAllDone:
 	.string "Thanks again for everything,\n"
 	.string "lad. That's all I need for now.$"
+
+@ An old woman whose rare egg vanished from its nest overnight.
+@ Hearsay only: no Eclipse mention, no quest, just a small
+@ strange thing for the player to notice.
+OldaleTown_EventScript_EmptyNest::
+	msgbox OldaleTown_Text_EmptyNest, MSGBOX_NPC
+	end
+
+OldaleTown_Text_EmptyNest:
+	.string "My rare egg is gone!\n"
+	.string "It was here last night...\p"
+	.string "I kept it safe in its nest,\n"
+	.string "and this morning it was gone.\p"
+	.string "Gone. Just gone.\n"
+	.string "Not a crack, not a shell.$"

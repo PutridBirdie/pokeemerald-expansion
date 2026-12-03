@@ -306,3 +306,17 @@ Route101_Text_RouteSign:
 	.string "ROUTE 101\n"
 	.string "{UP_ARROW} OLDALE TOWN$"
 
+@ A kid whose egg hatched into the wrong Pokemon. Hearsay only:
+@ no Eclipse mention, no lecture, just a small strange thing.
+Route101_EventScript_WrongEggKid::
+	msgbox Route101_Text_WrongEggKid, MSGBOX_NPC
+	end
+
+Route101_Text_WrongEggKid:
+	.string "My egg finally hatched!\n"
+	.string "But it wasn't what I wanted...\p"
+	.string "I was so sure it was\n"
+	.string "going to be a TAILLOW!\p"
+	.string "It came out a WURMPLE.\n"
+	.string "A WURMPLE!$"
+

@@ -1216,7 +1216,9 @@ CentralHub_Text_SlayerAbandoned:
 
 CentralHub_Text_CrafterIntro:
 	.string "I craft EVO STONES from shards.\n"
-	.string "10 shards make one stone.$"
+	.string "10 shards make one stone.\p"
+	.string "Some stranger keeps buying\n"
+	.string "shards in bulk. Odd, no?$"
 
 CentralHub_Text_CrafterFire:
 	.string "A FIRE STONE costs 10\n"
