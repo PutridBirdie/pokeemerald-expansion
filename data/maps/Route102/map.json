@@ -144,6 +144,7 @@
       "flag": "0"
     },
     {
+      "local_id": "LOCALID_ROUTE102_GRUNT_MAGMA",
       "graphics_id": "OBJ_EVENT_GFX_MAGMA_MEMBER_M",
       "x": 38,
       "y": 9,
@@ -157,6 +158,7 @@
       "flag": "FLAG_ROUTE102_GRUNTS_DONE"
     },
     {
+      "local_id": "LOCALID_ROUTE102_GRUNT_AQUA",
       "graphics_id": "OBJ_EVENT_GFX_AQUA_MEMBER_M",
       "x": 38,
       "y": 11,
@@ -193,7 +195,53 @@
       "dest_warp_id": "0"
     }
   ],
-  "coord_events": [],
+  "coord_events": [
+    {
+      "type": "trigger",
+      "x": 41,
+      "y": 8,
+      "elevation": 3,
+      "var": "VAR_ROUTE102_STATE",
+      "var_value": "0",
+      "script": "Route102_EventScript_GruntScene"
+    },
+    {
+      "type": "trigger",
+      "x": 41,
+      "y": 9,
+      "elevation": 3,
+      "var": "VAR_ROUTE102_STATE",
+      "var_value": "0",
+      "script": "Route102_EventScript_GruntScene"
+    },
+    {
+      "type": "trigger",
+      "x": 41,
+      "y": 10,
+      "elevation": 3,
+      "var": "VAR_ROUTE102_STATE",
+      "var_value": "0",
+      "script": "Route102_EventScript_GruntScene"
+    },
+    {
+      "type": "trigger",
+      "x": 41,
+      "y": 11,
+      "elevation": 3,
+      "var": "VAR_ROUTE102_STATE",
+      "var_value": "0",
+      "script": "Route102_EventScript_GruntScene"
+    },
+    {
+      "type": "trigger",
+      "x": 41,
+      "y": 12,
+      "elevation": 3,
+      "var": "VAR_ROUTE102_STATE",
+      "var_value": "0",
+      "script": "Route102_EventScript_GruntScene"
+    }
+  ],
   "bg_events": [
     {
       "type": "sign",
