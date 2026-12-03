@@ -127,6 +127,13 @@
       "elevation": 3,
       "dest_map": "MAP_NEW_MAUVILLE_ENTRANCE",
       "dest_warp_id": "1"
+    },
+    {
+      "x": 27,
+      "y": 34,
+      "elevation": 3,
+      "dest_map": "MAP_STORM_RIDGE",
+      "dest_warp_id": "1"
     }
   ],
   "coord_events": [
@@ -285,6 +292,14 @@
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "NewMauville_Inside_EventScript_Generator"
+    },
+    {
+      "type": "sign",
+      "x": 28,
+      "y": 34,
+      "elevation": 3,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "NewMauville_Inside_EventScript_StormRidgeSign"
     }
   ]
 }

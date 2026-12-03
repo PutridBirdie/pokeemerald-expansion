@@ -52,6 +52,13 @@
       "elevation": 0,
       "x": 10,
       "y": 19
+    },
+    {
+      "dest_map": "MAP_NEW_MAUVILLE_INSIDE",
+      "dest_warp_id": "1",
+      "elevation": 3,
+      "x": 11,
+      "y": 19
     }
   ],
   "weather": "WEATHER_RAIN"

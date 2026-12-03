@@ -12,3 +12,10 @@ FieryPath_EventScript_MoveScottToFallarbor::
 	clearflag FLAG_HIDE_FALLARBOR_TOWN_BATTLE_TENT_SCOTT
 	return
 
+@ World entrance to the Sunbaked Quarry grind area.
+FieryPath_EventScript_SunbakedQuarrySign::
+	msgbox FieryPath_Text_SunbakedQuarrySign, MSGBOX_SIGN
+	end
+
+FieryPath_Text_SunbakedQuarrySign:
+	.string "SUNBAKED QUARRY$"

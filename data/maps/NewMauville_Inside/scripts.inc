@@ -261,3 +261,11 @@ NewMauville_Inside_Text_SteppedOnSwitchGeneratorStopped:
 	.string "… … … … … … … …\p"
 	.string "The generator appears to have\n"
 	.string "stopped…$"
+
+@ World entrance to the Storm Ridge grind area.
+NewMauville_Inside_EventScript_StormRidgeSign::
+	msgbox NewMauville_Inside_Text_StormRidgeSign, MSGBOX_SIGN
+	end
+
+NewMauville_Inside_Text_StormRidgeSign:
+	.string "STORM RIDGE$"

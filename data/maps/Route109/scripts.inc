@@ -562,3 +562,11 @@ Route109_Text_TrainerTipsSign:
 	.string "always have identical stats.\p"
 	.string "POKéMON raised by TRAINERS are said\n"
 	.string "to grow stronger than wild POKéMON.$"
+
+@ World entrance to the Tidal Coves grind area.
+Route109_EventScript_TidalCovesSign::
+	msgbox Route109_Text_TidalCovesSign, MSGBOX_SIGN
+	end
+
+Route109_Text_TidalCovesSign:
+	.string "TIDAL COVES$"

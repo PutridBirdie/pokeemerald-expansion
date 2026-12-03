@@ -471,3 +471,10 @@ PetalburgWoods_Text_TrainerTipsPP:
 	.string "If a POKéMON runs out of PP, it must be\n"
 	.string "taken to a POKéMON CENTER.$"
 
+@ World entrance to the Canopy Mire grind area.
+PetalburgWoods_EventScript_CanopyMireSign::
+	msgbox PetalburgWoods_Text_CanopyMireSign, MSGBOX_SIGN
+	end
+
+PetalburgWoods_Text_CanopyMireSign:
+	.string "CANOPY MIRE$"

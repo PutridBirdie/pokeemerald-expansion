@@ -348,6 +348,13 @@
       "elevation": 0,
       "dest_map": "MAP_ROUTE109_SEASHORE_HOUSE",
       "dest_warp_id": "0"
+    },
+    {
+      "x": 19,
+      "y": 24,
+      "elevation": 3,
+      "dest_map": "MAP_TIDAL_COVES",
+      "dest_warp_id": "1"
     }
   ],
   "coord_events": [],
@@ -415,6 +422,14 @@
       "elevation": 3,
       "item": "ITEM_HEART_SCALE",
       "flag": "FLAG_HIDDEN_ITEM_ROUTE_109_HEART_SCALE_3"
+    },
+    {
+      "type": "sign",
+      "x": 19,
+      "y": 23,
+      "elevation": 3,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "Route109_EventScript_TidalCovesSign"
     }
   ]
 }

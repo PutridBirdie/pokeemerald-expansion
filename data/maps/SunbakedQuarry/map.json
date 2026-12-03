@@ -52,6 +52,13 @@
       "elevation": 0,
       "x": 8,
       "y": 18
+    },
+    {
+      "dest_map": "MAP_FIERY_PATH",
+      "dest_warp_id": "2",
+      "elevation": 3,
+      "x": 9,
+      "y": 18
     }
   ],
   "weather": "WEATHER_SUNNY"
