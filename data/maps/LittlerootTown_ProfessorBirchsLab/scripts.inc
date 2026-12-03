@@ -936,7 +936,9 @@ LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex:
 	.string "BIRCH: {PLAYER}! You made it!\n"
 	.string "Sorry, I tripped over my bag.\p"
 	.string "Listen, something is wrong.\n"
-	.string "POKé BALLS just bounce off now.\p"
+	.string "Something strange is\p"
+	.string "happening to the POKéMON.\n"
+	.string "I can feel it.\p"
 	.string "When you beat a POKéMON, it\n"
 	.string "may leave an egg behind.\p"
 	.string "The tougher the POKéMON, the\n"
@@ -962,11 +964,10 @@ LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex:
 	.string "hatch into.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls:
-	.string "But... the POKé BALLS.\n"
-	.string "They just bounce off.\p"
-	.string "Not just yours. Everyone's.\p"
-	.string "I have tested it. Twice.\n"
-	.string "I still don't know why.\p"
+	.string "The POKéMON aren't right.\n"
+	.string "Something is wrong with them.\p"
+	.string "I've never seen anything\n"
+	.string "like it before.\p"
 	.string "And that... that worries me.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs:
