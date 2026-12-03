@@ -4,10 +4,12 @@
 #include "fieldmap.h"
 #include "field_effect_helpers.h"
 #include "field_player_avatar.h"
+#include "item.h"
 #include "menu.h"
 #include "metatile_behavior.h"
 #include "random.h"
 #include "script.h"
+#include "string_util.h"
 #include "strings.h"
 #include "task.h"
 #include "text.h"
@@ -34,6 +36,7 @@ static bool32 Fishing_GotAway(struct Task *);
 static bool32 Fishing_NoMon(struct Task *);
 static bool32 Fishing_PutRodAway(struct Task *);
 static bool32 Fishing_EndNoMon(struct Task *);
+static bool32 Fishing_LootMessage(struct Task *);
 static void AlignFishingAnimationFrames(void);
 static bool32 DoesFishingMinigameAllowCancel(void);
 static bool32 Fishing_DoesFirstMonInPartyHaveSuctionCupsOrStickyHold(void);
@@ -105,6 +108,7 @@ enum
     FISHING_NO_MON,
     FISHING_PUT_ROD_AWAY,
     FISHING_END_NO_MON,
+    FISHING_LOOT_MESSAGE,
 };
 
 static bool32 (*const sFishingStateFuncs[])(struct Task *) =
@@ -127,6 +131,7 @@ static bool32 (*const sFishingStateFuncs[])(struct Task *) =
     [FISHING_NO_MON]                = Fishing_NoMon,
     [FISHING_PUT_ROD_AWAY]          = Fishing_PutRodAway,
     [FISHING_END_NO_MON]            = Fishing_EndNoMon,
+    [FISHING_LOOT_MESSAGE]          = Fishing_LootMessage,
 };
 
 #define tStep              data[0]
@@ -137,6 +142,7 @@ static bool32 (*const sFishingStateFuncs[])(struct Task *) =
 #define tMinRoundsRequired data[13]
 #define tPlayerGfxId       data[14]
 #define tFishingRod        data[15]
+#define tLootItem          data[4]
 
 void StartFishing(u8 rod)
 {
@@ -361,13 +367,127 @@ static bool32 Fishing_CheckMoreDots(struct Task *task)
     return FALSE;
 }
 
+// Fishing loot hack: sometimes a bite reels in a shard or a token instead of
+// a battle. Chances per rod (rolled after the bite, before the battle):
+//   Old Rod:   10% shard,  5% Common Token
+//   Good Rod:  15% shard, 10% token (Common/Uncommon 50/50)
+//   Super Rod: 20% shard, 15% token (Common/Uncommon/Rare equal chance)
+// Shards are a random one of the six. Bag full -> no item, bag-full message.
+static const u16 sFishingLootShards[] =
+{
+    ITEM_FIRE_SHARD,
+    ITEM_WATER_SHARD,
+    ITEM_THUNDER_SHARD,
+    ITEM_LEAF_SHARD,
+    ITEM_MOON_SHARD,
+    ITEM_SUN_SHARD,
+};
+
+static u8 sFishingLootText[80];
+
+static bool32 Fishing_RollForLoot(struct Task *task)
+{
+    u32 shardChance, tokenChance, roll;
+
+    switch (task->tFishingRod)
+    {
+    case OLD_ROD:
+        shardChance = 10;
+        tokenChance = 5;
+        break;
+    case GOOD_ROD:
+        shardChance = 15;
+        tokenChance = 10;
+        break;
+    case SUPER_ROD:
+    default:
+        shardChance = 20;
+        tokenChance = 15;
+        break;
+    }
+
+    roll = RandomUniform(RNG_FISHING_BITE, 1, 100);
+    if (roll <= shardChance)
+    {
+        task->tLootItem = sFishingLootShards[RandomUniform(RNG_FISHING_BITE, 0, ARRAY_COUNT(sFishingLootShards) - 1)];
+        return TRUE;
+    }
+    if (roll <= shardChance + tokenChance)
+    {
+        switch (task->tFishingRod)
+        {
+        case OLD_ROD:
+            task->tLootItem = ITEM_COMMON_TOKEN;
+            break;
+        case GOOD_ROD:
+            task->tLootItem = (RandomUniform(RNG_FISHING_BITE, 0, 1) == 0) ? ITEM_COMMON_TOKEN : ITEM_UNCOMMON_TOKEN;
+            break;
+        case SUPER_ROD:
+        default:
+            {
+                u32 tokenRoll = RandomUniform(RNG_FISHING_BITE, 0, 2);
+                task->tLootItem = (tokenRoll == 0) ? ITEM_COMMON_TOKEN : (tokenRoll == 1) ? ITEM_UNCOMMON_TOKEN : ITEM_RARE_TOKEN;
+            }
+            break;
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static void Fishing_BuildLootText(struct Task *task, bool32 gotItem)
+{
+    u8 *dst = sFishingLootText;
+
+    dst = StringCopy(dst, _("You reeled in a "));
+    dst = CopyItemName(task->tLootItem, dst);
+    if (gotItem)
+        dst = StringCopy(dst, _("!{PAUSE_UNTIL_PRESS}"));
+    else
+        dst = StringCopy(dst, _("!\nBut your BAG is full...{PAUSE_UNTIL_PRESS}"));
+}
+
 static bool32 Fishing_MonOnHook(struct Task *task)
 {
     AlignFishingAnimationFrames();
     FillWindowPixelBuffer(0, PIXEL_FILL(1));
-    AddTextPrinterParameterized2(0, FONT_NORMAL, sText_PokemonOnHook, 1, 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);
-    task->tStep = FISHING_START_ENCOUNTER;
+    if (Fishing_RollForLoot(task))
+    {
+        // Fishing loot: a shard or a token instead of a battle.
+        bool32 gotItem = AddBagItem(task->tLootItem, 1);
+        Fishing_BuildLootText(task, gotItem);
+        AddTextPrinterParameterized2(0, FONT_NORMAL, sFishingLootText, 1, 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);
+        task->tStep = FISHING_LOOT_MESSAGE;
+    }
+    else
+    {
+        AddTextPrinterParameterized2(0, FONT_NORMAL, sText_PokemonOnHook, 1, 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);
+        task->tStep = FISHING_START_ENCOUNTER;
+    }
     task->tFrameCounter = 0;
+    return FALSE;
+}
+
+static bool32 Fishing_LootMessage(struct Task *task)
+{
+    RunTextPrinters();
+    if (!IsTextPrinterActiveOnWindow(0))
+    {
+        struct ObjectEvent *playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
+
+        ObjectEventSetGraphicsId(playerObjEvent, task->tPlayerGfxId);
+        ObjectEventTurn(playerObjEvent, playerObjEvent->movementDirection);
+        if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_SURFING)
+            SetSurfBlob_PlayerOffset(gObjectEvents[gPlayerAvatar.objectEventId].fieldEffectSpriteId, FALSE, 0);
+        gSprites[gPlayerAvatar.spriteId].x2 = 0;
+        gSprites[gPlayerAvatar.spriteId].y2 = 0;
+        ClearDialogWindowAndFrame(0, TRUE);
+        gPlayerAvatar.preventStep = FALSE;
+        UnlockPlayerFieldControls();
+        UnfreezeObjectEvents();
+        RecordFishingAttemptForTV(FALSE);
+        DestroyTask(FindTaskIdByFunc(Task_Fishing));
+    }
     return FALSE;
 }
 
@@ -509,6 +629,16 @@ static u32 CalculateFishingBiteOdds(u32 rod, bool32 isStickyHold)
         odds = FISHING_GOOD_ROD_ODDS;
     if (rod == SUPER_ROD)
         odds = FISHING_SUPER_ROD_ODDS;
+
+    // Egg Drop hack: rod luck raises the chance of getting a bite at all —
+    // Old Rod +5%, Good Rod +10%, Super Rod +15% (Brodie, 3 Dec 2026).
+    // It no longer upgrades the hooked Pokemon (that mechanic is removed).
+    if (rod == OLD_ROD)
+        odds += 5;
+    if (rod == GOOD_ROD)
+        odds += 10;
+    if (rod == SUPER_ROD)
+        odds += 15;
 
     odds += CalculateFishingFollowerBoost();
     odds += CalculateFishingProximityBoost();

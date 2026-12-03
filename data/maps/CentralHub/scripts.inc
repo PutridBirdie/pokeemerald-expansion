@@ -246,6 +246,8 @@ CentralHub_EventScript_Crafter::
 	goto_if_eq VAR_RESULT, YES, CentralHub_EventScript_CrafterMoon
 	msgbox CentralHub_Text_CrafterSun, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, CentralHub_EventScript_CrafterSun
+	msgbox CentralHub_Text_CrafterSpecial, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, CentralHub_EventScript_CrafterSpecialList
 	msgbox CentralHub_Text_CrafterGoodbye, MSGBOX_DEFAULT
 	release
 	end
@@ -322,9 +324,674 @@ CentralHub_EventScript_CrafterNoRoom::
 	release
 	end
 
+@ Special evolution items — every non-six-stone EVO_ITEM param in the
+@ converted evolution data, craftable from shards. One item per talk;
+@ No at a confirm goes back to the list; CANCEL or B ends the talk.
+@ List is a scrolling dynmultichoice (same pattern as the Mart egg list).
+CentralHub_EventScript_CrafterSpecialList::
+	dynmultipush CentralHub_Text_CrafterListIceStone, 0
+	dynmultipush CentralHub_Text_CrafterListDawnStone, 1
+	dynmultipush CentralHub_Text_CrafterListDuskStone, 2
+	dynmultipush CentralHub_Text_CrafterListShinyStone, 3
+	dynmultipush CentralHub_Text_CrafterListOvalStone, 4
+	dynmultipush CentralHub_Text_CrafterListLinkingCord, 5
+	dynmultipush CentralHub_Text_CrafterListKingsRock, 6
+	dynmultipush CentralHub_Text_CrafterListMetalCoat, 7
+	dynmultipush CentralHub_Text_CrafterListDragonScale, 8
+	dynmultipush CentralHub_Text_CrafterListUpgrade, 9
+	dynmultipush CentralHub_Text_CrafterListDubiousDisc, 10
+	dynmultipush CentralHub_Text_CrafterListElectirizer, 11
+	dynmultipush CentralHub_Text_CrafterListMagmarizer, 12
+	dynmultipush CentralHub_Text_CrafterListProtector, 13
+	dynmultipush CentralHub_Text_CrafterListReaperCloth, 14
+	dynmultipush CentralHub_Text_CrafterListSachet, 15
+	dynmultipush CentralHub_Text_CrafterListWhippedDream, 16
+	dynmultipush CentralHub_Text_CrafterListPrismScale, 17
+	dynmultipush CentralHub_Text_CrafterListDeepSeaTooth, 18
+	dynmultipush CentralHub_Text_CrafterListDeepSeaScale, 19
+	dynmultipush CentralHub_Text_CrafterListGalaricaCuff, 20
+	dynmultipush CentralHub_Text_CrafterListGalaricaWreath, 21
+	dynmultipush CentralHub_Text_CrafterListPeatBlock, 22
+	dynmultipush CentralHub_Text_CrafterListTartApple, 23
+	dynmultipush CentralHub_Text_CrafterListSweetApple, 24
+	dynmultipush CentralHub_Text_CrafterListSyrupyApple, 25
+	dynmultipush CentralHub_Text_CrafterListCrackedPot, 26
+	dynmultipush CentralHub_Text_CrafterListChippedPot, 27
+	dynmultipush CentralHub_Text_CrafterListAuspiciousArmor, 28
+	dynmultipush CentralHub_Text_CrafterListMaliciousArmor, 29
+	dynmultipush CentralHub_Text_CrafterListScrollOfDarkness, 30
+	dynmultipush CentralHub_Text_CrafterListScrollOfWaters, 31
+	dynmultipush CentralHub_Text_CrafterListMetalAlloy, 32
+	dynmultipush CentralHub_Text_CrafterListBlackAugurite, 33
+	dynmultipush CentralHub_Text_CrafterListRazorClaw, 34
+	dynmultipush CentralHub_Text_CrafterListRazorFang, 35
+	dynmultipush CentralHub_Text_CrafterListUnremarkableTeacup, 36
+	dynmultipush CentralHub_Text_CrafterListMasterpieceTeacup, 37
+	dynmultipush CentralHub_Text_CrafterListCancel, 38
+	dynmultistack 0, 3, FALSE, 3, 0, 0, DYN_MULTICHOICE_CB_NONE
+	switch VAR_RESULT
+	case 0, CentralHub_EventScript_CrafterSpecialIceStone
+	case 1, CentralHub_EventScript_CrafterSpecialDawnStone
+	case 2, CentralHub_EventScript_CrafterSpecialDuskStone
+	case 3, CentralHub_EventScript_CrafterSpecialShinyStone
+	case 4, CentralHub_EventScript_CrafterSpecialOvalStone
+	case 5, CentralHub_EventScript_CrafterSpecialLinkingCord
+	case 6, CentralHub_EventScript_CrafterSpecialKingsRock
+	case 7, CentralHub_EventScript_CrafterSpecialMetalCoat
+	case 8, CentralHub_EventScript_CrafterSpecialDragonScale
+	case 9, CentralHub_EventScript_CrafterSpecialUpgrade
+	case 10, CentralHub_EventScript_CrafterSpecialDubiousDisc
+	case 11, CentralHub_EventScript_CrafterSpecialElectirizer
+	case 12, CentralHub_EventScript_CrafterSpecialMagmarizer
+	case 13, CentralHub_EventScript_CrafterSpecialProtector
+	case 14, CentralHub_EventScript_CrafterSpecialReaperCloth
+	case 15, CentralHub_EventScript_CrafterSpecialSachet
+	case 16, CentralHub_EventScript_CrafterSpecialWhippedDream
+	case 17, CentralHub_EventScript_CrafterSpecialPrismScale
+	case 18, CentralHub_EventScript_CrafterSpecialDeepSeaTooth
+	case 19, CentralHub_EventScript_CrafterSpecialDeepSeaScale
+	case 20, CentralHub_EventScript_CrafterSpecialGalaricaCuff
+	case 21, CentralHub_EventScript_CrafterSpecialGalaricaWreath
+	case 22, CentralHub_EventScript_CrafterSpecialPeatBlock
+	case 23, CentralHub_EventScript_CrafterSpecialTartApple
+	case 24, CentralHub_EventScript_CrafterSpecialSweetApple
+	case 25, CentralHub_EventScript_CrafterSpecialSyrupyApple
+	case 26, CentralHub_EventScript_CrafterSpecialCrackedPot
+	case 27, CentralHub_EventScript_CrafterSpecialChippedPot
+	case 28, CentralHub_EventScript_CrafterSpecialAuspiciousArmor
+	case 29, CentralHub_EventScript_CrafterSpecialMaliciousArmor
+	case 30, CentralHub_EventScript_CrafterSpecialScrollOfDarkness
+	case 31, CentralHub_EventScript_CrafterSpecialScrollOfWaters
+	case 32, CentralHub_EventScript_CrafterSpecialMetalAlloy
+	case 33, CentralHub_EventScript_CrafterSpecialBlackAugurite
+	case 34, CentralHub_EventScript_CrafterSpecialRazorClaw
+	case 35, CentralHub_EventScript_CrafterSpecialRazorFang
+	case 36, CentralHub_EventScript_CrafterSpecialUnremarkableTeacup
+	case 37, CentralHub_EventScript_CrafterSpecialMasterpieceTeacup
+	case 38, CentralHub_EventScript_CrafterSpecialCancel
+	case MULTI_B_PRESSED, CentralHub_EventScript_CrafterSpecialCancel
+	end
+
+CentralHub_EventScript_CrafterSpecialCancel::
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialIceStone::
+	bufferitemname STR_VAR_1, ITEM_ICE_STONE
+	bufferitemname STR_VAR_2, ITEM_WATER_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_WATER_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_ICE_STONE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_WATER_SHARD, 10
+	giveitem ITEM_ICE_STONE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialDawnStone::
+	bufferitemname STR_VAR_1, ITEM_DAWN_STONE
+	bufferitemname STR_VAR_2, ITEM_SUN_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_SUN_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_DAWN_STONE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_SUN_SHARD, 10
+	giveitem ITEM_DAWN_STONE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialDuskStone::
+	bufferitemname STR_VAR_1, ITEM_DUSK_STONE
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_DUSK_STONE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_DUSK_STONE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialShinyStone::
+	bufferitemname STR_VAR_1, ITEM_SHINY_STONE
+	bufferitemname STR_VAR_2, ITEM_SUN_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_SUN_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_SHINY_STONE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_SUN_SHARD, 10
+	giveitem ITEM_SHINY_STONE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialOvalStone::
+	bufferitemname STR_VAR_1, ITEM_OVAL_STONE
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_OVAL_STONE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_OVAL_STONE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialLinkingCord::
+	bufferitemname STR_VAR_1, ITEM_LINKING_CORD
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_LINKING_CORD
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_LINKING_CORD
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialKingsRock::
+	bufferitemname STR_VAR_1, ITEM_KINGS_ROCK
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_KINGS_ROCK
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_KINGS_ROCK
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialMetalCoat::
+	bufferitemname STR_VAR_1, ITEM_METAL_COAT
+	bufferitemname STR_VAR_2, ITEM_THUNDER_SHARD
+	bufferitemname STR_VAR_3, ITEM_LEAF_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirmMixed, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_THUNDER_SHARD, 5
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnoughMixed
+	checkitem ITEM_LEAF_SHARD, 5
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnoughMixed
+	checkitemspace ITEM_METAL_COAT
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_THUNDER_SHARD, 5
+	removeitem ITEM_LEAF_SHARD, 5
+	giveitem ITEM_METAL_COAT
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialDragonScale::
+	bufferitemname STR_VAR_1, ITEM_DRAGON_SCALE
+	bufferitemname STR_VAR_2, ITEM_WATER_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_WATER_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_DRAGON_SCALE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_WATER_SHARD, 10
+	giveitem ITEM_DRAGON_SCALE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialUpgrade::
+	bufferitemname STR_VAR_1, ITEM_UPGRADE
+	bufferitemname STR_VAR_2, ITEM_THUNDER_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_THUNDER_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_UPGRADE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_THUNDER_SHARD, 10
+	giveitem ITEM_UPGRADE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialDubiousDisc::
+	bufferitemname STR_VAR_1, ITEM_DUBIOUS_DISC
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_DUBIOUS_DISC
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_DUBIOUS_DISC
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialElectirizer::
+	bufferitemname STR_VAR_1, ITEM_ELECTIRIZER
+	bufferitemname STR_VAR_2, ITEM_THUNDER_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_THUNDER_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_ELECTIRIZER
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_THUNDER_SHARD, 10
+	giveitem ITEM_ELECTIRIZER
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialMagmarizer::
+	bufferitemname STR_VAR_1, ITEM_MAGMARIZER
+	bufferitemname STR_VAR_2, ITEM_FIRE_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_FIRE_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_MAGMARIZER
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_FIRE_SHARD, 10
+	giveitem ITEM_MAGMARIZER
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialProtector::
+	bufferitemname STR_VAR_1, ITEM_PROTECTOR
+	bufferitemname STR_VAR_2, ITEM_SUN_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_SUN_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_PROTECTOR
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_SUN_SHARD, 10
+	giveitem ITEM_PROTECTOR
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialReaperCloth::
+	bufferitemname STR_VAR_1, ITEM_REAPER_CLOTH
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_REAPER_CLOTH
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_REAPER_CLOTH
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialSachet::
+	bufferitemname STR_VAR_1, ITEM_SACHET
+	bufferitemname STR_VAR_2, ITEM_LEAF_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_LEAF_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_SACHET
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_LEAF_SHARD, 10
+	giveitem ITEM_SACHET
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialWhippedDream::
+	bufferitemname STR_VAR_1, ITEM_WHIPPED_DREAM
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_WHIPPED_DREAM
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_WHIPPED_DREAM
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialPrismScale::
+	bufferitemname STR_VAR_1, ITEM_PRISM_SCALE
+	bufferitemname STR_VAR_2, ITEM_WATER_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_WATER_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_PRISM_SCALE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_WATER_SHARD, 10
+	giveitem ITEM_PRISM_SCALE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialDeepSeaTooth::
+	bufferitemname STR_VAR_1, ITEM_DEEP_SEA_TOOTH
+	bufferitemname STR_VAR_2, ITEM_WATER_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_WATER_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_DEEP_SEA_TOOTH
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_WATER_SHARD, 10
+	giveitem ITEM_DEEP_SEA_TOOTH
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialDeepSeaScale::
+	bufferitemname STR_VAR_1, ITEM_DEEP_SEA_SCALE
+	bufferitemname STR_VAR_2, ITEM_WATER_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_WATER_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_DEEP_SEA_SCALE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_WATER_SHARD, 10
+	giveitem ITEM_DEEP_SEA_SCALE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialGalaricaCuff::
+	bufferitemname STR_VAR_1, ITEM_GALARICA_CUFF
+	bufferitemname STR_VAR_2, ITEM_LEAF_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_LEAF_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_GALARICA_CUFF
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_LEAF_SHARD, 10
+	giveitem ITEM_GALARICA_CUFF
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialGalaricaWreath::
+	bufferitemname STR_VAR_1, ITEM_GALARICA_WREATH
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_GALARICA_WREATH
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_GALARICA_WREATH
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialPeatBlock::
+	bufferitemname STR_VAR_1, ITEM_PEAT_BLOCK
+	bufferitemname STR_VAR_2, ITEM_LEAF_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_LEAF_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_PEAT_BLOCK
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_LEAF_SHARD, 10
+	giveitem ITEM_PEAT_BLOCK
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialTartApple::
+	bufferitemname STR_VAR_1, ITEM_TART_APPLE
+	bufferitemname STR_VAR_2, ITEM_LEAF_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_LEAF_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_TART_APPLE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_LEAF_SHARD, 10
+	giveitem ITEM_TART_APPLE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialSweetApple::
+	bufferitemname STR_VAR_1, ITEM_SWEET_APPLE
+	bufferitemname STR_VAR_2, ITEM_SUN_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_SUN_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_SWEET_APPLE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_SUN_SHARD, 10
+	giveitem ITEM_SWEET_APPLE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialSyrupyApple::
+	bufferitemname STR_VAR_1, ITEM_SYRUPY_APPLE
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_SYRUPY_APPLE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_SYRUPY_APPLE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialCrackedPot::
+	bufferitemname STR_VAR_1, ITEM_CRACKED_POT
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_CRACKED_POT
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_CRACKED_POT
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialChippedPot::
+	bufferitemname STR_VAR_1, ITEM_CHIPPED_POT
+	bufferitemname STR_VAR_2, ITEM_SUN_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_SUN_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_CHIPPED_POT
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_SUN_SHARD, 10
+	giveitem ITEM_CHIPPED_POT
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialAuspiciousArmor::
+	bufferitemname STR_VAR_1, ITEM_AUSPICIOUS_ARMOR
+	bufferitemname STR_VAR_2, ITEM_SUN_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_SUN_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_AUSPICIOUS_ARMOR
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_SUN_SHARD, 10
+	giveitem ITEM_AUSPICIOUS_ARMOR
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialMaliciousArmor::
+	bufferitemname STR_VAR_1, ITEM_MALICIOUS_ARMOR
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_MALICIOUS_ARMOR
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_MALICIOUS_ARMOR
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialScrollOfDarkness::
+	bufferitemname STR_VAR_1, ITEM_SCROLL_OF_DARKNESS
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_SCROLL_OF_DARKNESS
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_SCROLL_OF_DARKNESS
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialScrollOfWaters::
+	bufferitemname STR_VAR_1, ITEM_SCROLL_OF_WATERS
+	bufferitemname STR_VAR_2, ITEM_WATER_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_WATER_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_SCROLL_OF_WATERS
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_WATER_SHARD, 10
+	giveitem ITEM_SCROLL_OF_WATERS
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialMetalAlloy::
+	bufferitemname STR_VAR_1, ITEM_METAL_ALLOY
+	bufferitemname STR_VAR_2, ITEM_THUNDER_SHARD
+	bufferitemname STR_VAR_3, ITEM_SUN_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirmMixed, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_THUNDER_SHARD, 5
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnoughMixed
+	checkitem ITEM_SUN_SHARD, 5
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnoughMixed
+	checkitemspace ITEM_METAL_ALLOY
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_THUNDER_SHARD, 5
+	removeitem ITEM_SUN_SHARD, 5
+	giveitem ITEM_METAL_ALLOY
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialBlackAugurite::
+	bufferitemname STR_VAR_1, ITEM_BLACK_AUGURITE
+	bufferitemname STR_VAR_2, ITEM_SUN_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_SUN_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_BLACK_AUGURITE
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_SUN_SHARD, 10
+	giveitem ITEM_BLACK_AUGURITE
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialRazorClaw::
+	bufferitemname STR_VAR_1, ITEM_RAZOR_CLAW
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_RAZOR_CLAW
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_RAZOR_CLAW
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialRazorFang::
+	bufferitemname STR_VAR_1, ITEM_RAZOR_FANG
+	bufferitemname STR_VAR_2, ITEM_MOON_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_MOON_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_RAZOR_FANG
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_MOON_SHARD, 10
+	giveitem ITEM_RAZOR_FANG
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialUnremarkableTeacup::
+	bufferitemname STR_VAR_1, ITEM_UNREMARKABLE_TEACUP
+	bufferitemname STR_VAR_2, ITEM_LEAF_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_LEAF_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_UNREMARKABLE_TEACUP
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_LEAF_SHARD, 10
+	giveitem ITEM_UNREMARKABLE_TEACUP
+	release
+	end
+
+CentralHub_EventScript_CrafterSpecialMasterpieceTeacup::
+	bufferitemname STR_VAR_1, ITEM_MASTERPIECE_TEACUP
+	bufferitemname STR_VAR_2, ITEM_SUN_SHARD
+	msgbox CentralHub_Text_CrafterSpecialConfirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_CrafterSpecialList
+	checkitem ITEM_SUN_SHARD, 10
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNotEnough
+	checkitemspace ITEM_MASTERPIECE_TEACUP
+	goto_if_eq VAR_RESULT, FALSE, CentralHub_EventScript_CrafterNoRoom
+	removeitem ITEM_SUN_SHARD, 10
+	giveitem ITEM_MASTERPIECE_TEACUP
+	release
+	end
+
+CentralHub_EventScript_CrafterNotEnoughMixed::
+	msgbox CentralHub_Text_CrafterNotEnoughMixed, MSGBOX_DEFAULT
+	release
+	end
+
 CentralHub_EventScript_HubSign::
 	msgbox CentralHub_Text_HubSign, MSGBOX_SIGN
 	end
+
+@ Fountain — press A on the fountain in the middle of the hub.
+@ +30 friendship for every hatched Pokemon in the party, once per RTC day
+@ (VAR_FOUNTAIN_LAST_DAY). Friendship evolutions stay as friendship
+@ evolutions: the fountain raises friendship, and the Pokemon evolves on
+@ its next level-up once friendship is 160 or higher.
+CentralHub_EventScript_Fountain::
+	lock
+	specialvar VAR_RESULT, GetLocalDayCount
+	goto_if_eq VAR_RESULT, VAR_FOUNTAIN_LAST_DAY, CentralHub_EventScript_FountainDone
+	copyvar VAR_TEMP_0, VAR_RESULT
+	specialvar VAR_RESULT, AddFountainFriendship
+	goto_if_eq VAR_RESULT, 0, CentralHub_EventScript_FountainNoMons
+	copyvar VAR_FOUNTAIN_LAST_DAY, VAR_TEMP_0
+	msgbox CentralHub_Text_FountainBoost, MSGBOX_SIGN
+	release
+	end
+
+CentralHub_EventScript_FountainDone::
+	msgbox CentralHub_Text_FountainDone, MSGBOX_SIGN
+	release
+	end
+
+CentralHub_EventScript_FountainNoMons::
+	msgbox CentralHub_Text_FountainNoMons, MSGBOX_SIGN
+	release
+	end
+
 
 @ Common Gacha — 1 COMMON TOKEN per pull,
 @ 24 level-5 hatched Pokemon (givemon, hatches straight away).
@@ -587,9 +1254,156 @@ CentralHub_Text_CrafterNoRoom:
 	.string "Your Bag is full!\n"
 	.string "Make room and come back.$"
 
+CentralHub_Text_CrafterSpecial:
+	.string "I can also craft special\n"
+	.string "evolution items. See the list?$"
+
+CentralHub_Text_CrafterSpecialConfirm:
+	.string "Craft a {STR_VAR_1}?\n"
+	.string "It takes 10 {STR_VAR_2}S.$"
+
+CentralHub_Text_CrafterSpecialConfirmMixed:
+	.string "Craft a {STR_VAR_1}?\p"
+	.string "It takes 5 {STR_VAR_2}S\n"
+	.string "and 5 {STR_VAR_3}S.$"
+
+CentralHub_Text_CrafterNotEnoughMixed:
+	.string "You don't have 5 of each\n"
+	.string "of those shards yet.$"
+
+CentralHub_Text_CrafterListIceStone:
+	.string "ICE STONE$"
+
+CentralHub_Text_CrafterListDawnStone:
+	.string "DAWN STONE$"
+
+CentralHub_Text_CrafterListDuskStone:
+	.string "DUSK STONE$"
+
+CentralHub_Text_CrafterListShinyStone:
+	.string "SHINY STONE$"
+
+CentralHub_Text_CrafterListOvalStone:
+	.string "OVAL STONE$"
+
+CentralHub_Text_CrafterListLinkingCord:
+	.string "LINKING CORD$"
+
+CentralHub_Text_CrafterListKingsRock:
+	.string "KING'S ROCK$"
+
+CentralHub_Text_CrafterListMetalCoat:
+	.string "METAL COAT$"
+
+CentralHub_Text_CrafterListDragonScale:
+	.string "DRAGON SCALE$"
+
+CentralHub_Text_CrafterListUpgrade:
+	.string "UP-GRADE$"
+
+CentralHub_Text_CrafterListDubiousDisc:
+	.string "DUBIOUS DISC$"
+
+CentralHub_Text_CrafterListElectirizer:
+	.string "ELECTIRIZER$"
+
+CentralHub_Text_CrafterListMagmarizer:
+	.string "MAGMARIZER$"
+
+CentralHub_Text_CrafterListProtector:
+	.string "PROTECTOR$"
+
+CentralHub_Text_CrafterListReaperCloth:
+	.string "REAPER CLOTH$"
+
+CentralHub_Text_CrafterListSachet:
+	.string "SACHET$"
+
+CentralHub_Text_CrafterListWhippedDream:
+	.string "WHIPPED DREAM$"
+
+CentralHub_Text_CrafterListPrismScale:
+	.string "PRISM SCALE$"
+
+CentralHub_Text_CrafterListDeepSeaTooth:
+	.string "DEEP SEA TOOTH$"
+
+CentralHub_Text_CrafterListDeepSeaScale:
+	.string "DEEP SEA SCALE$"
+
+CentralHub_Text_CrafterListGalaricaCuff:
+	.string "GALARICA CUFF$"
+
+CentralHub_Text_CrafterListGalaricaWreath:
+	.string "GALARICA WREATH$"
+
+CentralHub_Text_CrafterListPeatBlock:
+	.string "PEAT BLOCK$"
+
+CentralHub_Text_CrafterListTartApple:
+	.string "TART APPLE$"
+
+CentralHub_Text_CrafterListSweetApple:
+	.string "SWEET APPLE$"
+
+CentralHub_Text_CrafterListSyrupyApple:
+	.string "SYRUPY APPLE$"
+
+CentralHub_Text_CrafterListCrackedPot:
+	.string "CRACKED POT$"
+
+CentralHub_Text_CrafterListChippedPot:
+	.string "CHIPPED POT$"
+
+CentralHub_Text_CrafterListAuspiciousArmor:
+	.string "AUSPICIOUS ARMOR$"
+
+CentralHub_Text_CrafterListMaliciousArmor:
+	.string "MALICIOUS ARMOR$"
+
+CentralHub_Text_CrafterListScrollOfDarkness:
+	.string "SCROLL OF DARKNESS$"
+
+CentralHub_Text_CrafterListScrollOfWaters:
+	.string "SCROLL OF WATERS$"
+
+CentralHub_Text_CrafterListMetalAlloy:
+	.string "METAL ALLOY$"
+
+CentralHub_Text_CrafterListBlackAugurite:
+	.string "BLACK AUGURITE$"
+
+CentralHub_Text_CrafterListRazorClaw:
+	.string "RAZOR CLAW$"
+
+CentralHub_Text_CrafterListRazorFang:
+	.string "RAZOR FANG$"
+
+CentralHub_Text_CrafterListUnremarkableTeacup:
+	.string "UNREMARKABLE TEACUP$"
+
+CentralHub_Text_CrafterListMasterpieceTeacup:
+	.string "MASTERPIECE TEACUP$"
+
+CentralHub_Text_CrafterListCancel:
+	.string "CANCEL$"
+
 CentralHub_Text_HubSign:
 	.string "CENTRAL HUB\n"
 	.string "A hidden meeting place.$"
+
+CentralHub_Text_FountainBoost:
+	.string "The fountain sparkles!\n"
+	.string "Your POKéMON are happier.$"
+
+CentralHub_Text_FountainDone:
+	.string "The fountain is calm.\n"
+	.string "Come back tomorrow.$"
+
+CentralHub_Text_FountainNoMons:
+	.string "The fountain sparkles...\n"
+	.string "but only EGGS are with you.$"
+
 
 CentralHub_Text_GachaCommonIntro:
 	.string "This GACHA MACHINE is full of\n"

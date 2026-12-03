@@ -252,7 +252,7 @@
 #define VAR_GIFT_UNUSED_5                                0x40E2 // Var is written to, but never read
 #define VAR_GIFT_UNUSED_6                                0x40E3 // Var is written to, but never read
 #define VAR_GIFT_UNUSED_7                                0x40E4 // var is written to, but never read
-#define VAR_UNUSED_0x40E5                                0x40E5 // Unused Var
+#define VAR_DELIVERY_QUEST_STATE                           0x40E5 // Delivery quests hack: 0 Q1 not offered, 1 Q1 accepted, 2 Q1 done, 3 Q2 accepted, 4 Q2 done, 5 Q3 accepted, 6 all done
 #define VAR_DAILY_SLOTS                                  0x40E6
 #define VAR_DAILY_WILDS                                  0x40E7
 #define VAR_DAILY_BLENDER                                0x40E8
@@ -278,7 +278,7 @@
 #define VAR_MART_EGG_UNCOMMON                            0x40FC // Mart egg hack: today's Uncommon pick (0 Azumarill, 1 Breloom, 2 Gardevoir)
 #define VAR_MART_EGG_RARE                                0x40FD // Mart egg hack: today's Rare pick (0 Aggron, 1 Flygon, 2 Salamence)
 #define VAR_MART_EGG_GARCHOMP                            0x40FE // Mart egg hack: 1 if the Garchomp egg is in stock today (1-in-20 roll), else 0
-#define VAR_UNUSED_0x40FF                                0x40FF // Unused Var
+#define VAR_FOUNTAIN_LAST_DAY                            0x40FF // Fountain hack: RTC day count the fountain was last used
 
 #define VARS_END                                         0x40FF
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
