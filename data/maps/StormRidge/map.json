@@ -86,6 +86,34 @@
       "trainer_type": "TRAINER_TYPE_NONE",
       "x": 11,
       "y": 16
+    },
+    {
+      "elevation": 3,
+      "flag": "0",
+      "graphics_id": "OBJ_EVENT_GFX_WOMAN_1",
+      "local_id": "LOCALID_STORM_RIDGE_LAMP_KEEPER",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "script": "StormRidge_EventScript_QuestGiver",
+      "trainer_sight_or_berry_tree_id": "0",
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "x": 8,
+      "y": 17
+    },
+    {
+      "elevation": 3,
+      "flag": "0",
+      "graphics_id": "OBJ_EVENT_GFX_YOUNGSTER",
+      "local_id": "LOCALID_STORM_RIDGE_STORM_WATCHER",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "script": "StormRidge_EventScript_RidgeKid",
+      "trainer_sight_or_berry_tree_id": "0",
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "x": 7,
+      "y": 14
     }
   ],
   "region": "REGION_HOENN",

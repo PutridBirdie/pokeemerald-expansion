@@ -99,6 +99,7 @@ TidalCoves_EventScript_GyaradosBossEggNoRoom::
 @ the sprite off the map right away.
 TidalCoves_EventScript_GyaradosBossHide::
 	setflag FLAG_HIDE_TIDAL_COVES_GYARADOS
+	setflag FLAG_COVES_BOSS_BEATEN
 	specialvar VAR_RESULT, GetLocalDayCount
 	copyvar VAR_TIDAL_COVES_BOSS_DAY, VAR_RESULT
 	removeobject LOCALID_TIDAL_COVES_GYARADOS
@@ -132,6 +133,98 @@ TidalCoves_Text_GyaradosBossNoRoom::
 TidalCoves_Text_Fisher::
 	.string "They say a FEEBAS hides in\n"
 	.string "one pool here. Just one.$"
+
+@ Quest-giver (a): a sailor who packs WATER SHARDS round his catch
+@ to keep it cold. Repeatable fetch, Oldale Q1 pattern: offer (YESNO),
+@ check item count, take items, give reward. No new flag/var: every
+@ talk re-offers, so it repeats as-is.
+@ Stands at (8, 12) on open sand, facing down toward the entrance.
+@ Tile verified in the Dewford donor map.bin: raw 0x3124, collision 0,
+@ MB_SAND, same signature as the grunt/trigger tiles; all 4 neighbours
+@ walkable; clear of the boss roam (x=11-15, y=11-12).
+TidalCoves_EventScript_QuestGiver::
+	lock
+	faceplayer
+	msgbox TidalCoves_Text_QuestOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TidalCoves_EventScript_QuestDecline
+	checkitem ITEM_WATER_SHARD, 3
+	goto_if_eq VAR_RESULT, FALSE, TidalCoves_EventScript_QuestReminder
+	checkitemspace ITEM_COMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, TidalCoves_EventScript_QuestNoRoom
+	removeitem ITEM_WATER_SHARD, 3
+	giveitem ITEM_COMMON_TOKEN, 2
+	msgbox TidalCoves_Text_QuestDone, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_QuestDecline::
+	msgbox TidalCoves_Text_QuestDecline, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_QuestReminder::
+	msgbox TidalCoves_Text_QuestReminder, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_QuestNoRoom::
+	msgbox TidalCoves_Text_QuestNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_Text_QuestOffer::
+	.string "I pack WATER SHARDS round\n"
+	.string "my catch to keep it cold.\p"
+	.string "Bring me 3 and I'll give\n"
+	.string "you 2 COMMON TOKENS. Deal?$"
+
+TidalCoves_Text_QuestDone::
+	.string "Cold as the deep sea!\n"
+	.string "Here, 2 COMMON TOKENS.\p"
+	.string "Find more SHARDS and I'll\n"
+	.string "pay you again any time.$"
+
+TidalCoves_Text_QuestReminder::
+	.string "I still need 3 WATER SHARDS\n"
+	.string "for my fish box.$"
+
+TidalCoves_Text_QuestDecline::
+	.string "Fair enough.\n"
+	.string "The fish can wait.$"
+
+TidalCoves_Text_QuestNoRoom::
+	.string "Your BAG is full!\n"
+	.string "Make some room first.$"
+
+@ Flavour NPC (c): a beachgoer whose line changes after the boss
+@ is beaten for the first time (FLAG_COVES_BOSS_BEATEN, set in the
+@ boss-win script and never cleared). Hearsay only: she noticed
+@ the big GYARADOS is gone and the cove feels calm, nothing more.
+@ No Eclipse, no villain talk, no mechanics.
+@ Stands at (3, 17) on open sand at the west end of the south shore,
+@ facing right toward the entrance and the grunts' old spot.
+@ Tile verified the same way as the sailor: raw 0x3124, collision 0,
+@ MB_SAND; all 4 neighbours walkable.
+TidalCoves_EventScript_Beachgoer::
+	lock
+	faceplayer
+	goto_if_set FLAG_COVES_BOSS_BEATEN, TidalCoves_EventScript_BeachgoerAfter
+	msgbox TidalCoves_Text_BeachgoerBefore, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_BeachgoerAfter::
+	msgbox TidalCoves_Text_BeachgoerAfter, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_Text_BeachgoerBefore::
+	.string "The rock pools here are\n"
+	.string "lovely at low tide.$"
+
+TidalCoves_Text_BeachgoerAfter::
+	.string "The big GYARADOS is gone!\n"
+	.string "The cove feels calm again.$"
 
 @ Aqua/Magma first-entry cutscene (Route102 pattern): plays automatically
 @ when the player steps onto (10,18) or (11,18) just inside either

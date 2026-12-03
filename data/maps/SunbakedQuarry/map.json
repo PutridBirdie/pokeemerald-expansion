@@ -140,6 +140,34 @@
       "trainer_type": "TRAINER_TYPE_NONE",
       "x": 9,
       "y": 15
+    },
+    {
+      "elevation": 3,
+      "flag": "0",
+      "graphics_id": "OBJ_EVENT_GFX_OLD_WOMAN",
+      "local_id": "LOCALID_SUNBAKED_QUARRY_POTTER",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "script": "SunbakedQuarry_EventScript_Potter",
+      "trainer_sight_or_berry_tree_id": "0",
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "x": 5,
+      "y": 14
+    },
+    {
+      "elevation": 3,
+      "flag": "0",
+      "graphics_id": "OBJ_EVENT_GFX_BOY_1",
+      "local_id": "LOCALID_SUNBAKED_QUARRY_BOY",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "script": "SunbakedQuarry_EventScript_Boy",
+      "trainer_sight_or_berry_tree_id": "0",
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "x": 12,
+      "y": 10
     }
   ],
   "region": "REGION_HOENN",

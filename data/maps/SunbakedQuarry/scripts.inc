@@ -53,6 +53,7 @@ SunbakedQuarry_EventScript_BossReward::
 	giveitem ITEM_SUN_SHARD, 2
 	giveitem ITEM_HYPER_POTION
 	setflag FLAG_HIDE_SUNBAKED_QUARRY_TYRANITAR
+	setflag FLAG_QUARRY_BOSS_BEATEN
 	specialvar VAR_RESULT, GetLocalDayCount
 	copyvar VAR_QUARRY_BOSS_DAY, VAR_RESULT
 	random 100
@@ -95,6 +96,63 @@ SunbakedQuarry_EventScript_Worker::
 	release
 	end
 
+@ Quest-giver (a): an old potter glazing pots with SUN SHARD dust.
+@ Repeatable fetch, no flag/var needed: each talk checks for 2 SUN
+@ SHARDS, asks YESNO so the player can keep shards for crafting,
+@ then trades 2 SUN SHARDS for 1 COMMON TOKEN. Pattern copied from
+@ the Oldale delivery quests (checkitem / checkitemspace /
+@ removeitem / giveitem). 2 shards is a fair ask: SUN SHARDS are
+@ rare (this quarry is the first wild source) and the boss hands
+@ out 2 a day, so one boss win funds one trade.
+SunbakedQuarry_EventScript_Potter::
+	lock
+	faceplayer
+	checkitem ITEM_SUN_SHARD, 2
+	goto_if_eq VAR_RESULT, FALSE, SunbakedQuarry_EventScript_PotterWant
+	msgbox SunbakedQuarry_Text_PotterTrade, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SunbakedQuarry_EventScript_PotterDecline
+	checkitemspace ITEM_COMMON_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, SunbakedQuarry_EventScript_PotterNoRoom
+	removeitem ITEM_SUN_SHARD, 2
+	giveitem ITEM_COMMON_TOKEN
+	msgbox SunbakedQuarry_Text_PotterThanks, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarry_EventScript_PotterWant::
+	msgbox SunbakedQuarry_Text_PotterWant, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarry_EventScript_PotterDecline::
+	msgbox SunbakedQuarry_Text_PotterDecline, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarry_EventScript_PotterNoRoom::
+	msgbox SunbakedQuarry_Text_PotterNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+@ Flavour NPC (c): a boy hanging around the quarry. His line
+@ changes after the boss is beaten for the first time
+@ (FLAG_QUARRY_BOSS_BEATEN, set in the boss-win script and never
+@ cleared). Before: an ordinary line about the warm rocks. After:
+@ hearsay only, he noticed the big TYRANITAR is gone and the
+@ quarry is quiet. No Eclipse talk, no mechanics.
+SunbakedQuarry_EventScript_Boy::
+	lock
+	faceplayer
+	goto_if_set FLAG_QUARRY_BOSS_BEATEN, SunbakedQuarry_EventScript_BoyAfter
+	msgbox SunbakedQuarry_Text_BoyBefore, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarry_EventScript_BoyAfter::
+	msgbox SunbakedQuarry_Text_BoyAfter, MSGBOX_DEFAULT
+	release
+	end
+
 SunbakedQuarry_Text_BossRoar:
 	.string "The TYRANITAR lets out a huge roar!$"
 
@@ -113,6 +171,34 @@ SunbakedQuarry_Text_BossNoRoom:
 
 SunbakedQuarry_Text_Worker:
 	.string "Some buyer pays us in tokens.\pNever once seen their face.$"
+
+SunbakedQuarry_Text_PotterWant:
+	.string "My pots need SUN SHARD dust.\n"
+	.string "My kiln stays too cold alone.$"
+
+SunbakedQuarry_Text_PotterTrade:
+	.string "You have SUN SHARDS!\n"
+	.string "Trade 2 for a COMMON TOKEN?$"
+
+SunbakedQuarry_Text_PotterDecline:
+	.string "Keep them warm for me.\n"
+	.string "I will be here glazing.$"
+
+SunbakedQuarry_Text_PotterThanks:
+	.string "These will fire my pots gold!\p"
+	.string "Come back with more shards.$"
+
+SunbakedQuarry_Text_PotterNoRoom:
+	.string "Your BAG is full.\n"
+	.string "Make room, then come back.$"
+
+SunbakedQuarry_Text_BoyBefore:
+	.string "The rocks here soak up the sun.\n"
+	.string "They stay warm all night long.$"
+
+SunbakedQuarry_Text_BoyAfter:
+	.string "The TYRANITAR is gone!\n"
+	.string "The quarry is quiet now!$"
 
 @ Aqua/Magma first-entry cutscene. Plays automatically when the player
 @ walks north from either entrance warp (coord triggers on y17, gated

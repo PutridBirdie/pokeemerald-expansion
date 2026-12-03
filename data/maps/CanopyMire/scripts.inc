@@ -86,6 +86,7 @@ CanopyMire_EventScript_BreloomBossEggNoRoom::
 @ the sprite off the map right away.
 CanopyMire_EventScript_BreloomBossHide::
 	setflag FLAG_HIDE_CANOPY_MIRE_BRELOOM
+	setflag FLAG_MIRE_BOSS_BEATEN
 	specialvar VAR_RESULT, GetLocalDayCount
 	copyvar VAR_CANOPY_MIRE_BOSS_DAY, VAR_RESULT
 	removeobject LOCALID_CANOPY_MIRE_BRELOOM
@@ -97,6 +98,61 @@ CanopyMire_EventScript_Woodcutter::
 	lock
 	faceplayer
 	msgbox CanopyMire_Text_Woodcutter, MSGBOX_DEFAULT
+	release
+	end
+
+@ Herbalist NPC: one small repeatable fetch quest, Oldale delivery
+@ pattern (check item count, take items, give reward). She brews
+@ a tea from LEAF SHARDS for her old knees - a personal want,
+@ nothing to do with the region. No new flags or vars: the quest
+@ is stateless, so talking to her always offers it again and the
+@ reward repeats. 3 LEAF SHARDS -> 2 COMMON TOKENS.
+CanopyMire_EventScript_Herbalist::
+	lock
+	faceplayer
+	msgbox CanopyMire_Text_HerbalistOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CanopyMire_EventScript_HerbalistDecline
+	checkitem ITEM_LEAF_SHARD, 3
+	goto_if_eq VAR_RESULT, FALSE, CanopyMire_EventScript_HerbalistReminder
+	checkitemspace ITEM_COMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, CanopyMire_EventScript_HerbalistNoRoom
+	removeitem ITEM_LEAF_SHARD, 3
+	giveitem ITEM_COMMON_TOKEN, 2
+	msgbox CanopyMire_Text_HerbalistDone, MSGBOX_DEFAULT
+	release
+	end
+
+CanopyMire_EventScript_HerbalistDecline::
+	msgbox CanopyMire_Text_HerbalistDecline, MSGBOX_DEFAULT
+	release
+	end
+
+CanopyMire_EventScript_HerbalistReminder::
+	msgbox CanopyMire_Text_HerbalistReminder, MSGBOX_DEFAULT
+	release
+	end
+
+CanopyMire_EventScript_HerbalistNoRoom::
+	msgbox CanopyMire_Text_HerbalistNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+@ Flavour NPC: one ordinary line about the Mire, which changes
+@ after the boss is beaten for the first time (FLAG_MIRE_BOSS_BEATEN,
+@ set in the boss-win script and never cleared). She only knows
+@ hearsay - the big BRELOOM is gone and the mire feels calm.
+@ No Eclipse, no villain talk, no mechanics.
+@ (Oldale WestWatcher pattern: data/maps/OldaleTown/scripts.inc)
+CanopyMire_EventScript_MireWatcher::
+	lock
+	faceplayer
+	goto_if_set FLAG_MIRE_BOSS_BEATEN, CanopyMire_EventScript_MireWatcherAfter
+	msgbox CanopyMire_Text_MireWatcherBefore, MSGBOX_DEFAULT
+	release
+	end
+
+CanopyMire_EventScript_MireWatcherAfter::
+	msgbox CanopyMire_Text_MireWatcherAfter, MSGBOX_DEFAULT
 	release
 	end
 
@@ -118,6 +174,39 @@ CanopyMire_Text_BreloomBossNoRoom::
 CanopyMire_Text_Woodcutter::
 	.string "I stopped cutting here.\n"
 	.string "Eggs keep vanishing in the mire.$"
+
+CanopyMire_Text_HerbalistOffer:
+	.string "My tea needs LEAF SHARDS.\n"
+	.string "It soothes my old knees.\p"
+	.string "Bring me 3 LEAF SHARDS and\n"
+	.string "I'll pay 2 COMMON TOKENS.\p"
+	.string "Will you help an old woman?$"
+
+CanopyMire_Text_HerbalistDecline:
+	.string "No trouble, dear.\n"
+	.string "My knees can wait a little.$"
+
+CanopyMire_Text_HerbalistReminder:
+	.string "You don't have 3 LEAF SHARDS\n"
+	.string "yet. The mire grows plenty.$"
+
+CanopyMire_Text_HerbalistDone:
+	.string "Oh, lovely! These will do\n"
+	.string "just fine for my tea.\p"
+	.string "Here, 2 COMMON TOKENS,\n"
+	.string "as I promised. Thank you!$"
+
+CanopyMire_Text_HerbalistNoRoom:
+	.string "Your BAG is full!\n"
+	.string "Make some room first.$"
+
+CanopyMire_Text_MireWatcherBefore:
+	.string "The mire is so quiet today.\n"
+	.string "Only the SHROOMISH rustle.$"
+
+CanopyMire_Text_MireWatcherAfter:
+	.string "The big BRELOOM is gone!\n"
+	.string "You beat it? The mire feels calm.$"
 
 @ Aqua/Magma first-entry cutscene. Plays automatically when the player
 @ steps north from either warp (coord triggers in map.json), or when

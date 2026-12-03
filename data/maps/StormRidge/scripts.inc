@@ -96,6 +96,7 @@ StormRidge_EventScript_BossEggNoRoom::
 @ the sprite off the map right away.
 StormRidge_EventScript_BossHide::
 	setflag FLAG_HIDE_STORM_RIDGE_ELECTIVIRE
+	setflag FLAG_RIDGE_BOSS_BEATEN
 	specialvar VAR_RESULT, GetLocalDayCount
 	copyvar VAR_STORM_RIDGE_BOSS_DAY, VAR_RESULT
 	removeobject LOCALID_STORM_RIDGE_BOSS
@@ -107,6 +108,70 @@ StormRidge_EventScript_Hiker::
 	lock
 	faceplayer
 	msgbox StormRidge_Text_Hiker, MSGBOX_DEFAULT
+	release
+	end
+
+@ Quest-giver: a woman who keeps the old storm lamp burning with
+@ THUNDER SHARDS, so climbers can find their way home in the rain.
+@ One repeatable fetch quest (Oldale delivery-quest pattern):
+@ 3 THUNDER SHARDS -> 2 COMMON TOKENS. Tracked by a single flag,
+@ FLAG_RIDGE_QUEST_ACCEPTED: unset = offer, set = check and reward.
+@ No new var needed; the quest repeats every time the player
+@ comes back with 3 shards.
+StormRidge_EventScript_QuestGiver::
+	lock
+	faceplayer
+	goto_if_set FLAG_RIDGE_QUEST_ACCEPTED, StormRidge_EventScript_QuestCheck
+	msgbox StormRidge_Text_QuestOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, StormRidge_EventScript_QuestDecline
+	setflag FLAG_RIDGE_QUEST_ACCEPTED
+	msgbox StormRidge_Text_QuestAccepted, MSGBOX_DEFAULT
+	release
+	end
+
+StormRidge_EventScript_QuestDecline::
+	msgbox StormRidge_Text_QuestDecline, MSGBOX_DEFAULT
+	release
+	end
+
+StormRidge_EventScript_QuestCheck::
+	checkitem ITEM_THUNDER_SHARD, 3
+	goto_if_eq VAR_RESULT, FALSE, StormRidge_EventScript_QuestReminder
+	checkitemspace ITEM_COMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, StormRidge_EventScript_QuestNoRoom
+	removeitem ITEM_THUNDER_SHARD, 3
+	giveitem ITEM_COMMON_TOKEN, 2
+	msgbox StormRidge_Text_QuestDone, MSGBOX_DEFAULT
+	release
+	end
+
+StormRidge_EventScript_QuestReminder::
+	msgbox StormRidge_Text_QuestReminder, MSGBOX_DEFAULT
+	release
+	end
+
+StormRidge_EventScript_QuestNoRoom::
+	msgbox StormRidge_Text_QuestNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+@ Flavour NPC: a kid who climbs up to watch the storms. His line
+@ changes after the boss is beaten for the first time
+@ (FLAG_RIDGE_BOSS_BEATEN, set in the boss-win script and never
+@ cleared). Hearsay only: he noticed the big ELECTIVIRE is gone
+@ and the ridge feels different. He did not see it clearly, names
+@ nobody, explains nothing.
+@ (Pattern: OldaleTown_EventScript_WestWatcher.)
+StormRidge_EventScript_RidgeKid::
+	lock
+	faceplayer
+	goto_if_set FLAG_RIDGE_BOSS_BEATEN, StormRidge_EventScript_RidgeKidAfter
+	msgbox StormRidge_Text_RidgeKidBefore, MSGBOX_DEFAULT
+	release
+	end
+
+StormRidge_EventScript_RidgeKidAfter::
+	msgbox StormRidge_Text_RidgeKidAfter, MSGBOX_DEFAULT
 	release
 	end
 
@@ -246,3 +311,39 @@ StormRidge_Text_GruntSceneAfterBattle:
 	.string "Take your shards.\p"
 	.string "TEAM AQUA GRUNT: Yeah…\n"
 	.string "But who is buying them?$"
+
+StormRidge_Text_QuestOffer:
+	.string "My storm lamp burns\n"
+	.string "THUNDER SHARDS to stay lit.\p"
+	.string "3 THUNDER SHARDS for\n"
+	.string "2 COMMON TOKENS. Deal?$"
+
+StormRidge_Text_QuestAccepted:
+	.string "Thank you! The lamp\n"
+	.string "will burn bright tonight.$"
+
+StormRidge_Text_QuestDecline:
+	.string "No harm in asking.\n"
+	.string "The lamp can wait a little.$"
+
+StormRidge_Text_QuestReminder:
+	.string "Still need 3 THUNDER SHARDS\n"
+	.string "for the lamp, dear.$"
+
+StormRidge_Text_QuestNoRoom:
+	.string "Your BAG is full!\n"
+	.string "Make some room first.$"
+
+StormRidge_Text_QuestDone:
+	.string "These will keep the lamp\n"
+	.string "burning through the storm!\p"
+	.string "Here - 2 COMMON TOKENS,\n"
+	.string "as promised. Thank you!$"
+
+StormRidge_Text_RidgeKidBefore:
+	.string "I come up here to watch\n"
+	.string "the lightning split the sky!$"
+
+StormRidge_Text_RidgeKidAfter:
+	.string "The ELECTIVIRE is gone!\n"
+	.string "You beat it? That was amazing!$"

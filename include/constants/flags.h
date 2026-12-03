@@ -71,13 +71,11 @@
 #define FLAG_RIDGE_GRUNTS_DONE      0x31 // Grind area hack: Storm Ridge Aqua/Magma cutscene done
 #define FLAG_HIDE_RIDGE_GRUNT_MAGMA 0x32 // Grind area hack: hide Magma grunt in Storm Ridge after cutscene
 #define FLAG_HIDE_RIDGE_GRUNT_AQUA  0x33 // Grind area hack: hide Aqua grunt in Storm Ridge after cutscene
-#define FLAG_UNUSED_0x032    0x32 // Unused Flag
-#define FLAG_UNUSED_0x033    0x33 // Unused Flag
-#define FLAG_UNUSED_0x034    0x34 // Unused Flag
-#define FLAG_UNUSED_0x035    0x35 // Unused Flag
-#define FLAG_UNUSED_0x036    0x36 // Unused Flag
-#define FLAG_UNUSED_0x037    0x37 // Unused Flag
-#define FLAG_UNUSED_0x038    0x38 // Unused Flag
+#define FLAG_RIDGE_QUEST_ACCEPTED   0x34 // Grind area hack: Storm Ridge lamp-keeper quest accepted (repeatable: 3 Thunder Shards -> 2 Common Tokens)
+#define FLAG_MIRE_BOSS_BEATEN    0x35 // Grind area hack: Canopy Mire boss (Breloom) beaten at least once - never cleared
+#define FLAG_QUARRY_BOSS_BEATEN  0x36 // Grind area hack: Sunbaked Quarry boss (Tyranitar) beaten at least once - never cleared
+#define FLAG_COVES_BOSS_BEATEN   0x37 // Grind area hack: Tidal Coves boss (Gyarados) beaten at least once - never cleared
+#define FLAG_RIDGE_BOSS_BEATEN   0x38 // Grind area hack: Storm Ridge boss (Electivire) beaten at least once - never cleared
 #define FLAG_UNUSED_0x039    0x39 // Unused Flag
 #define FLAG_UNUSED_0x03A    0x3A // Unused Flag
 #define FLAG_UNUSED_0x03B    0x3B // Unused Flag
