@@ -1151,28 +1151,73 @@ OldaleTown_EventScript_NestDone::
 @ CUTSCENE — "The vanished egg": the nest examination.
 @ Trigger: examining the nest bg event at (2,14) while the quest
 @ is at stage 1 (accepted, nest not yet examined). Plays once.
-@ Beats: (1) the player crouches by the empty nest and spots
-@ something dark in the lining; (2) the old woman turns to face
-@ the player; (3) she asks what was found; (4) the player lifts
-@ out a single black feather — long, glossy, no bird here leaves
-@ one; (5) she reacts — her birds are all brown and white;
-@ (6) she asks the player to ask around town. She then turns
-@ back to face down. No lockall: the player cannot move during
-@ the msgbox chain, and both NPCs here are static, so no other
-@ movement can interrupt the beats. The state is set to 2 the
-@ moment the feather is found, before her reaction lines, so
-@ the quest is never gated on the scene finishing.
+@ Beats: (1) the player steps up to the nest and crouches by
+@ it; (2) they spot something dark in the lining — "!" and a
+@ beat; (3) the old woman turns to face the player; (4) she
+@ asks what was found; (5) the player lifts out a single black
+@ feather — long, glossy, no bird here leaves one; (6) she
+@ reacts — "?" and a beat, then her birds are all brown and
+@ white; (7) she asks the player to ask around town. She then
+@ turns back to face down. lock/release wraps the scene because
+@ the script moves the player (the step onto the nest tile);
+@ the player cannot move on their own during the msgbox chain
+@ and both NPCs here are static, so no other movement can
+@ interrupt the beats. The state is set to 2 the moment the
+@ feather is found, before her reaction lines, so the quest is
+@ never gated on the scene finishing.
+@ The step: the player walks one tile onto the nest (2,14) in
+@ the direction they face. The nest tile and both approach
+@ tiles (2,13)/(2,15) are open ground (MB_NORMAL, no collision
+@ override, elevation 3); (1,14) is a tree row (collision 1)
+@ and (3,14) is the old woman, so those approaches can never
+@ happen — the east case is kept only as a safety net.
 OldaleTown_EventScript_NestScene::
+	lock
+	goto_if_eq VAR_FACING, DIR_SOUTH, OldaleTown_EventScript_NestStepSouth
+	goto_if_eq VAR_FACING, DIR_NORTH, OldaleTown_EventScript_NestStepNorth
+	goto_if_eq VAR_FACING, DIR_EAST, OldaleTown_EventScript_NestStepEast
+	goto OldaleTown_EventScript_NestStepDone
+
+OldaleTown_EventScript_NestStepSouth::
+	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
+	waitmovement 0
+	goto OldaleTown_EventScript_NestStepDone
+
+OldaleTown_EventScript_NestStepNorth::
+	applymovement LOCALID_PLAYER, Common_Movement_WalkUp
+	waitmovement 0
+	goto OldaleTown_EventScript_NestStepDone
+
+OldaleTown_EventScript_NestStepEast::
+	applymovement LOCALID_PLAYER, Common_Movement_WalkRight
+	waitmovement 0
+	goto OldaleTown_EventScript_NestStepDone
+
+OldaleTown_EventScript_NestStepDone::
+	delay 20
 	msgbox OldaleTown_Text_NestExamine1, MSGBOX_DEFAULT
+	@ Staging: the player spots the dark thing in the lining —
+	@ "!" and a beat before the old woman turns.
+	playse SE_PIN
+	applymovement LOCALID_PLAYER, Common_Movement_ExclamationMark
+	waitmovement 0
+	delay 20
 	applymovement LOCALID_OLDALE_OLD_WOMAN, Common_Movement_FacePlayer
 	waitmovement 0
 	msgbox OldaleTown_Text_NestExamine2, MSGBOX_DEFAULT
 	msgbox OldaleTown_Text_NestFeather, MSGBOX_DEFAULT
 	setvar VAR_VANISHED_EGG_QUEST, 2
+	@ Staging: she does not believe it at first — "?" and a
+	@ beat before her reaction lines.
+	playse SE_PIN
+	applymovement LOCALID_OLDALE_OLD_WOMAN, Common_Movement_QuestionMark
+	waitmovement 0
+	delay 20
 	msgbox OldaleTown_Text_NestOldWomanReact, MSGBOX_DEFAULT
 	msgbox OldaleTown_Text_NestOldWomanAsk, MSGBOX_DEFAULT
 	applymovement LOCALID_OLDALE_OLD_WOMAN, Common_Movement_FaceOriginalDirection
 	waitmovement 0
+	release
 	end
 
 OldaleTown_Text_VanishedEggOffer:
@@ -1300,18 +1345,58 @@ OldaleTown_EventScript_EggMerchant::
 	goto_if_eq VAR_RESULT, 0, OldaleTown_EventScript_MerchantNoEggs
 	@ CUTSCENE — "The egg merchant": first meeting. Plays once.
 	@ Trigger: first talk while the quest is unoffered and the
-	@ player holds an egg. Beats: (1) he spots the player and
-	@ calls over with an exclamation bubble; (2) the pitch as
-	@ a little performance — he buys eggs, good money, no
-	@ questions, better than the Mart. The scene then flows
+	@ player holds an egg. Beats: (1) he spots the player —
+	@ "!" with SE_PIN and a beat; (2) he steps in toward the
+	@ player (a step in place in the direction he faces after
+	@ faceplayer) and calls over; (3) the pitch as a little
+	@ performance — he buys eggs, good money, no questions,
+	@ better than the Mart — with a pause after the call-over
+	@ so the pitch lands. He never walks a tile: every tile
+	@ next to him is either the player (he would bump) or the
+	@ Mart wall to the north (15,6, collision 1), so the lean
+	@ in place is the step forward. The scene then flows
 	@ straight into the offer below. If the player declines
 	@ the offer, the quest still completes (refuse path), so
 	@ the scene never gates progress; if the player cancels
 	@ the egg chooser, the quest sits at stage 1 and the next
 	@ talk goes straight to the offer with no scene replay.
+	playse SE_PIN
 	applymovement LOCALID_OLDALE_EGG_MERCHANT, Common_Movement_ExclamationMark
 	waitmovement 0
+	delay 20
+	@ Staging: he steps in toward the player as he calls them
+	@ over — a step in place, in the direction he faces after
+	@ faceplayer (VAR_FACING is the player's facing). The
+	@ south case can never happen (the Mart wall is north of
+	@ him at (15,6)) but is kept so the switch is total.
+	goto_if_eq VAR_FACING, DIR_NORTH, OldaleTown_EventScript_MerchantLeanSouth
+	goto_if_eq VAR_FACING, DIR_EAST, OldaleTown_EventScript_MerchantLeanWest
+	goto_if_eq VAR_FACING, DIR_WEST, OldaleTown_EventScript_MerchantLeanEast
+	goto OldaleTown_EventScript_MerchantLeanNorth
+
+OldaleTown_EventScript_MerchantLeanSouth::
+	applymovement LOCALID_OLDALE_EGG_MERCHANT, Common_Movement_WalkInPlaceFasterDown
+	waitmovement 0
+	goto OldaleTown_EventScript_MerchantLeanDone
+
+OldaleTown_EventScript_MerchantLeanWest::
+	applymovement LOCALID_OLDALE_EGG_MERCHANT, Common_Movement_WalkInPlaceFasterLeft
+	waitmovement 0
+	goto OldaleTown_EventScript_MerchantLeanDone
+
+OldaleTown_EventScript_MerchantLeanEast::
+	applymovement LOCALID_OLDALE_EGG_MERCHANT, Common_Movement_WalkInPlaceFasterRight
+	waitmovement 0
+	goto OldaleTown_EventScript_MerchantLeanDone
+
+OldaleTown_EventScript_MerchantLeanNorth::
+	applymovement LOCALID_OLDALE_EGG_MERCHANT, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	goto OldaleTown_EventScript_MerchantLeanDone
+
+OldaleTown_EventScript_MerchantLeanDone::
 	msgbox OldaleTown_Text_MerchantScene1, MSGBOX_DEFAULT
+	delay 20
 	msgbox OldaleTown_Text_MerchantScene2, MSGBOX_DEFAULT
 	msgbox OldaleTown_Text_MerchantScene3, MSGBOX_DEFAULT
 	setvar VAR_EGG_MERCHANT_QUEST, 1

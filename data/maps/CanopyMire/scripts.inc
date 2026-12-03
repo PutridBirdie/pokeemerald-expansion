@@ -278,23 +278,50 @@ CanopyMire_Text_MireWatcherAfter:
 CanopyMire_EventScript_GruntScene::
 	lockall
 	goto_if_set FLAG_MIRE_GRUNTS_DONE, CanopyMire_EventScript_GruntSceneEnd
-	@ Magma turns to Aqua to argue; Aqua turns to answer him.
-	applymovement LOCALID_CANOPY_MIRE_GRUNT_MAGMA, Common_Movement_FaceRight
-	applymovement LOCALID_CANOPY_MIRE_GRUNT_AQUA, Common_Movement_FaceLeft
+	@ Magma steps toward Aqua to argue, Aqua steps up to answer
+	@ him. In-place steps only: the grunts stand shoulder to
+	@ shoulder (10,16)/(11,16), so a real step sideways would
+	@ walk into each other, and the Mire layout .bin is not
+	@ present locally to verify any tile. The argument opens
+	@ with a beat of silence before the first line.
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterRight
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
+	delay 20
 	msgbox CanopyMire_Text_GruntSceneMagmaWant, MSGBOX_DEFAULT
 	msgbox CanopyMire_Text_GruntSceneAquaDoubt, MSGBOX_DEFAULT
 	msgbox CanopyMire_Text_GruntSceneMagmaHint, MSGBOX_DEFAULT
+	@ Aqua is caught by the buyer detail - a "?" over her head
+	@ before she answers. Question bubbles are silent.
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_AQUA, Common_Movement_QuestionMark
+	waitmovement 0
+	delay 10
 	msgbox CanopyMire_Text_GruntSceneAquaHint, MSGBOX_DEFAULT
-	@ Both turn on the player, standing south of them on the path.
+	@ The argument dies. A pause, then both turn on the player
+	@ at once - slow, quiet turns, the mire gone still - with
+	@ "!" bubbles and the pin sound.
+	delay 30
 	applymovement LOCALID_CANOPY_MIRE_GRUNT_MAGMA, Common_Movement_FaceDown
 	applymovement LOCALID_CANOPY_MIRE_GRUNT_AQUA, Common_Movement_FaceDown
 	waitmovement 0
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_MAGMA, Common_Movement_ExclamationMark
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_AQUA, Common_Movement_ExclamationMark
+	playse SE_PIN
+	waitmovement 0
+	delay 20
 	msgbox CanopyMire_Text_GruntSceneCaughtListening, MSGBOX_DEFAULT
 	msgbox CanopyMire_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
+	@ Magma steps up to the player before the battle.
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterDown
+	waitmovement 0
+	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_CANOPY_MIRE_GRUNT_MAGMA
 	trainerbattle_single TRAINER_GRUNT_MIRE_MAGMA, CanopyMire_Text_GruntMagmaIntro, CanopyMire_Text_GruntMagmaDefeated
 	msgbox CanopyMire_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	@ Aqua steps up to the player before her battle.
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
+	waitmovement 0
+	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_CANOPY_MIRE_GRUNT_AQUA
 	trainerbattle_single TRAINER_GRUNT_MIRE_AQUA, CanopyMire_Text_GruntAquaIntro, CanopyMire_Text_GruntAquaDefeated
 	setflag FLAG_MIRE_GRUNTS_DONE

@@ -353,29 +353,52 @@ TidalCoves_Text_BeachgoerAfter::
 TidalCoves_EventScript_GruntScene::
 	lockall
 	goto_if_set FLAG_COVES_GRUNTS_DONE, TidalCoves_EventScript_GruntSceneEnd
+	delay 10
 	@ Magma faces Aqua to claim the pool; Aqua faces Magma to answer.
 	applymovement LOCALID_TIDAL_COVES_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterRight
 	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
 	msgbox TidalCoves_Text_GruntSceneMagmaClaim, MSGBOX_DEFAULT
+	@ Aqua steps up toward the pool as he claims the FEEBAS in it.
+	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_WalkUp
+	waitmovement 0
 	msgbox TidalCoves_Text_GruntSceneAquaClaim, MSGBOX_DEFAULT
 	msgbox TidalCoves_Text_GruntSceneMagmaHint, MSGBOX_DEFAULT
+	@ Aqua steps back down to Magma before answering.
+	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_WalkDown
+	waitmovement 0
 	msgbox TidalCoves_Text_GruntSceneAquaHint, MSGBOX_DEFAULT
-	@ Both turn on the player, caught staring at the pool.
-	applymovement LOCALID_TIDAL_COVES_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterDown
-	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterLeft
+	@ Beat: the grunts notice the player standing there.
+	delay 20
+	applymovement LOCALID_TIDAL_COVES_GRUNT_MAGMA, Common_Movement_ExclamationMark
+	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_ExclamationMark
+	playse SE_PIN
+	waitmovement 0
+	delay 10
+	@ Magma steps down toward the player; Aqua turns on the player.
+	applymovement LOCALID_TIDAL_COVES_GRUNT_MAGMA, Common_Movement_WalkDown
+	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
 	waitmovement 0
 	msgbox TidalCoves_Text_GruntSceneCaughtStaring, MSGBOX_DEFAULT
 	msgbox TidalCoves_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
+	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_TIDAL_COVES_GRUNT_MAGMA
 	trainerbattle_single TRAINER_GRUNT_COVES_MAGMA, TidalCoves_Text_GruntMagmaIntro, TidalCoves_Text_GruntMagmaDefeated
+	@ Aqua steps into Magma's old spot to take his turn.
+	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_WalkLeft
+	waitmovement 0
 	msgbox TidalCoves_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_TIDAL_COVES_GRUNT_AQUA
 	trainerbattle_single TRAINER_GRUNT_COVES_AQUA, TidalCoves_Text_GruntAquaIntro, TidalCoves_Text_GruntAquaDefeated
 	setflag FLAG_COVES_GRUNTS_DONE
 	setvar VAR_COVES_GRUNT_STATE, 1
 	setflag FLAG_HIDE_COVES_GRUNT_MAGMA
 	setflag FLAG_HIDE_COVES_GRUNT_AQUA
+	@ Beaten, both turn their backs on the player and the pool.
+	applymovement LOCALID_TIDAL_COVES_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterUp
+	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterRight
+	waitmovement 0
 	msgbox TidalCoves_Text_GruntSceneAfterBattle, MSGBOX_DEFAULT
 	removeobject LOCALID_TIDAL_COVES_GRUNT_MAGMA
 	removeobject LOCALID_TIDAL_COVES_GRUNT_AQUA

@@ -201,26 +201,59 @@ SunbakedQuarry_Text_BoyAfter:
 SunbakedQuarry_EventScript_GruntScene::
 	lockall
 	goto_if_set FLAG_QUARRY_GRUNTS_DONE, SunbakedQuarry_EventScript_GruntSceneEnd
-	@ Magma turns to Aqua to argue; Aqua turns to answer him.
+	@ Magma steps toward Aqua to argue, Aqua steps up to answer
+	@ him. In-place steps only: the grunts stand shoulder to
+	@ shoulder (8,15)/(9,15), so a real step sideways would
+	@ walk into each other, and the Quarry layout .bin is not
+	@ present locally to verify any tile. The argument opens
+	@ with a beat of heat haze before the first line.
 	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterRight
 	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
+	delay 20
 	msgbox SunbakedQuarry_Text_GruntSceneMagmaClaim, MSGBOX_DEFAULT
 	msgbox SunbakedQuarry_Text_GruntSceneAquaDoubt, MSGBOX_DEFAULT
 	msgbox SunbakedQuarry_Text_GruntSceneMagmaBuyer, MSGBOX_DEFAULT
+	@ Aqua is startled by the tokens detail - a "!" over her
+	@ head with the pin sound - before she answers.
+	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA, Common_Movement_ExclamationMark
+	playse SE_PIN
+	waitmovement 0
+	delay 10
 	msgbox SunbakedQuarry_Text_GruntSceneAquaHint, MSGBOX_DEFAULT
 	msgbox SunbakedQuarry_Text_GruntSceneMagmaDig, MSGBOX_DEFAULT
 	msgbox SunbakedQuarry_Text_GruntSceneAquaLaugh, MSGBOX_DEFAULT
-	@ Both turn on the player, standing below them by the vents.
+	@ Magma bristles at being laughed at and steps toward
+	@ Aqua in place, hot-tempered, before either notices you.
+	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterRight
+	waitmovement 0
+	delay 10
+	@ The argument dies. A pause, then both step toward the
+	@ player at once - sharp, together - with "!" bubbles
+	@ and the pin sound.
+	delay 30
 	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterDown
 	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
 	waitmovement 0
+	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA, Common_Movement_ExclamationMark
+	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA, Common_Movement_ExclamationMark
+	playse SE_PIN
+	waitmovement 0
+	delay 20
 	msgbox SunbakedQuarry_Text_GruntSceneMagmaCaught, MSGBOX_DEFAULT
 	msgbox SunbakedQuarry_Text_GruntSceneAquaJoins, MSGBOX_DEFAULT
 	msgbox SunbakedQuarry_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
+	@ Magma steps up to the player before the battle.
+	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterDown
+	waitmovement 0
+	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA
 	trainerbattle_single TRAINER_GRUNT_QUARRY_MAGMA, SunbakedQuarry_Text_GruntMagmaIntro, SunbakedQuarry_Text_GruntMagmaDefeated
 	msgbox SunbakedQuarry_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	@ Aqua steps up to the player before her battle.
+	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
+	waitmovement 0
+	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA
 	trainerbattle_single TRAINER_GRUNT_QUARRY_AQUA, SunbakedQuarry_Text_GruntAquaIntro, SunbakedQuarry_Text_GruntAquaDefeated
 	setflag FLAG_QUARRY_GRUNTS_DONE

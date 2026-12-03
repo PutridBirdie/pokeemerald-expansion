@@ -214,14 +214,28 @@ StormRidge_EventScript_RidgeKidNoRoom::
 StormRidge_EventScript_GruntScene::
 	lockall
 	goto_if_set FLAG_RIDGE_GRUNTS_DONE, StormRidge_EventScript_GruntSceneEnd
+	delay 10
 	@ The grunts face each other, mid-argument.
 	applymovement LOCALID_STORM_RIDGE_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterRight
 	applymovement LOCALID_STORM_RIDGE_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
 	msgbox StormRidge_Text_GruntSceneMagmaClaim, MSGBOX_DEFAULT
 	msgbox StormRidge_Text_GruntSceneAquaRetort, MSGBOX_DEFAULT
+	@ Magma steps down toward the player as he asks where the shards went.
+	applymovement LOCALID_STORM_RIDGE_GRUNT_MAGMA, Common_Movement_WalkDown
+	waitmovement 0
 	msgbox StormRidge_Text_GruntSceneMagmaShard, MSGBOX_DEFAULT
+	@ Aqua steps down beside him to answer.
+	applymovement LOCALID_STORM_RIDGE_GRUNT_AQUA, Common_Movement_WalkDown
+	waitmovement 0
 	msgbox StormRidge_Text_GruntSceneAquaHint, MSGBOX_DEFAULT
+	@ Beat: thunder cracks as both spot the player standing in the rain.
+	delay 30
+	applymovement LOCALID_STORM_RIDGE_GRUNT_MAGMA, Common_Movement_ExclamationMark
+	applymovement LOCALID_STORM_RIDGE_GRUNT_AQUA, Common_Movement_ExclamationMark
+	playse SE_THUNDER
+	waitmovement 0
+	delay 20
 	@ Both turn on the player, standing in the rain behind them.
 	applymovement LOCALID_STORM_RIDGE_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterDown
 	applymovement LOCALID_STORM_RIDGE_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
@@ -229,9 +243,15 @@ StormRidge_EventScript_GruntScene::
 	msgbox StormRidge_Text_GruntSceneMagmaAccuse, MSGBOX_DEFAULT
 	msgbox StormRidge_Text_GruntSceneAquaDismiss, MSGBOX_DEFAULT
 	msgbox StormRidge_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
+	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_STORM_RIDGE_GRUNT_MAGMA
 	trainerbattle_single TRAINER_GRUNT_RIDGE_MAGMA, StormRidge_Text_GruntMagmaIntro, StormRidge_Text_GruntMagmaDefeated
+	@ Aqua stamps in place as the storm backs him up.
+	applymovement LOCALID_STORM_RIDGE_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
+	playse SE_THUNDER2
+	waitmovement 0
 	msgbox StormRidge_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_STORM_RIDGE_GRUNT_AQUA
 	trainerbattle_single TRAINER_GRUNT_RIDGE_AQUA, StormRidge_Text_GruntAquaIntro, StormRidge_Text_GruntAquaDefeated
 	setflag FLAG_RIDGE_GRUNTS_DONE

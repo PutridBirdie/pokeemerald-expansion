@@ -332,7 +332,18 @@ LittlerootTown_ProfessorBirchsLab_EventScript_AideReceivedStarter::
 LittlerootTown_ProfessorBirchsLab_EventScript_StopAtDoor::
 	lockall
 	goto_if_set FLAG_LAB_STARTER_GACHA_USED, LittlerootTown_ProfessorBirchsLab_EventScript_StopAtDoorEnd
+	@ Staging: the aide spots the player making for the door -
+	@ "!" and a call-out before he speaks. He stays where he
+	@ stands: he wanders (range 1 around (9,8)), so his tile is
+	@ not fixed and no walk-to-the-player path is safe - a step
+	@ in place toward the player reads as him stepping in.
+	playse SE_PIN
+	applymovement LOCALID_BIRCHS_LAB_AIDE, Common_Movement_ExclamationMark
+	waitmovement LOCALID_BIRCHS_LAB_AIDE
+	delay 20
 	applymovement LOCALID_BIRCHS_LAB_AIDE, Common_Movement_FacePlayer
+	waitmovement LOCALID_BIRCHS_LAB_AIDE
+	applymovement LOCALID_BIRCHS_LAB_AIDE, Common_Movement_WalkInPlaceFasterDown
 	waitmovement LOCALID_BIRCHS_LAB_AIDE
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideStopAtDoor, MSGBOX_DEFAULT
 	closemessage
@@ -564,10 +575,23 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchTokenNoRoomTalk::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex::
+	@ Staging: Birch celebrates the badge - "!" before he even
+	@ speaks - and the handover ends in a fumble: he looks down
+	@ at the floor, the DEX bounces once, and only then comes
+	@ the "Oops!" line. SE_BALL_BOUNCE_1 is the same bounce the
+	@ Route 102 MASTER BALL scene uses.
+	playse SE_PIN
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_ExclamationMark
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	delay 20
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchDexReady, MSGBOX_DEFAULT
 	closemessage
 	delay 30
 	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterDown
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	playse SE_BALL_BOUNCE_1
+	delay 30
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped, MSGBOX_DEFAULT
 	closemessage
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
@@ -678,6 +702,15 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	@ test it themselves. The pull itself lives on the gacha object.
 	@ No ReceivePokedex call here, and FLAG_SYS_POKEMON_GET is only set
 	@ once the pull actually succeeds (on the machine script).
+	@ Staging: Birch is elbow-deep in the machine as the
+	@ player walks in - a fiddle at the gacha and a couple of
+	@ tool clicks before he even speaks.
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterLeft
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	playse SE_CLICK
+	delay 10
+	playse SE_CLICK
+	delay 10
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchTinkering, MSGBOX_DEFAULT
 	closemessage
 	delay 30
@@ -685,6 +718,10 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	@ player only now, so the turn goes between the mutter and the
 	@ "Oh!" line (the tinkering text is split across two blocks so the
 	@ turn can happen between them — no words changed).
+	playse SE_PIN
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_ExclamationMark
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	delay 20
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterUp
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNoticesPlayer, MSGBOX_DEFAULT
@@ -699,6 +736,11 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainMissing, MSGBOX_DEFAULT
 	closemessage
 	delay 30
+	@ Staging: the worry beat - Birch's head drops for a moment
+	@ at the missing eggs, then he looks back up to the player.
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterDown
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	delay 40
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterUp
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_DexNotReady, MSGBOX_DEFAULT
@@ -1750,11 +1792,20 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesHandIn::
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterUp
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	delay 60
+	@ Staging: a "?" over Birch as the eggs line sinks in. No
+	@ SE with it - the fork never pairs a sound with the
+	@ question-mark bubble (the quest markers use it silent).
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_QuestionMark
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	delay 20
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesRead, MSGBOX_DEFAULT
 	closemessage
 	delay 60
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesQuiet, MSGBOX_DEFAULT
 	closemessage
+	@ Staging: let the quiet beat land a moment longer before he
+	@ turns back to the player and brushes it off.
+	delay 30
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_FacePlayer
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesBrushOff, MSGBOX_DEFAULT
@@ -1813,9 +1864,20 @@ LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDone::
 @ after trainerbattle_single never run on a loss).
 LittlerootTown_ProfessorBirchsLab_EventScript_AideTestScene::
 	lockall
+	@ Staging: the aide calls it on - "!" and a beat before he
+	@ speaks.
+	playse SE_PIN
+	applymovement LOCALID_BIRCHS_LAB_AIDE, Common_Movement_ExclamationMark
+	waitmovement LOCALID_BIRCHS_LAB_AIDE
+	delay 20
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestReady, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterRight
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	@ Staging: Birch perks up at the challenge - "!" as he turns
+	@ from his computer to watch.
+	playse SE_PIN
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_ExclamationMark
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	delay 30
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestBirchWatching, MSGBOX_DEFAULT

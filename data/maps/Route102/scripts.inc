@@ -164,6 +164,9 @@ Route102_EventScript_GruntScene::
 	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterUp
 	waitmovement 0
 	msgbox Route102_Text_GruntSceneMagmaBrag, MSGBOX_DEFAULT
+	@ Aqua doubts him — question bubble over her first.
+	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Common_Movement_QuestionMark
+	waitmovement 0
 	msgbox Route102_Text_GruntSceneAquaDoubt, MSGBOX_DEFAULT
 	@ Magma steps forward and throws the MASTER BALL east, into the grass.
 	applymovement LOCALID_ROUTE102_GRUNT_MAGMA, Route102_Movement_GruntMagmaStepEast
@@ -171,16 +174,28 @@ Route102_EventScript_GruntScene::
 	msgbox Route102_Text_GruntSceneMagmaThrow, MSGBOX_DEFAULT
 	playse SE_BALL_THROW
 	delay 30
-	msgbox Route102_Text_GruntSceneBallBounce, MSGBOX_DEFAULT
+	@ The ball bounces off something unseen — both grunts react.
+	applymovement LOCALID_ROUTE102_GRUNT_MAGMA, Common_Movement_ExclamationMark
+	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Common_Movement_ExclamationMark
 	playse SE_BALL_BOUNCE_1
-	delay 20
-	@ Aqua laughs at him.
-	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterUp
 	waitmovement 0
+	delay 20
+	msgbox Route102_Text_GruntSceneBallBounce, MSGBOX_DEFAULT
+	delay 20
+	@ Aqua doubles over laughing and steps back from him.
+	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Route102_Movement_GruntAquaStepWest
+	waitmovement 0
+	delay 10
 	msgbox Route102_Text_GruntSceneAquaLaugh, MSGBOX_DEFAULT
 	@ Both turn on the player — caught laughing at them.
-	applymovement LOCALID_ROUTE102_GRUNT_MAGMA, Route102_Movement_GruntMagmaStepEast
-	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterRight
+	@ Magma can't step further east ((40,9) is impassable), so both
+	@ grunts turn to face the player instead.
+	applymovement LOCALID_ROUTE102_GRUNT_MAGMA, Common_Movement_ExclamationMark
+	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Common_Movement_ExclamationMark
+	waitmovement 0
+	delay 20
+	applymovement LOCALID_ROUTE102_GRUNT_MAGMA, Common_Movement_FacePlayer
+	applymovement LOCALID_ROUTE102_GRUNT_AQUA, Common_Movement_FacePlayer
 	waitmovement 0
 	msgbox Route102_Text_GruntSceneCaughtLaughing, MSGBOX_DEFAULT
 	msgbox Route102_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
@@ -195,6 +210,11 @@ Route102_EventScript_GruntScene::
 	@ take the player to the central hub. OnTransition handles later visits.
 	clearflag FLAG_HIDE_ROUTE102_HUB_GUIDE
 	addobject LOCALID_ROUTE102_HUB_GUIDE
+	@ The hub guide arrives with a "!" and steps toward the player.
+	applymovement LOCALID_ROUTE102_HUB_GUIDE, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_ROUTE102_HUB_GUIDE, Route102_Movement_HubGuideStepEast
+	waitmovement 0
 	msgbox Route102_Text_GruntSceneAfterBattle, MSGBOX_DEFAULT
 	releaseall
 	end
@@ -204,6 +224,14 @@ Route102_EventScript_GruntSceneEnd::
 	end
 
 Route102_Movement_GruntMagmaStepEast:
+	walk_right
+	step_end
+
+Route102_Movement_GruntAquaStepWest:
+	walk_left
+	step_end
+
+Route102_Movement_HubGuideStepEast:
 	walk_right
 	step_end
 
