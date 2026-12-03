@@ -351,10 +351,10 @@ OldaleTown_Mart_EventScript_BuyGarchompEgg::
 OldaleTown_Mart_EventScript_BuyGyaradosEgg::
 	getpartysize
 	goto_if_eq VAR_RESULT, PARTY_SIZE, OldaleTown_Mart_EventScript_EggSellerNoRoom
-	checkmoney 750
+	checkmoney 500
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_EventScript_EggSellerNoMoney
 	playse SE_SHOP
-	removemoney 750
+	removemoney 500
 	updatemoneybox
 	msgbox OldaleTown_Mart_Text_EggSellerBought, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_ITEM
@@ -367,10 +367,10 @@ OldaleTown_Mart_EventScript_BuyGyaradosEgg::
 OldaleTown_Mart_EventScript_BuySwampertEgg::
 	getpartysize
 	goto_if_eq VAR_RESULT, PARTY_SIZE, OldaleTown_Mart_EventScript_EggSellerNoRoom
-	checkmoney 1000
+	checkmoney 500
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_EventScript_EggSellerNoMoney
 	playse SE_SHOP
-	removemoney 1000
+	removemoney 500
 	updatemoneybox
 	msgbox OldaleTown_Mart_Text_EggSellerBought, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_ITEM
@@ -383,10 +383,10 @@ OldaleTown_Mart_EventScript_BuySwampertEgg::
 OldaleTown_Mart_EventScript_BuyBreloomEgg::
 	getpartysize
 	goto_if_eq VAR_RESULT, PARTY_SIZE, OldaleTown_Mart_EventScript_EggSellerNoRoom
-	checkmoney 2000
+	checkmoney 1500
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_EventScript_EggSellerNoMoney
 	playse SE_SHOP
-	removemoney 2000
+	removemoney 1500
 	updatemoneybox
 	msgbox OldaleTown_Mart_Text_EggSellerBought, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_ITEM
@@ -399,10 +399,10 @@ OldaleTown_Mart_EventScript_BuyBreloomEgg::
 OldaleTown_Mart_EventScript_BuyGardevoirEgg::
 	getpartysize
 	goto_if_eq VAR_RESULT, PARTY_SIZE, OldaleTown_Mart_EventScript_EggSellerNoRoom
-	checkmoney 2500
+	checkmoney 1500
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_EventScript_EggSellerNoMoney
 	playse SE_SHOP
-	removemoney 2500
+	removemoney 1500
 	updatemoneybox
 	msgbox OldaleTown_Mart_Text_EggSellerBought, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_ITEM
@@ -415,10 +415,10 @@ OldaleTown_Mart_EventScript_BuyGardevoirEgg::
 OldaleTown_Mart_EventScript_BuyFlygonEgg::
 	getpartysize
 	goto_if_eq VAR_RESULT, PARTY_SIZE, OldaleTown_Mart_EventScript_EggSellerNoRoom
-	checkmoney 4000
+	checkmoney 3000
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_EventScript_EggSellerNoMoney
 	playse SE_SHOP
-	removemoney 4000
+	removemoney 3000
 	updatemoneybox
 	msgbox OldaleTown_Mart_Text_EggSellerBought, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_ITEM
@@ -431,10 +431,10 @@ OldaleTown_Mart_EventScript_BuyFlygonEgg::
 OldaleTown_Mart_EventScript_BuySalamenceEgg::
 	getpartysize
 	goto_if_eq VAR_RESULT, PARTY_SIZE, OldaleTown_Mart_EventScript_EggSellerNoRoom
-	checkmoney 5000
+	checkmoney 3000
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_Mart_EventScript_EggSellerNoMoney
 	playse SE_SHOP
-	removemoney 5000
+	removemoney 3000
 	updatemoneybox
 	msgbox OldaleTown_Mart_Text_EggSellerBought, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_ITEM
@@ -475,28 +475,28 @@ OldaleTown_Mart_Text_EggListLudicolo:
 	.string "LUDICOLO EGG ¥500$"
 
 OldaleTown_Mart_Text_EggListGyarados:
-	.string "GYARADOS EGG ¥750$"
+	.string "GYARADOS EGG ¥500$"
 
 OldaleTown_Mart_Text_EggListSwampert:
-	.string "SWAMPERT EGG ¥1,000$"
+	.string "SWAMPERT EGG ¥500$"
 
 OldaleTown_Mart_Text_EggListAzumarill:
 	.string "AZUMARILL EGG ¥1,500$"
 
 OldaleTown_Mart_Text_EggListBreloom:
-	.string "BRELOOM EGG ¥2,000$"
+	.string "BRELOOM EGG ¥1,500$"
 
 OldaleTown_Mart_Text_EggListGardevoir:
-	.string "GARDEVOIR EGG ¥2,500$"
+	.string "GARDEVOIR EGG ¥1,500$"
 
 OldaleTown_Mart_Text_EggListAggron:
 	.string "AGGRON EGG ¥3,000$"
 
 OldaleTown_Mart_Text_EggListFlygon:
-	.string "FLYGON EGG ¥4,000$"
+	.string "FLYGON EGG ¥3,000$"
 
 OldaleTown_Mart_Text_EggListSalamence:
-	.string "SALAMENCE EGG ¥5,000$"
+	.string "SALAMENCE EGG ¥3,000$"
 
 OldaleTown_Mart_Text_EggListGarchomp:
 	.string "GARCHOMP EGG ¥10,000$"
@@ -521,27 +521,27 @@ OldaleTown_Mart_Text_EggSellerGarchomp:
 	.string "It hatches into a GIBLE. Want it?$"
 
 OldaleTown_Mart_Text_EggSellerGyarados:
-	.string "A GYARADOS EGG - ¥750.\n"
+	.string "A GYARADOS EGG - ¥500.\n"
 	.string "It hatches into a MAGIKARP. Want it?$"
 
 OldaleTown_Mart_Text_EggSellerSwampert:
-	.string "A SWAMPERT EGG - ¥1,000.\n"
+	.string "A SWAMPERT EGG - ¥500.\n"
 	.string "It hatches into a MUDKIP. Want it?$"
 
 OldaleTown_Mart_Text_EggSellerBreloom:
-	.string "A BRELOOM EGG - ¥2,000.\n"
+	.string "A BRELOOM EGG - ¥1,500.\n"
 	.string "It hatches into a SHROOMISH. Want it?$"
 
 OldaleTown_Mart_Text_EggSellerGardevoir:
-	.string "A GARDEVOIR EGG - ¥2,500.\n"
+	.string "A GARDEVOIR EGG - ¥1,500.\n"
 	.string "It hatches into a RALTS. Want it?$"
 
 OldaleTown_Mart_Text_EggSellerFlygon:
-	.string "A FLYGON EGG - ¥4,000.\n"
+	.string "A FLYGON EGG - ¥3,000.\n"
 	.string "It hatches into a TRAPINCH. Want it?$"
 
 OldaleTown_Mart_Text_EggSellerSalamence:
-	.string "A SALAMENCE EGG - ¥5,000.\n"
+	.string "A SALAMENCE EGG - ¥3,000.\n"
 	.string "It hatches into a BAGON. Want it?$"
 
 OldaleTown_Mart_Text_EggSellerBought:
@@ -733,12 +733,12 @@ OldaleTown_Mart_BuyerPay250::
 	end
 
 OldaleTown_Mart_BuyerPay375::
-	addmoney 375
+	addmoney 250
 	goto OldaleTown_Mart_BuyerSold
 	end
 
 OldaleTown_Mart_BuyerPay500::
-	addmoney 500
+	addmoney 250
 	goto OldaleTown_Mart_BuyerSold
 	end
 
@@ -748,12 +748,12 @@ OldaleTown_Mart_BuyerPay750::
 	end
 
 OldaleTown_Mart_BuyerPay1000::
-	addmoney 1000
+	addmoney 750
 	goto OldaleTown_Mart_BuyerSold
 	end
 
 OldaleTown_Mart_BuyerPay1250::
-	addmoney 1250
+	addmoney 750
 	goto OldaleTown_Mart_BuyerSold
 	end
 
@@ -763,12 +763,12 @@ OldaleTown_Mart_BuyerPay1500::
 	end
 
 OldaleTown_Mart_BuyerPay2000::
-	addmoney 2000
+	addmoney 1500
 	goto OldaleTown_Mart_BuyerSold
 	end
 
 OldaleTown_Mart_BuyerPay2500::
-	addmoney 2500
+	addmoney 1500
 	goto OldaleTown_Mart_BuyerSold
 	end
 
