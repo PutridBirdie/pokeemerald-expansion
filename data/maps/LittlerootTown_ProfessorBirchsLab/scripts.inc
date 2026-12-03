@@ -151,14 +151,16 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent::
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CYNDAQUIL
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_TOTODILE
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CHIKORITA
-	setobjectxyperm LOCALID_BIRCHS_LAB_BIRCH, 3, 3
-	setobjectxy LOCALID_BIRCHS_LAB_BIRCH, 3, 3
-	turnobject LOCALID_BIRCHS_LAB_BIRCH, DIR_NORTH
+	@ Egg Drop hack: Birch is ALREADY at the gacha when the player walks
+	@ in — tinkering with it at (5,8), facing west toward the machine
+	@ at (4,8). He stands beside the machine, not on its tile, so he
+	@ never overlaps it. setobjectxyperm writes the template too, so he
+	@ spawns there; no walk from the computer at the start.
+	setobjectxyperm LOCALID_BIRCHS_LAB_BIRCH, 5, 8
+	setobjectxy LOCALID_BIRCHS_LAB_BIRCH, 5, 8
+	turnobject LOCALID_BIRCHS_LAB_BIRCH, DIR_WEST
 	applymovement LOCALID_PLAYER, LittlerootTown_ProfessorBirchsLab_Movement_PlayerEnterLabForPokedex
 	waitmovement LOCALID_PLAYER
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchFromComputer
-	waitmovement LOCALID_BIRCHS_LAB_BIRCH
-	copyobjectxytoperm LOCALID_BIRCHS_LAB_BIRCH
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex
 	end
 
@@ -533,6 +535,15 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchTinkering, MSGBOX_DEFAULT
 	closemessage
 	delay 30
+	@ Birch is mid-mutter at the machine; he turns and notices the
+	@ player only now, so the turn goes between the mutter and the
+	@ "Oh!" line (the tinkering text is split across two blocks so the
+	@ turn can happen between them — no words changed).
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterUp
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNoticesPlayer, MSGBOX_DEFAULT
+	closemessage
+	delay 30
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs, MSGBOX_DEFAULT
 	closemessage
 	delay 30
@@ -547,21 +558,26 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_DexNotReady, MSGBOX_DEFAULT
 	closemessage
 	delay 30
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterDown
-	waitmovement LOCALID_BIRCHS_LAB_BIRCH
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToGacha
+	@ Birch is already standing at the gacha (5,8), so no walk to it —
+	@ he just turns back west to face the machine for the gacha talk.
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 	delay 30
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainGacha, MSGBOX_DEFAULT
 closemessage
 delay 30
-applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToPlayer
-waitmovement LOCALID_BIRCHS_LAB_BIRCH
-delay 30
+	@ The starter pull happens right here at the gacha — no walk back
+	@ to the player first.
 call LittlerootTown_ProfessorBirchsLab_EventScript_RandomStarterEggPull
 delay 60
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchToComputer
+	@ Walk back to his computer at (3,3) from the gacha (5,8): up the
+	@ open floor of column 5, left along row 4, up into (3,3). Every
+	@ tile is the same open-floor metatile Birch already walks on.
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchGachaToComputer
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	@ Save (3,3) as Birch's permanent spot, so on later map loads he
+	@ spawns at his computer, not back at the gacha.
+	copyobjectxytoperm LOCALID_BIRCHS_LAB_BIRCH
 	setvar VAR_BIRCH_LAB_STATE, 5
 	setvar VAR_LITTLEROOT_INTRO_STATE, 8
 	setvar VAR_ROUTE101_STATE, 3
@@ -962,7 +978,9 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome:
 
 LittlerootTown_ProfessorBirchsLab_Text_BirchTinkering:
 	.string "Come on... just one more\n"
-	.string "tweak and she'll-\p"
+	.string "tweak and she'll-$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchNoticesPlayer:
 	.string "Oh! {PLAYER}! When did\n"
 	.string "you get here?\p"
 	.string "Sorry. I've been at that\n"
@@ -1294,6 +1312,20 @@ Movement_BirchFromComputer:
 
 Movement_BirchToComputer:
 	walk_left
+	walk_left
+	walk_left
+	walk_up
+	walk_in_place_faster_up
+	step_end
+
+@ Egg Drop hack: walk back to the computer at (3,3) from the gacha
+@ at (5,8) — up the open floor of column 5, left along row 4, then
+@ up into (3,3). Never steps onto the gacha machine's tile (4,8).
+Movement_BirchGachaToComputer:
+	walk_up
+	walk_up
+	walk_up
+	walk_up
 	walk_left
 	walk_left
 	walk_up
