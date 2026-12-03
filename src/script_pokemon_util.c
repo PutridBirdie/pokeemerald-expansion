@@ -77,6 +77,30 @@ u8 ScriptGiveEgg(enum Species species)
     return GiveCapturedMonToPlayer(&mon);
 }
 
+// Buyer hack (Oldale Mart): how many eggs are in the player's party.
+// Called from script as: specialvar VAR_RESULT, CountPartyEggs
+u32 CountPartyEggs(void)
+{
+    u32 i;
+    u32 count = 0;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_IS_EGG))
+            count++;
+    }
+    return count;
+}
+
+// Buyer hack (Oldale Mart): remove the party mon in gSpecialVar_0x8004
+// (the slot picked with ChoosePartyMon), then close the gap in the party.
+void RemoveSelectedPartyMon(void)
+{
+    ZeroMonData(&gParties[B_TRAINER_PLAYER][gSpecialVar_0x8004]);
+    CompactPartySlots();
+    CalculatePlayerPartyCount();
+}
+
 // TODO verify that this is really always the same output as the script special variant
 u8 HasEnoughMonsForDoubleBattle2(void)
 {

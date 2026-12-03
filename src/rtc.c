@@ -388,6 +388,14 @@ u32 RtcGetLocalDayCount(void)
     return RtcGetDayCount(&sRtc);
 }
 
+// Mart egg hack: script special (see data/specials.inc) returning today's RTC day
+// count so the Mart egg stock can be rolled once per day. Fits in a u16 (day count
+// since 2000-01-01 is ~9700 in 2026).
+u16 GetLocalDayCount(void)
+{
+    return (u16)RtcGetLocalDayCount();
+}
+
 void FormatDecimalTimeWithoutSeconds(u8 *txtPtr, s8 hour, s8 minute, bool32 is24Hour)
 {
     if (is24Hour)

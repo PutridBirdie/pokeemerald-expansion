@@ -273,11 +273,11 @@
 #define VAR_SLAYER_TASK                                  0x40F7 // Slayer hack: target species (SPECIES_NONE = no task)
 #define VAR_SLAYER_TASK_COUNT                            0x40F8 // Slayer hack: defeats of the target species so far
 #define VAR_SLAYER_TASK_COMPLETED                        0x40F9 // Slayer hack: total slayer tasks completed (drives tiers)
-#define VAR_UNUSED_0x40FA                                0x40FA // Unused Var
-#define VAR_UNUSED_0x40FB                                0x40FB // Unused Var
-#define VAR_UNUSED_0x40FC                                0x40FC // Unused Var
-#define VAR_UNUSED_0x40FD                                0x40FD // Unused Var
-#define VAR_UNUSED_0x40FE                                0x40FE // Unused Var
+#define VAR_MART_EGG_STOCK_DAY                           0x40FA // Mart egg hack: RTC day count the current egg stock was rolled for
+#define VAR_MART_EGG_COMMON                              0x40FB // Mart egg hack: today's Common pick (0 Ludicolo, 1 Gyarados, 2 Swampert)
+#define VAR_MART_EGG_UNCOMMON                            0x40FC // Mart egg hack: today's Uncommon pick (0 Azumarill, 1 Breloom, 2 Gardevoir)
+#define VAR_MART_EGG_RARE                                0x40FD // Mart egg hack: today's Rare pick (0 Aggron, 1 Flygon, 2 Salamence)
+#define VAR_MART_EGG_GARCHOMP                            0x40FE // Mart egg hack: 1 if the Garchomp egg is in stock today (1-in-20 roll), else 0
 #define VAR_UNUSED_0x40FF                                0x40FF // Unused Var
 
 #define VARS_END                                         0x40FF
