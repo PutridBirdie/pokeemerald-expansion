@@ -3,104 +3,22 @@
 @ Route111 was checked and rejected as donor: its layout is 40x140,
 @ not 20x20, so its map.bin cannot back this map. Brodie re-tiles
 @ in Porymap later, same as CentralHub (which copied Oldale).
-@ The boss is a roaming Electivire (OWE_MANUAL: the engine runs this
-@ template script on talk). No catching anywhere (global). Wild egg /
-@ shard drops and the drop feedback message are global - nothing
-@ re-implemented here. Boss rematch: daily, by RTC day count
-@ (Mart pattern, OldaleTown_Mart).
-@ Movement: MOVEMENT_TYPE_WANDER_AROUND_OWE is the OW-mon wander
-@ (src/data/pokemon/wild_encounter_ow_behavior.h). A bare
-@ MOVEMENT_TYPE_WANDER does not exist in this fork - do not use it.
+@ The old roaming Electivire boss is gone: the Ridge is now a dungeon
+@ (data/maps/StormRidgeFloor). Warp [2] at (10,10), where the boss
+@ stood, is the dungeon entrance.
+@ NOTE: the MAP_STORM_RIDGE land_mons entry in wild_encounters.json
+@ still exists (Pikachu/Mareep/Magnemite/Wingull/Drifloon, Lv 20-28).
+@ Removing it is a shared-file edit for the parent merge, same as
+@ the Mire lobby (which has no wild_encounters.json entry).
+@ No catching anywhere (global). Wild egg / shard drops and the drop
+@ feedback message are global - nothing re-implemented here.
 
 StormRidge_MapScripts::
-	map_script MAP_SCRIPT_ON_LOAD, StormRidge_OnLoad
 	.byte 0
 
-@ If the boss was beaten today, the hide flag is set. On a new RTC day
-@ the stored day no longer matches today, so the flag is cleared and
-@ the boss is back. (ON_LOAD pattern: data/maps/AncientTomb/scripts.inc)
-StormRidge_OnLoad:
-	call_if_set FLAG_HIDE_STORM_RIDGE_ELECTIVIRE, StormRidge_OnLoadCheckBossDay
-	end
-
-StormRidge_OnLoadCheckBossDay:
-	specialvar VAR_RESULT, GetLocalDayCount
-	goto_if_eq VAR_RESULT, VAR_STORM_RIDGE_BOSS_DAY, StormRidge_OnLoadKeepHidden
-	clearflag FLAG_HIDE_STORM_RIDGE_ELECTIVIRE
-StormRidge_OnLoadKeepHidden:
-	return
-
-@ Boss talk: one short line, then the battle. Lose or run and the boss
-@ stays - retry any time. (Battle/outcome pattern: Route120 Kecleon,
-@ data/maps/Route120/scripts.inc:189-198. No FLAG_SYS_CTRL_OBJ_DELETE /
-@ VAR_0x8009 lines: those are Kecleon's catch-and-remove flow, and
-@ catching does not exist in this hack - hiding is done below instead.)
-StormRidge_EventScript_Boss::
-	lock
-	faceplayer
-	msgbox StormRidge_Text_BossChallenge, MSGBOX_DEFAULT
-	setwildbattle SPECIES_ELECTIVIRE, 30
-	dowildbattle
-	specialvar VAR_RESULT, GetBattleOutcome
-	goto_if_eq VAR_RESULT, B_OUTCOME_WON, StormRidge_EventScript_BossWin
-	release
-	end
-
-@ Win: guaranteed loot first, then the 15% egg roll.
-@ (randompercentage macro: asm/macros/event.inc - random 100, TRUE if
-@ VAR_RESULT < percent.)
-@ Bag space is checked first (checkitemspace pattern:
-@ CentralHub slayer rewards). If the bag is full the boss is NOT
-@ hidden, so the player can make room and fight it again.
-StormRidge_EventScript_BossWin::
-	checkitemspace ITEM_RARE_TOKEN
-	goto_if_eq VAR_RESULT, FALSE, StormRidge_EventScript_BossNoRoom
-	checkitemspace ITEM_THUNDER_SHARD, 2
-	goto_if_eq VAR_RESULT, FALSE, StormRidge_EventScript_BossNoRoom
-	checkitemspace ITEM_HYPER_POTION
-	goto_if_eq VAR_RESULT, FALSE, StormRidge_EventScript_BossNoRoom
-	giveitem ITEM_RARE_TOKEN
-	giveitem ITEM_THUNDER_SHARD, 2
-	giveitem ITEM_HYPER_POTION
-	randompercentage 15
-	goto_if_eq VAR_RESULT, TRUE, StormRidge_EventScript_BossEgg
-	goto StormRidge_EventScript_BossHide
-	end
-
-StormRidge_EventScript_BossNoRoom::
-	msgbox StormRidge_Text_BossNoRoom, MSGBOX_DEFAULT
-	release
-	end
-
-@ Egg roll won. Party-full check first, Mart style
-@ (getpartysize / PARTY_SIZE, data/maps/OldaleTown_Mart/scripts.inc).
-@ If the party is full the egg is lost for today: the boss still hides
-@ below, so make room before challenging it again tomorrow.
-StormRidge_EventScript_BossEgg::
-	getpartysize
-	goto_if_eq VAR_RESULT, PARTY_SIZE, StormRidge_EventScript_BossEggNoRoom
-	playfanfare MUS_OBTAIN_ITEM
-	message StormRidge_Text_ReceivedBeldumEgg
-	waitfanfare
-	giveegg SPECIES_BELDUM
-	goto StormRidge_EventScript_BossHide
-	end
-
-StormRidge_EventScript_BossEggNoRoom::
-	msgbox StormRidge_Text_BossEggNoRoom, MSGBOX_DEFAULT
-	goto StormRidge_EventScript_BossHide
-	end
-
-@ Hide the boss until tomorrow: set the hide flag, store today's RTC
-@ day count (copyvar pattern: OldaleTown_Mart/scripts.inc), and take
-@ the sprite off the map right away.
-StormRidge_EventScript_BossHide::
-	setflag FLAG_HIDE_STORM_RIDGE_ELECTIVIRE
-	setflag FLAG_RIDGE_BOSS_BEATEN
-	specialvar VAR_RESULT, GetLocalDayCount
-	copyvar VAR_STORM_RIDGE_BOSS_DAY, VAR_RESULT
-	removeobject LOCALID_STORM_RIDGE_BOSS
-	release
+@ Dungeon entrance sign, next to the entrance warp.
+StormRidge_EventScript_DungeonSign::
+	msgbox StormRidge_Text_DungeonSign, MSGBOX_SIGN
 	end
 
 @ Hiker NPC: one hearsay line only. No mechanics, no Eclipse.
@@ -157,7 +75,7 @@ StormRidge_EventScript_QuestNoRoom::
 
 @ Flavour NPC: a kid who climbs up to watch the storms. His line
 @ changes after the boss is beaten for the first time
-@ (FLAG_RIDGE_BOSS_BEATEN, set in the boss-win script and never
+@ (FLAG_RIDGE_BOSS_BEATEN, set in the dungeon boss-win script and never
 @ cleared). Hearsay only: he noticed the big ELECTIVIRE is gone
 @ and the ridge feels different. He did not see it clearly, names
 @ nobody, explains nothing.
@@ -205,8 +123,10 @@ StormRidge_EventScript_GruntScene::
 	msgbox StormRidge_Text_GruntSceneMagmaAccuse, MSGBOX_DEFAULT
 	msgbox StormRidge_Text_GruntSceneAquaDismiss, MSGBOX_DEFAULT
 	msgbox StormRidge_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
+	setvar VAR_LAST_TALKED, LOCALID_STORM_RIDGE_GRUNT_MAGMA
 	trainerbattle_single TRAINER_GRUNT_RIDGE_MAGMA, StormRidge_Text_GruntMagmaIntro, StormRidge_Text_GruntMagmaDefeated
 	msgbox StormRidge_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	setvar VAR_LAST_TALKED, LOCALID_STORM_RIDGE_GRUNT_AQUA
 	trainerbattle_single TRAINER_GRUNT_RIDGE_AQUA, StormRidge_Text_GruntAquaIntro, StormRidge_Text_GruntAquaDefeated
 	setflag FLAG_RIDGE_GRUNTS_DONE
 	setvar VAR_RIDGE_GRUNT_STATE, 1
@@ -225,20 +145,11 @@ StormRidge_EventScript_GruntSceneEnd::
 	releaseall
 	end
 
-StormRidge_Text_BossChallenge::
-	.string "Bzzzzt! The ridge is mine.\n"
-	.string "Come on, then!$"
-
-StormRidge_Text_ReceivedBeldumEgg::
-	.string "{PLAYER} received the BELDUM EGG!$"
-
-StormRidge_Text_BossEggNoRoom::
-	.string "Your party is full!\n"
-	.string "Make room and come back tomorrow.$"
-
-StormRidge_Text_BossNoRoom::
-	.string "Your BAG is full.\n"
-	.string "Make room, then come back.$"
+StormRidge_Text_DungeonSign:
+	.string "STORM RIDGE DUNGEON\n"
+	.string "25 floors deep.\p"
+	.string "Beat 9 trainers, then the\n"
+	.string "ELECTIVIRE, to climb higher.$"
 
 StormRidge_Text_Hiker::
 	.string "The rain never stops up here.\n"

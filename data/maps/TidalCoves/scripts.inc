@@ -257,8 +257,10 @@ TidalCoves_EventScript_GruntScene::
 	waitmovement 0
 	msgbox TidalCoves_Text_GruntSceneCaughtStaring, MSGBOX_DEFAULT
 	msgbox TidalCoves_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
+	setvar VAR_LAST_TALKED, LOCALID_TIDAL_COVES_GRUNT_MAGMA
 	trainerbattle_single TRAINER_GRUNT_COVES_MAGMA, TidalCoves_Text_GruntMagmaIntro, TidalCoves_Text_GruntMagmaDefeated
 	msgbox TidalCoves_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	setvar VAR_LAST_TALKED, LOCALID_TIDAL_COVES_GRUNT_AQUA
 	trainerbattle_single TRAINER_GRUNT_COVES_AQUA, TidalCoves_Text_GruntAquaIntro, TidalCoves_Text_GruntAquaDefeated
 	setflag FLAG_COVES_GRUNTS_DONE
 	setvar VAR_COVES_GRUNT_STATE, 1
