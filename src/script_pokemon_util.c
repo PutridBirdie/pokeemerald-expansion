@@ -101,6 +101,33 @@ void RemoveSelectedPartyMon(void)
     CalculatePlayerPartyCount();
 }
 
+// Fountain hack (Central Hub): +30 friendship for every hatched Pokemon
+// in the party. Called from script as: specialvar VAR_RESULT, AddFountainFriendship
+// Returns how many Pokemon were boosted (0 if the party is all eggs).
+// The once-per-day check lives in the fountain script (GetLocalDayCount).
+#define FOUNTAIN_FRIENDSHIP_BOOST 30
+u32 AddFountainFriendship(void)
+{
+    u32 i;
+    u32 count = 0;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+        if (GetMonData(mon, MON_DATA_SANITY_HAS_SPECIES)
+            && !GetMonData(mon, MON_DATA_IS_EGG))
+        {
+            s32 friendship = GetMonData(mon, MON_DATA_FRIENDSHIP, 0);
+            friendship += FOUNTAIN_FRIENDSHIP_BOOST;
+            if (friendship > MAX_FRIENDSHIP)
+                friendship = MAX_FRIENDSHIP;
+            SetMonData(mon, MON_DATA_FRIENDSHIP, &friendship);
+            count++;
+        }
+    }
+    return count;
+}
+
 // TODO verify that this is really always the same output as the script special variant
 u8 HasEnoughMonsForDoubleBattle2(void)
 {

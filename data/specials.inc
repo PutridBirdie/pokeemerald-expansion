@@ -639,3 +639,4 @@ gSpecials::
 	def_special GetLocalDayCount
 	def_special CountPartyEggs
 	def_special RemoveSelectedPartyMon
+	def_special AddFountainFriendship
