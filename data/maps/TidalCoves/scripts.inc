@@ -132,3 +132,113 @@ TidalCoves_Text_GyaradosBossNoRoom::
 TidalCoves_Text_Fisher::
 	.string "They say a FEEBAS hides in\n"
 	.string "one pool here. Just one.$"
+
+@ Aqua/Magma first-entry cutscene (Route102 pattern): plays automatically
+@ when the player steps onto (10,18) or (11,18) just inside either
+@ arrival warp, or when the player talks to either grunt first.
+@ The grunts argue over the cove pool and the rare FEEBAS egg in it.
+@ One vague hint each that someone else is buying up the rare eggs;
+@ neither grunt knows who, and Eclipse is never named. No MASTER BALL
+@ beat here, Route 102 already covers BALLS not working.
+@ VAR_COVES_GRUNT_STATE is only set to 1 at the very end, after both
+@ grunts are beaten, so if the player loses either battle and whites
+@ out, the coord triggers still fire and the scene replays.
+@ Grunts stand at (12,17) Magma and (13,17) Aqua: the suggested
+@ (10,16)/(11,16) tiles are impassable in the donor map.bin
+@ (collision bit set), so these are the nearest walkable sand tiles
+@ just inside the entrance, south of the boss roam (y=11-12).
+TidalCoves_EventScript_GruntScene::
+	lockall
+	goto_if_set FLAG_COVES_GRUNTS_DONE, TidalCoves_EventScript_GruntSceneEnd
+	@ Magma faces Aqua to claim the pool; Aqua faces Magma to answer.
+	applymovement LOCALID_TIDAL_COVES_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterRight
+	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterLeft
+	waitmovement 0
+	msgbox TidalCoves_Text_GruntSceneMagmaClaim, MSGBOX_DEFAULT
+	msgbox TidalCoves_Text_GruntSceneAquaClaim, MSGBOX_DEFAULT
+	msgbox TidalCoves_Text_GruntSceneMagmaHint, MSGBOX_DEFAULT
+	msgbox TidalCoves_Text_GruntSceneAquaHint, MSGBOX_DEFAULT
+	@ Both turn on the player, caught staring at the pool.
+	applymovement LOCALID_TIDAL_COVES_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterDown
+	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterLeft
+	waitmovement 0
+	msgbox TidalCoves_Text_GruntSceneCaughtStaring, MSGBOX_DEFAULT
+	msgbox TidalCoves_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_GRUNT_COVES_MAGMA, TidalCoves_Text_GruntMagmaIntro, TidalCoves_Text_GruntMagmaDefeated
+	msgbox TidalCoves_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_GRUNT_COVES_AQUA, TidalCoves_Text_GruntAquaIntro, TidalCoves_Text_GruntAquaDefeated
+	setflag FLAG_COVES_GRUNTS_DONE
+	setvar VAR_COVES_GRUNT_STATE, 1
+	setflag FLAG_HIDE_COVES_GRUNT_MAGMA
+	setflag FLAG_HIDE_COVES_GRUNT_AQUA
+	msgbox TidalCoves_Text_GruntSceneAfterBattle, MSGBOX_DEFAULT
+	removeobject LOCALID_TIDAL_COVES_GRUNT_MAGMA
+	removeobject LOCALID_TIDAL_COVES_GRUNT_AQUA
+	releaseall
+	end
+
+TidalCoves_EventScript_GruntSceneEnd::
+	releaseall
+	end
+
+TidalCoves_Text_GruntSceneMagmaClaim:
+	.string "TEAM MAGMA GRUNT: This pool\n"
+	.string "belongs to TEAM MAGMA now.\p"
+	.string "That rare egg in the water?\n"
+	.string "It's ours. Hands off!$"
+
+TidalCoves_Text_GruntSceneAquaClaim:
+	.string "TEAM AQUA GRUNT: Your pool?\n"
+	.string "Don't make me laugh.\p"
+	.string "The sea belongs to AQUA.\n"
+	.string "That FEEBAS is ours!$"
+
+TidalCoves_Text_GruntSceneMagmaHint:
+	.string "TEAM MAGMA GRUNT: FEEBAS?\n"
+	.string "You can't even find it.\p"
+	.string "Someone keeps buying the\n"
+	.string "rare eggs before we do!$"
+
+TidalCoves_Text_GruntSceneAquaHint:
+	.string "TEAM AQUA GRUNT: Buying them?\n"
+	.string "Who would pay for eggs?\p"
+	.string "Whatever. The pool is ours.\n"
+	.string "Get lost, MAGMA!$"
+
+TidalCoves_Text_GruntSceneCaughtStaring:
+	.string "TEAM MAGMA GRUNT: Hey. You.\n"
+	.string "Quit staring at our pool.\p"
+	.string "TEAM AQUA GRUNT: Yeah!\n"
+	.string "You want the FEEBAS too?$"
+
+TidalCoves_Text_GruntSceneMagmaChallenge:
+	.string "TEAM MAGMA GRUNT: Think you\n"
+	.string "can just walk in here?\p"
+	.string "Battle me first.\n"
+	.string "Then we'll talk!$"
+
+TidalCoves_Text_GruntMagmaIntro:
+	.string "TEAM MAGMA GRUNT: I'll burn\n"
+	.string "you out of this cove!$"
+
+TidalCoves_Text_GruntMagmaDefeated:
+	.string "TEAM MAGMA GRUNT: Grr…\n"
+	.string "My TORKOAL…$"
+
+TidalCoves_Text_GruntSceneAquaStepsIn:
+	.string "TEAM AQUA GRUNT: My turn.\n"
+	.string "Watch and learn, MAGMA!$"
+
+TidalCoves_Text_GruntAquaIntro:
+	.string "TEAM AQUA GRUNT: The sea\n"
+	.string "washes MAGMA away!$"
+
+TidalCoves_Text_GruntAquaDefeated:
+	.string "TEAM AQUA GRUNT: Ugh…\n"
+	.string "Even the sea lost…$"
+
+TidalCoves_Text_GruntSceneAfterBattle:
+	.string "TEAM MAGMA GRUNT: Fine.\n"
+	.string "Keep your stinking pool.\p"
+	.string "TEAM AQUA GRUNT: Hmph.\n"
+	.string "We'll be back for it.$"

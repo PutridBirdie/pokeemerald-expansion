@@ -861,13 +861,21 @@
 #define TRAINER_MAY_PLACEHOLDER             854
 #define TRAINER_GRUNT_ROUTE102_MAGMA        855
 #define TRAINER_GRUNT_ROUTE102_AQUA         856
+#define TRAINER_GRUNT_MIRE_MAGMA            857
+#define TRAINER_GRUNT_MIRE_AQUA             858
+#define TRAINER_GRUNT_QUARRY_MAGMA          859
+#define TRAINER_GRUNT_QUARRY_AQUA           860
+#define TRAINER_GRUNT_COVES_MAGMA           861
+#define TRAINER_GRUNT_COVES_AQUA            862
+#define TRAINER_GRUNT_RIDGE_MAGMA           863
+#define TRAINER_GRUNT_RIDGE_AQUA            864
 
 // NOTE: Because each Trainer uses a flag to determine when they are defeated, there is only space for 9 additional trainers before trainer flag space overflows
 //       More space can be made by shifting flags around in constants/flags.h or changing how trainer flags are handled
 //       MAX_TRAINERS_COUNT can be increased but will take up additional saveblock space
 
-#define TRAINERS_COUNT_EMERALD     857
-#define MAX_TRAINERS_COUNT_EMERALD 864
+#define TRAINERS_COUNT_EMERALD     865
+#define MAX_TRAINERS_COUNT_EMERALD 865
 
 #if IS_FRLG
 #define TRAINERS_COUNT                      TRAINERS_COUNT_FRLG

@@ -118,3 +118,106 @@ CanopyMire_Text_BreloomBossNoRoom::
 CanopyMire_Text_Woodcutter::
 	.string "I stopped cutting here.\n"
 	.string "Eggs keep vanishing in the mire.$"
+
+@ Aqua/Magma first-entry cutscene. Plays automatically when the player
+@ steps north from either warp (coord triggers in map.json), or when
+@ the player talks to either grunt first. Magma claims the mire's
+@ eggs, Aqua says the mire swallows everything, and they argue
+@ about someone buying eggs and shards in bulk. Nobody names
+@ anyone and nothing is explained; the grunts are just as
+@ confused as the player. Then they catch the player staring
+@ and turn on them. Magma battles first, then Aqua.
+@ VAR_MIRE_GRUNT_STATE is only set to 1 at the very end, after
+@ both grunts are beaten, so if the player loses either battle
+@ and whites out, the coord triggers still fire and the scene
+@ replays. (Route102 pattern: data/maps/Route102/scripts.inc)
+CanopyMire_EventScript_GruntScene::
+	lockall
+	goto_if_set FLAG_MIRE_GRUNTS_DONE, CanopyMire_EventScript_GruntSceneEnd
+	@ Magma turns to Aqua to argue; Aqua turns to answer him.
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_MAGMA, Common_Movement_FaceRight
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_AQUA, Common_Movement_FaceLeft
+	waitmovement 0
+	msgbox CanopyMire_Text_GruntSceneMagmaWant, MSGBOX_DEFAULT
+	msgbox CanopyMire_Text_GruntSceneAquaDoubt, MSGBOX_DEFAULT
+	msgbox CanopyMire_Text_GruntSceneMagmaHint, MSGBOX_DEFAULT
+	msgbox CanopyMire_Text_GruntSceneAquaHint, MSGBOX_DEFAULT
+	@ Both turn on the player, standing south of them on the path.
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_MAGMA, Common_Movement_FaceDown
+	applymovement LOCALID_CANOPY_MIRE_GRUNT_AQUA, Common_Movement_FaceDown
+	waitmovement 0
+	msgbox CanopyMire_Text_GruntSceneCaughtListening, MSGBOX_DEFAULT
+	msgbox CanopyMire_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_GRUNT_MIRE_MAGMA, CanopyMire_Text_GruntMagmaIntro, CanopyMire_Text_GruntMagmaDefeated
+	msgbox CanopyMire_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_GRUNT_MIRE_AQUA, CanopyMire_Text_GruntAquaIntro, CanopyMire_Text_GruntAquaDefeated
+	setflag FLAG_MIRE_GRUNTS_DONE
+	setvar VAR_MIRE_GRUNT_STATE, 1
+	setflag FLAG_HIDE_MIRE_GRUNT_MAGMA
+	setflag FLAG_HIDE_MIRE_GRUNT_AQUA
+	msgbox CanopyMire_Text_GruntSceneAfterBattle, MSGBOX_DEFAULT
+	releaseall
+	end
+
+CanopyMire_EventScript_GruntSceneEnd::
+	releaseall
+	end
+
+CanopyMire_Text_GruntSceneMagmaWant:
+	.string "TEAM MAGMA GRUNT: The eggs in\n"
+	.string "this mire are ours.\p"
+	.string "They keep vanishing, and I want\n"
+	.string "to know where they go!$"
+
+CanopyMire_Text_GruntSceneAquaDoubt:
+	.string "TEAM AQUA GRUNT: Ours? Please.\n"
+	.string "This mire swallows all.\p"
+	.string "Eggs, shards, boots.\n"
+	.string "Nothing comes back out!$"
+
+CanopyMire_Text_GruntSceneMagmaHint:
+	.string "TEAM MAGMA GRUNT: Someone is\n"
+	.string "buying eggs and shards in bulk.$"
+
+CanopyMire_Text_GruntSceneAquaHint:
+	.string "TEAM AQUA GRUNT: And the rare\n"
+	.string "ones vanish first.$"
+
+CanopyMire_Text_GruntSceneCaughtListening:
+	.string "TEAM MAGMA GRUNT: ...What are\n"
+	.string "YOU staring at?\p"
+	.string "TEAM AQUA GRUNT: Yeah!\n"
+	.string "You heard all that, huh?$"
+
+CanopyMire_Text_GruntSceneMagmaChallenge:
+	.string "TEAM MAGMA GRUNT: You think\n"
+	.string "you can just listen in?\p"
+	.string "Let's see you fight\n"
+	.string "after I beat you!$"
+
+CanopyMire_Text_GruntMagmaIntro:
+	.string "TEAM MAGMA GRUNT: You want\n"
+	.string "the eggs? Beat me first!$"
+
+CanopyMire_Text_GruntMagmaDefeated:
+	.string "TEAM MAGMA GRUNT: Ugh...\n"
+	.string "Sunk in the mud again...$"
+
+CanopyMire_Text_GruntSceneAquaStepsIn:
+	.string "TEAM AQUA GRUNT: My turn now.\n"
+	.string "I will finish this!$"
+
+CanopyMire_Text_GruntAquaIntro:
+	.string "TEAM AQUA GRUNT: The mire\n"
+	.string "does not scare me.\p"
+	.string "You do not either!$"
+
+CanopyMire_Text_GruntAquaDefeated:
+	.string "TEAM AQUA GRUNT: Argh!\n"
+	.string "Even the mud beats me...$"
+
+CanopyMire_Text_GruntSceneAfterBattle:
+	.string "TEAM MAGMA GRUNT: Fine...\n"
+	.string "We will go. But we will be back!\p"
+	.string "TEAM AQUA GRUNT: Yeah...\n"
+	.string "Something here is wrong.$"

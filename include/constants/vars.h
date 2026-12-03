@@ -283,8 +283,12 @@
 #define VAR_CANOPY_MIRE_BOSS_DAY                         0x4100 // Grind area hack: RTC day count the Canopy Mire boss was last beaten
 #define VAR_TIDAL_COVES_BOSS_DAY                         0x4101 // Grind area hack: RTC day count the Tidal Coves boss was last beaten
 #define VAR_SOOTOPOLIS_EGG_SUPER                         0x4102 // Mart egg hack: Sootopolis - 1 if the Greninja egg is in stock today (1-in-20 roll), else 0
+#define VAR_MIRE_GRUNT_STATE                             0x4103 // Grind area hack: Canopy Mire grunt cutscene state (0 = not done, 1 = done)
+#define VAR_QUARRY_GRUNT_STATE                           0x4104 // Grind area hack: Sunbaked Quarry grunt cutscene state (0 = not done, 1 = done)
+#define VAR_COVES_GRUNT_STATE                            0x4105 // Grind area hack: Tidal Coves grunt cutscene state (0 = not done, 1 = done)
+#define VAR_RIDGE_GRUNT_STATE                            0x4106 // Grind area hack: Storm Ridge grunt cutscene state (0 = not done, 1 = done)
 
-#define VARS_END                                         0x4102
+#define VARS_END                                         0x4106
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
 // FRLG vars

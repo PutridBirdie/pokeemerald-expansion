@@ -110,6 +110,56 @@ StormRidge_EventScript_Hiker::
 	release
 	end
 
+@ Aqua/Magma first-entry cutscene: plays automatically when the player
+@ steps onto (10,18) or (11,18) just inside either entrance warp, or
+@ when the player talks to either grunt first. The two grunts are
+@ arguing in the rain over the lightning rod and its THUNDER SHARDS.
+@ One vague hint each that someone else is buying up shards and rare
+@ eggs - nobody names anyone, nobody explains anything, and the
+@ grunts are as confused as the player. Magma mistakes the player
+@ for the bulk buyer and turns on them; Magma battle, then Aqua.
+@ VAR_RIDGE_GRUNT_STATE is only set to 1 at the very end, after both
+@ grunts are beaten - so if the player loses either battle and
+@ whites out, the coord triggers still fire and the scene replays.
+@ (Pattern: Route102_EventScript_GruntScene.)
+StormRidge_EventScript_GruntScene::
+	lockall
+	goto_if_set FLAG_RIDGE_GRUNTS_DONE, StormRidge_EventScript_GruntSceneEnd
+	@ The grunts face each other, mid-argument.
+	applymovement LOCALID_STORM_RIDGE_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterRight
+	applymovement LOCALID_STORM_RIDGE_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterLeft
+	waitmovement 0
+	msgbox StormRidge_Text_GruntSceneMagmaClaim, MSGBOX_DEFAULT
+	msgbox StormRidge_Text_GruntSceneAquaRetort, MSGBOX_DEFAULT
+	msgbox StormRidge_Text_GruntSceneMagmaShard, MSGBOX_DEFAULT
+	msgbox StormRidge_Text_GruntSceneAquaHint, MSGBOX_DEFAULT
+	@ Both turn on the player, standing in the rain behind them.
+	applymovement LOCALID_STORM_RIDGE_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterDown
+	applymovement LOCALID_STORM_RIDGE_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
+	waitmovement 0
+	msgbox StormRidge_Text_GruntSceneMagmaAccuse, MSGBOX_DEFAULT
+	msgbox StormRidge_Text_GruntSceneAquaDismiss, MSGBOX_DEFAULT
+	msgbox StormRidge_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_GRUNT_RIDGE_MAGMA, StormRidge_Text_GruntMagmaIntro, StormRidge_Text_GruntMagmaDefeated
+	msgbox StormRidge_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_GRUNT_RIDGE_AQUA, StormRidge_Text_GruntAquaIntro, StormRidge_Text_GruntAquaDefeated
+	setflag FLAG_RIDGE_GRUNTS_DONE
+	setvar VAR_RIDGE_GRUNT_STATE, 1
+	setflag FLAG_HIDE_RIDGE_GRUNT_MAGMA
+	setflag FLAG_HIDE_RIDGE_GRUNT_AQUA
+	@ Hide them right away (boss pattern in this file) as well as on
+	@ later visits via their object flags in map.json. Route 102
+	@ relies on the flag alone; the grunts here are gone at once.
+	removeobject LOCALID_STORM_RIDGE_GRUNT_MAGMA
+	removeobject LOCALID_STORM_RIDGE_GRUNT_AQUA
+	msgbox StormRidge_Text_GruntSceneAfterBattle, MSGBOX_DEFAULT
+	releaseall
+	end
+
+StormRidge_EventScript_GruntSceneEnd::
+	releaseall
+	end
+
 StormRidge_Text_BossChallenge::
 	.string "Bzzzzt! The ridge is mine.\n"
 	.string "Come on, then!$"
@@ -128,3 +178,71 @@ StormRidge_Text_BossNoRoom::
 StormRidge_Text_Hiker::
 	.string "The rain never stops up here.\n"
 	.string "Something big crackles, though.$"
+
+StormRidge_Text_GruntSceneMagmaClaim:
+	.string "TEAM MAGMA GRUNT: That rod\n"
+	.string "pulls lightning down.\p"
+	.string "Its THUNDER SHARDS are\n"
+	.string "TEAM MAGMA's by right!$"
+
+StormRidge_Text_GruntSceneAquaRetort:
+	.string "TEAM AQUA GRUNT: Your right?\n"
+	.string "The storm is ours.\p"
+	.string "Rain is AQUA's sea\n"
+	.string "in the sky!$"
+
+StormRidge_Text_GruntSceneMagmaShard:
+	.string "TEAM MAGMA GRUNT: Then why\n"
+	.string "are the shards gone?\p"
+	.string "Someone buys them up\n"
+	.string "before we get here!$"
+
+StormRidge_Text_GruntSceneAquaHint:
+	.string "TEAM AQUA GRUNT: Same with\n"
+	.string "the rare eggs.\p"
+	.string "Gone overnight.\n"
+	.string "Every single time!$"
+
+StormRidge_Text_GruntSceneMagmaAccuse:
+	.string "TEAM MAGMA GRUNT: Hey!\n"
+	.string "You, standing there.\p"
+	.string "Are you the one\n"
+	.string "buying them all up?$"
+
+StormRidge_Text_GruntSceneAquaDismiss:
+	.string "TEAM AQUA GRUNT: Don't be\n"
+	.string "dumb. It's just a kid.\p"
+	.string "But what is a kid doing\n"
+	.string "up here in our storm?$"
+
+StormRidge_Text_GruntSceneMagmaChallenge:
+	.string "TEAM MAGMA GRUNT: Up here\n"
+	.string "in the rain, spying?\p"
+	.string "We'll teach you to\n"
+	.string "snoop on TEAM MAGMA!$"
+
+StormRidge_Text_GruntMagmaIntro:
+	.string "TEAM MAGMA GRUNT: The rod\n"
+	.string "is ours! Get lost!$"
+
+StormRidge_Text_GruntMagmaDefeated:
+	.string "TEAM MAGMA GRUNT: Ugh…\n"
+	.string "Soaked to the bone…$"
+
+StormRidge_Text_GruntSceneAquaStepsIn:
+	.string "TEAM AQUA GRUNT: My turn.\n"
+	.string "The storm backs me up!$"
+
+StormRidge_Text_GruntAquaIntro:
+	.string "TEAM AQUA GRUNT: Rain is\n"
+	.string "on my side, kid!$"
+
+StormRidge_Text_GruntAquaDefeated:
+	.string "TEAM AQUA GRUNT: Argh!\n"
+	.string "Even the rain lost…$"
+
+StormRidge_Text_GruntSceneAfterBattle:
+	.string "TEAM MAGMA GRUNT: Fine.\n"
+	.string "Take your shards.\p"
+	.string "TEAM AQUA GRUNT: Yeah…\n"
+	.string "But who is buying them?$"

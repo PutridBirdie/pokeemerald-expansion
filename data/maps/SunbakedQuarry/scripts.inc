@@ -113,3 +113,111 @@ SunbakedQuarry_Text_BossNoRoom:
 
 SunbakedQuarry_Text_Worker:
 	.string "Some buyer pays us in tokens.\pNever once seen their face.$"
+
+@ Aqua/Magma first-entry cutscene. Plays automatically when the player
+@ walks north from either entrance warp (coord triggers on y17, gated
+@ on VAR_QUARRY_GRUNT_STATE = 0), or when the player talks to either
+@ grunt first. The grunts argue over the quarry's SUN SHARDS, the hot
+@ vents and the buyer who pays in tokens, then turn on the player
+@ for staring. Magma battles first, then Aqua.
+@ FLAG_QUARRY_GRUNTS_DONE / VAR_QUARRY_GRUNT_STATE are only set at
+@ the very end, after BOTH battles are won, so if the player loses
+@ either battle and whites out, the triggers still fire and the
+@ scene replays. The grunt objects carry the hide flags in map.json,
+@ so they vanish on the next map load after the scene.
+SunbakedQuarry_EventScript_GruntScene::
+	lockall
+	goto_if_set FLAG_QUARRY_GRUNTS_DONE, SunbakedQuarry_EventScript_GruntSceneEnd
+	@ Magma turns to Aqua to argue; Aqua turns to answer him.
+	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterRight
+	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterLeft
+	waitmovement 0
+	msgbox SunbakedQuarry_Text_GruntSceneMagmaClaim, MSGBOX_DEFAULT
+	msgbox SunbakedQuarry_Text_GruntSceneAquaDoubt, MSGBOX_DEFAULT
+	msgbox SunbakedQuarry_Text_GruntSceneMagmaBuyer, MSGBOX_DEFAULT
+	msgbox SunbakedQuarry_Text_GruntSceneAquaHint, MSGBOX_DEFAULT
+	msgbox SunbakedQuarry_Text_GruntSceneMagmaDig, MSGBOX_DEFAULT
+	msgbox SunbakedQuarry_Text_GruntSceneAquaLaugh, MSGBOX_DEFAULT
+	@ Both turn on the player, standing below them by the vents.
+	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterDown
+	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
+	waitmovement 0
+	msgbox SunbakedQuarry_Text_GruntSceneMagmaCaught, MSGBOX_DEFAULT
+	msgbox SunbakedQuarry_Text_GruntSceneAquaJoins, MSGBOX_DEFAULT
+	msgbox SunbakedQuarry_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_GRUNT_QUARRY_MAGMA, SunbakedQuarry_Text_GruntMagmaIntro, SunbakedQuarry_Text_GruntMagmaDefeated
+	msgbox SunbakedQuarry_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_GRUNT_QUARRY_AQUA, SunbakedQuarry_Text_GruntAquaIntro, SunbakedQuarry_Text_GruntAquaDefeated
+	setflag FLAG_QUARRY_GRUNTS_DONE
+	setvar VAR_QUARRY_GRUNT_STATE, 1
+	setflag FLAG_HIDE_QUARRY_GRUNT_MAGMA
+	setflag FLAG_HIDE_QUARRY_GRUNT_AQUA
+	msgbox SunbakedQuarry_Text_GruntSceneAfterBattle, MSGBOX_DEFAULT
+	releaseall
+	end
+
+SunbakedQuarry_EventScript_GruntSceneEnd::
+	releaseall
+	end
+
+SunbakedQuarry_Text_GruntSceneMagmaClaim:
+	.string "These SUN SHARDS are ours.\n"
+	.string "The quarry belongs to MAGMA!$"
+
+SunbakedQuarry_Text_GruntSceneAquaDoubt:
+	.string "The vents cook everything here.\n"
+	.string "These stones are not worth it!$"
+
+SunbakedQuarry_Text_GruntSceneMagmaBuyer:
+	.string "The buyer pays in tokens!\n"
+	.string "Real tokens, for every shard!$"
+
+SunbakedQuarry_Text_GruntSceneAquaHint:
+	.string "And the rare ones vanish first.\n"
+	.string "Someone takes them before us!$"
+
+SunbakedQuarry_Text_GruntSceneMagmaDig:
+	.string "Then we dig faster!\n"
+	.string "We take every shard here!$"
+
+SunbakedQuarry_Text_GruntSceneAquaLaugh:
+	.string "Hah! Dig faster in this heat?\n"
+	.string "You will melt before noon!$"
+
+SunbakedQuarry_Text_GruntSceneMagmaCaught:
+	.string "What are YOU staring at?\n"
+	.string "Think this is funny, kid?$"
+
+SunbakedQuarry_Text_GruntSceneAquaJoins:
+	.string "Yeah! Got something to say?\n"
+	.string "Or just here to watch us melt?$"
+
+SunbakedQuarry_Text_GruntSceneMagmaChallenge:
+	.string "You want the shards too?\n"
+	.string "Come and take them from MAGMA!$"
+
+SunbakedQuarry_Text_GruntMagmaIntro:
+	.string "TEAM MAGMA GRUNT: The shards\n"
+	.string "are ours! Now face me!$"
+
+SunbakedQuarry_Text_GruntMagmaDefeated:
+	.string "TEAM MAGMA GRUNT: Ugh...\n"
+	.string "The heat... got to me...$"
+
+SunbakedQuarry_Text_GruntSceneAquaStepsIn:
+	.string "TEAM AQUA GRUNT: My turn now.\n"
+	.string "I will show you how it is done!$"
+
+SunbakedQuarry_Text_GruntAquaIntro:
+	.string "TEAM AQUA GRUNT: My POKéMON\n"
+	.string "will soak you, kid!$"
+
+SunbakedQuarry_Text_GruntAquaDefeated:
+	.string "TEAM AQUA GRUNT: Argh!\n"
+	.string "Beaten... in this heat...$"
+
+SunbakedQuarry_Text_GruntSceneAfterBattle:
+	.string "TEAM MAGMA GRUNT: Fine...\n"
+	.string "We will go. But we will be back!\p"
+	.string "TEAM AQUA GRUNT: Yeah...\n"
+	.string "Those rare ones... still gone.$"

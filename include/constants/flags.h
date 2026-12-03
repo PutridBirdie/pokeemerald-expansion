@@ -59,16 +59,18 @@
 #define FLAG_HIDE_SUNBAKED_QUARRY_TYRANITAR 0x25 // Grind area hack: Tyranitar boss in Sunbaked Quarry beaten today
 #define FLAG_HIDE_TIDAL_COVES_GYARADOS 0x26 // Grind area hack: Gyarados boss in Tidal Coves beaten today
 #define FLAG_HIDE_STORM_RIDGE_ELECTIVIRE 0x27 // Grind area hack: Electivire boss in Storm Ridge beaten today
-#define FLAG_UNUSED_0x028    0x28 // Unused Flag
-#define FLAG_UNUSED_0x029    0x29 // Unused Flag
-#define FLAG_UNUSED_0x02A    0x2A // Unused Flag
-#define FLAG_UNUSED_0x02B    0x2B // Unused Flag
-#define FLAG_UNUSED_0x02C    0x2C // Unused Flag
-#define FLAG_UNUSED_0x02D    0x2D // Unused Flag
-#define FLAG_UNUSED_0x02E    0x2E // Unused Flag
-#define FLAG_UNUSED_0x02F    0x2F // Unused Flag
-#define FLAG_UNUSED_0x030    0x30 // Unused Flag
-#define FLAG_UNUSED_0x031    0x31 // Unused Flag
+#define FLAG_MIRE_GRUNTS_DONE       0x28 // Grind area hack: Canopy Mire Aqua/Magma cutscene done
+#define FLAG_HIDE_MIRE_GRUNT_MAGMA  0x29 // Grind area hack: hide Magma grunt in Canopy Mire after cutscene
+#define FLAG_HIDE_MIRE_GRUNT_AQUA   0x2A // Grind area hack: hide Aqua grunt in Canopy Mire after cutscene
+#define FLAG_QUARRY_GRUNTS_DONE     0x2B // Grind area hack: Sunbaked Quarry Aqua/Magma cutscene done
+#define FLAG_HIDE_QUARRY_GRUNT_MAGMA 0x2C // Grind area hack: hide Magma grunt in Sunbaked Quarry after cutscene
+#define FLAG_HIDE_QUARRY_GRUNT_AQUA 0x2D // Grind area hack: hide Aqua grunt in Sunbaked Quarry after cutscene
+#define FLAG_COVES_GRUNTS_DONE      0x2E // Grind area hack: Tidal Coves Aqua/Magma cutscene done
+#define FLAG_HIDE_COVES_GRUNT_MAGMA 0x2F // Grind area hack: hide Magma grunt in Tidal Coves after cutscene
+#define FLAG_HIDE_COVES_GRUNT_AQUA  0x30 // Grind area hack: hide Aqua grunt in Tidal Coves after cutscene
+#define FLAG_RIDGE_GRUNTS_DONE      0x31 // Grind area hack: Storm Ridge Aqua/Magma cutscene done
+#define FLAG_HIDE_RIDGE_GRUNT_MAGMA 0x32 // Grind area hack: hide Magma grunt in Storm Ridge after cutscene
+#define FLAG_HIDE_RIDGE_GRUNT_AQUA  0x33 // Grind area hack: hide Aqua grunt in Storm Ridge after cutscene
 #define FLAG_UNUSED_0x032    0x32 // Unused Flag
 #define FLAG_UNUSED_0x033    0x33 // Unused Flag
 #define FLAG_UNUSED_0x034    0x34 // Unused Flag
