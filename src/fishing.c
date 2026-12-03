@@ -437,14 +437,17 @@ static bool32 Fishing_RollForLoot(struct Task *task)
 
 static void Fishing_BuildLootText(struct Task *task, bool32 gotItem)
 {
+    static const u8 sText_ReeledIn[] = _("You reeled in a ");
+    static const u8 sText_LootGot[] = _("!{PAUSE_UNTIL_PRESS}");
+    static const u8 sText_LootBagFull[] = _("!\nBut your BAG is full...{PAUSE_UNTIL_PRESS}");
     u8 *dst = sFishingLootText;
 
-    dst = StringCopy(dst, _("You reeled in a "));
+    dst = StringCopy(dst, sText_ReeledIn);
     dst = CopyItemName(task->tLootItem, dst);
     if (gotItem)
-        dst = StringCopy(dst, _("!{PAUSE_UNTIL_PRESS}"));
+        dst = StringCopy(dst, sText_LootGot);
     else
-        dst = StringCopy(dst, _("!\nBut your BAG is full...{PAUSE_UNTIL_PRESS}"));
+        dst = StringCopy(dst, sText_LootBagFull);
 }
 
 static bool32 Fishing_MonOnHook(struct Task *task)
