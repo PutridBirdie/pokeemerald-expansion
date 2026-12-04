@@ -63,6 +63,7 @@
 #include "constants/battle_partner.h"
 #include "constants/items.h"
 #include "constants/item_effects.h"
+#include "constants/layouts.h"
 #include "constants/moves.h"
 #include "constants/party_menu.h"
 #include "constants/rgb.h"
