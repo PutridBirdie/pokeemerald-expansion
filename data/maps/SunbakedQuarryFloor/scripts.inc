@@ -112,7 +112,7 @@ SunbakedQuarryFloor_EventScript_Trainer01_Band1::
 	goto_if_defeated TRAINER_QUARRY_B1_01, SunbakedQuarryFloor_EventScript_Trainer01_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_GEODUDE
 	setvar VAR_0x8005, SPECIES_GEODUDE
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B1_01, SunbakedQuarryFloor_Text_Trainer01Intro, SunbakedQuarryFloor_Text_Trainer01Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer01_Win
 	end
@@ -121,7 +121,7 @@ SunbakedQuarryFloor_EventScript_Trainer01_Band2::
 	goto_if_defeated TRAINER_QUARRY_B2_01, SunbakedQuarryFloor_EventScript_Trainer01_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_GEODUDE
 	setvar VAR_0x8005, SPECIES_GRAVELER
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B2_01, SunbakedQuarryFloor_Text_Trainer01Intro, SunbakedQuarryFloor_Text_Trainer01Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer01_Win
 	end
@@ -189,7 +189,7 @@ SunbakedQuarryFloor_EventScript_Trainer02_Band1::
 	goto_if_defeated TRAINER_QUARRY_B1_02, SunbakedQuarryFloor_EventScript_Trainer02_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_NUMEL
 	setvar VAR_0x8005, SPECIES_SLUGMA
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B1_02, SunbakedQuarryFloor_Text_Trainer02Intro, SunbakedQuarryFloor_Text_Trainer02Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer02_Win
 	end
@@ -198,7 +198,7 @@ SunbakedQuarryFloor_EventScript_Trainer02_Band2::
 	goto_if_defeated TRAINER_QUARRY_B2_02, SunbakedQuarryFloor_EventScript_Trainer02_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_NUMEL
 	setvar VAR_0x8005, SPECIES_TORKOAL
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B2_02, SunbakedQuarryFloor_Text_Trainer02Intro, SunbakedQuarryFloor_Text_Trainer02Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer02_Win
 	end
@@ -207,7 +207,7 @@ SunbakedQuarryFloor_EventScript_Trainer02_Band3::
 	goto_if_defeated TRAINER_QUARRY_B3_02, SunbakedQuarryFloor_EventScript_Trainer02_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_CAMERUPT
 	setvar VAR_0x8005, SPECIES_TORKOAL
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B3_02, SunbakedQuarryFloor_Text_Trainer02Intro, SunbakedQuarryFloor_Text_Trainer02Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer02_Win
 	end
@@ -266,7 +266,7 @@ SunbakedQuarryFloor_EventScript_Trainer03_Band1::
 	goto_if_defeated TRAINER_QUARRY_B1_03, SunbakedQuarryFloor_EventScript_Trainer03_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_SANDSHREW
 	setvar VAR_0x8005, SPECIES_TRAPINCH
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B1_03, SunbakedQuarryFloor_Text_Trainer03Intro, SunbakedQuarryFloor_Text_Trainer03Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer03_Win
 	end
@@ -275,7 +275,7 @@ SunbakedQuarryFloor_EventScript_Trainer03_Band2::
 	goto_if_defeated TRAINER_QUARRY_B2_03, SunbakedQuarryFloor_EventScript_Trainer03_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_SANDSHREW
 	setvar VAR_0x8005, SPECIES_TRAPINCH
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B2_03, SunbakedQuarryFloor_Text_Trainer03Intro, SunbakedQuarryFloor_Text_Trainer03Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer03_Win
 	end
@@ -284,7 +284,7 @@ SunbakedQuarryFloor_EventScript_Trainer03_Band3::
 	goto_if_defeated TRAINER_QUARRY_B3_03, SunbakedQuarryFloor_EventScript_Trainer03_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_SANDSLASH
 	setvar VAR_0x8005, SPECIES_TRAPINCH
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B3_03, SunbakedQuarryFloor_Text_Trainer03Intro, SunbakedQuarryFloor_Text_Trainer03Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer03_Win
 	end
@@ -293,7 +293,7 @@ SunbakedQuarryFloor_EventScript_Trainer03_Band4::
 	goto_if_defeated TRAINER_QUARRY_B4_03, SunbakedQuarryFloor_EventScript_Trainer03_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_SANDSLASH
 	setvar VAR_0x8005, SPECIES_VIBRAVA
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B4_03, SunbakedQuarryFloor_Text_Trainer03Intro, SunbakedQuarryFloor_Text_Trainer03Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer03_Win
 	end
@@ -343,7 +343,7 @@ SunbakedQuarryFloor_EventScript_Trainer04_Band1::
 	goto_if_defeated TRAINER_QUARRY_B1_04, SunbakedQuarryFloor_EventScript_Trainer04_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_GEODUDE
 	setvar VAR_0x8005, SPECIES_ONIX
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B1_04, SunbakedQuarryFloor_Text_Trainer04Intro, SunbakedQuarryFloor_Text_Trainer04Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer04_Win
 	end
@@ -352,7 +352,7 @@ SunbakedQuarryFloor_EventScript_Trainer04_Band2::
 	goto_if_defeated TRAINER_QUARRY_B2_04, SunbakedQuarryFloor_EventScript_Trainer04_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_GEODUDE
 	setvar VAR_0x8005, SPECIES_ONIX
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B2_04, SunbakedQuarryFloor_Text_Trainer04Intro, SunbakedQuarryFloor_Text_Trainer04Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer04_Win
 	end
@@ -420,7 +420,7 @@ SunbakedQuarryFloor_EventScript_Trainer05_Band1::
 	goto_if_defeated TRAINER_QUARRY_B1_05, SunbakedQuarryFloor_EventScript_Trainer05_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_NUMEL
 	setvar VAR_0x8005, SPECIES_SANDSHREW
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B1_05, SunbakedQuarryFloor_Text_Trainer05Intro, SunbakedQuarryFloor_Text_Trainer05Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer05_Win
 	end
@@ -429,7 +429,7 @@ SunbakedQuarryFloor_EventScript_Trainer05_Band2::
 	goto_if_defeated TRAINER_QUARRY_B2_05, SunbakedQuarryFloor_EventScript_Trainer05_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_NUMEL
 	setvar VAR_0x8005, SPECIES_SANDSHREW
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B2_05, SunbakedQuarryFloor_Text_Trainer05Intro, SunbakedQuarryFloor_Text_Trainer05Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer05_Win
 	end
@@ -438,7 +438,7 @@ SunbakedQuarryFloor_EventScript_Trainer05_Band3::
 	goto_if_defeated TRAINER_QUARRY_B3_05, SunbakedQuarryFloor_EventScript_Trainer05_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_CAMERUPT
 	setvar VAR_0x8005, SPECIES_SANDSLASH
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B3_05, SunbakedQuarryFloor_Text_Trainer05Intro, SunbakedQuarryFloor_Text_Trainer05Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer05_Win
 	end
@@ -497,7 +497,7 @@ SunbakedQuarryFloor_EventScript_Trainer06_Band1::
 	goto_if_defeated TRAINER_QUARRY_B1_06, SunbakedQuarryFloor_EventScript_Trainer06_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_SLUGMA
 	setvar VAR_0x8005, SPECIES_NUMEL
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B1_06, SunbakedQuarryFloor_Text_Trainer06Intro, SunbakedQuarryFloor_Text_Trainer06Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer06_Win
 	end
@@ -506,7 +506,7 @@ SunbakedQuarryFloor_EventScript_Trainer06_Band2::
 	goto_if_defeated TRAINER_QUARRY_B2_06, SunbakedQuarryFloor_EventScript_Trainer06_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_MAGCARGO
 	setvar VAR_0x8005, SPECIES_NUMEL
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B2_06, SunbakedQuarryFloor_Text_Trainer06Intro, SunbakedQuarryFloor_Text_Trainer06Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer06_Win
 	end
@@ -515,7 +515,7 @@ SunbakedQuarryFloor_EventScript_Trainer06_Band3::
 	goto_if_defeated TRAINER_QUARRY_B3_06, SunbakedQuarryFloor_EventScript_Trainer06_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_MAGCARGO
 	setvar VAR_0x8005, SPECIES_CAMERUPT
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B3_06, SunbakedQuarryFloor_Text_Trainer06Intro, SunbakedQuarryFloor_Text_Trainer06Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer06_Win
 	end
@@ -574,7 +574,7 @@ SunbakedQuarryFloor_EventScript_Trainer07_Band1::
 	goto_if_defeated TRAINER_QUARRY_B1_07, SunbakedQuarryFloor_EventScript_Trainer07_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_TRAPINCH
 	setvar VAR_0x8005, SPECIES_SANDSHREW
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B1_07, SunbakedQuarryFloor_Text_Trainer07Intro, SunbakedQuarryFloor_Text_Trainer07Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer07_Win
 	end
@@ -583,7 +583,7 @@ SunbakedQuarryFloor_EventScript_Trainer07_Band2::
 	goto_if_defeated TRAINER_QUARRY_B2_07, SunbakedQuarryFloor_EventScript_Trainer07_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_TRAPINCH
 	setvar VAR_0x8005, SPECIES_VIBRAVA
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B2_07, SunbakedQuarryFloor_Text_Trainer07Intro, SunbakedQuarryFloor_Text_Trainer07Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer07_Win
 	end
@@ -592,7 +592,7 @@ SunbakedQuarryFloor_EventScript_Trainer07_Band3::
 	goto_if_defeated TRAINER_QUARRY_B3_07, SunbakedQuarryFloor_EventScript_Trainer07_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_VIBRAVA
 	setvar VAR_0x8005, SPECIES_SANDSLASH
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B3_07, SunbakedQuarryFloor_Text_Trainer07Intro, SunbakedQuarryFloor_Text_Trainer07Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer07_Win
 	end
@@ -601,7 +601,7 @@ SunbakedQuarryFloor_EventScript_Trainer07_Band4::
 	goto_if_defeated TRAINER_QUARRY_B4_07, SunbakedQuarryFloor_EventScript_Trainer07_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_VIBRAVA
 	setvar VAR_0x8005, SPECIES_FLYGON
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B4_07, SunbakedQuarryFloor_Text_Trainer07Intro, SunbakedQuarryFloor_Text_Trainer07Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer07_Win
 	end
@@ -651,7 +651,7 @@ SunbakedQuarryFloor_EventScript_Trainer08_Band1::
 	goto_if_defeated TRAINER_QUARRY_B1_08, SunbakedQuarryFloor_EventScript_Trainer08_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_GEODUDE
 	setvar VAR_0x8005, SPECIES_NUMEL
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B1_08, SunbakedQuarryFloor_Text_Trainer08Intro, SunbakedQuarryFloor_Text_Trainer08Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer08_Win
 	end
@@ -660,7 +660,7 @@ SunbakedQuarryFloor_EventScript_Trainer08_Band2::
 	goto_if_defeated TRAINER_QUARRY_B2_08, SunbakedQuarryFloor_EventScript_Trainer08_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_GRAVELER
 	setvar VAR_0x8005, SPECIES_CAMERUPT
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B2_08, SunbakedQuarryFloor_Text_Trainer08Intro, SunbakedQuarryFloor_Text_Trainer08Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer08_Win
 	end
@@ -728,7 +728,7 @@ SunbakedQuarryFloor_EventScript_Trainer09_Band1::
 	goto_if_defeated TRAINER_QUARRY_B1_09, SunbakedQuarryFloor_EventScript_Trainer09_AlreadyBeaten
 	setvar VAR_0x8004, SPECIES_ONIX
 	setvar VAR_0x8005, SPECIES_GEODUDE
-	setvar VAR_0x8006, SPECIES_SPECIES_NONE
+	setvar VAR_0x8006, SPECIES_NONE
 	trainerbattle_single TRAINER_QUARRY_B1_09, SunbakedQuarryFloor_Text_Trainer09Intro, SunbakedQuarryFloor_Text_Trainer09Defeated
 	goto SunbakedQuarryFloor_EventScript_Trainer09_Win
 	end
