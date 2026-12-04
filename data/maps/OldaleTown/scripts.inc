@@ -1090,6 +1090,7 @@ OldaleTown_EventScript_VanishedEggOffer::
 	msgbox OldaleTown_Text_VanishedEggOffer, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, OldaleTown_EventScript_VanishedEggDecline
 	setvar VAR_VANISHED_EGG_QUEST, 1
+	clearflag FLAG_HIDE_OLDALE_NEST
 	msgbox OldaleTown_Text_VanishedEggAccepted, MSGBOX_DEFAULT
 	release
 	end
@@ -1128,10 +1129,15 @@ OldaleTown_EventScript_VanishedEggNoRoom::
 	release
 	end
 
-@ The nest — a sign-type bg event at (2,14), on the open ground
-@ just west of the old woman. Metatile 0x3001, the same open
-@ ground she stands on; reachable from (2,13). No object, warp,
-@ trigger or other bg event on the tile.
+@ The nest — a visible ITEM_BALL object at (2,14), on the open
+@ ground just west of the old woman. Metatile 0x3001, the same
+@ open ground she stands on; reachable from (2,13). No warp,
+@ trigger or other bg event on the tile. Hidden by
+@ FLAG_HIDE_OLDALE_NEST until the quest is accepted, hidden again
+@ once the feather is found. NOTE: the scene below steps the
+@ player onto the nest tile, but the ball object now occupies it,
+@ so that step fails silently and the player stays adjacent — the
+@ scene still plays exactly the same.
 @ First examine while the quest is at stage 1 plays the scene
 @ once (below): the player finds the black feather and the old
 @ woman turns to react. The quest state is set to 2 right after
@@ -1211,6 +1217,7 @@ OldaleTown_EventScript_NestStepDone::
 	msgbox OldaleTown_Text_NestExamine2, MSGBOX_DEFAULT
 	msgbox OldaleTown_Text_NestFeather, MSGBOX_DEFAULT
 	setvar VAR_VANISHED_EGG_QUEST, 2
+	setflag FLAG_HIDE_OLDALE_NEST
 	@ Staging: she does not believe it at first — "?" and a
 	@ beat before her reaction lines.
 	playse SE_PIN

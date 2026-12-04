@@ -57,6 +57,7 @@ RustboroCity_DevonCorp_1F_EventScript_MachineOffer::
 	msgbox RustboroCity_DevonCorp_1F_Text_MachineOffer, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, RustboroCity_DevonCorp_1F_EventScript_MachineDeclined
 	setvar VAR_RUSTBORO_MACHINE_QUEST, 1
+	clearflag FLAG_HIDE_DEVON_CORP_MISSING_GEAR
 	msgbox RustboroCity_DevonCorp_1F_Text_MachineAccepted, MSGBOX_DEFAULT
 	release
 	end
@@ -238,23 +239,30 @@ RustboroCity_DevonCorp_1F_EventScript_MachineDead::
 	msgbox RustboroCity_DevonCorp_1F_Text_MachineDead, MSGBOX_SIGN
 	end
 
-@ The missing gear - a sign bg event at (15,2), beside the stairs
-@ (warp to 2F is at (14,1)). Tile verified against the layout
-@ (data/layouts/RustboroCity_DevonCorp_1F/map.bin, 19x9): (15,2) is
-@ metatile 0x381, collision bit clear (walkable floor), no object
-@ or warp on it - the stair guard's pre-goods-return post is
-@ (14,2), one tile west; examined from (15,3) facing north (or
-@ (14,2) once the guard has moved off). Same pattern as the Route
-@ 101 notes spot: plain line when not on the quest (var 0) or
-@ after it is found (var 2/3), gear found when active (var 1).
+@ The missing gear - a visible ITEM_BALL object at (15,2), beside
+@ the stairs (warp to 2F is at (14,1)). Tile verified against the
+@ layout (data/layouts/RustboroCity_DevonCorp_1F/map.bin, 19x9):
+@ (15,2) is metatile 0x381, collision bit clear (walkable floor),
+@ no object or warp on it - the stair guard's pre-goods-return
+@ post is (14,2), one tile west; examined from (15,3) facing
+@ north (or (14,2) once the guard has moved off). Same pattern as
+@ the Route 101 notes spot: hidden by
+@ FLAG_HIDE_DEVON_CORP_MISSING_GEAR until the quest is accepted,
+@ shown while searching, hidden again once found. Plain line when
+@ not on the quest (var 0) or after it is found (var 2/3), gear
+@ found when active (var 1).
 RustboroCity_DevonCorp_1F_EventScript_MissingGear::
+	lock
 	goto_if_eq VAR_RUSTBORO_MACHINE_QUEST, 1, RustboroCity_DevonCorp_1F_EventScript_GearFound
 	msgbox RustboroCity_DevonCorp_1F_Text_NothingByStairs, MSGBOX_SIGN
+	release
 	end
 
 RustboroCity_DevonCorp_1F_EventScript_GearFound::
 	msgbox RustboroCity_DevonCorp_1F_Text_GearFound, MSGBOX_DEFAULT
 	setvar VAR_RUSTBORO_MACHINE_QUEST, 2
+	setflag FLAG_HIDE_DEVON_CORP_MISSING_GEAR
+	release
 	end
 
 RustboroCity_DevonCorp_1F_EventScript_RocksMetalDisplay::

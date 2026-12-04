@@ -325,20 +325,26 @@ Route101_Text_WrongEggKid:
 @ Route 101 layout (data/layouts/Route101/map.bin): (3,3) is tall
 @ grass, reachable on foot from the path at (6,3); no object,
 @ trigger or sign within 2 tiles (nearest: the route sign at
-@ (5,9), the kid at (15,8), the Youngster at (16,8)). The
-@ bg_event is a "sign" (script-driven), not a true hidden item -
-@ hidden items can only dispense items, and the notes are a quest
-@ state, not an item. Before the quest is taken, or after the
-@ notes are found, the spot is just tall grass.
+@ (5,9), the kid at (15,8), the Youngster at (16,8)). The notes
+@ are a visible ITEM_BALL object (not a hidden sign) so the
+@ player can see where to look: hidden by
+@ FLAG_HIDE_ROUTE101_BIRCH_NOTES until Birch offers the quest,
+@ shown once it is accepted, hidden again once picked up. A true
+@ hidden item can only dispense items, and the notes are a quest
+@ state, not an item.
 Route101_EventScript_BirchNotes::
+	lock
 	goto_if_eq VAR_NOTES_QUEST, 1, Route101_EventScript_BirchNotesFound
 	msgbox Route101_Text_JustTallGrass, MSGBOX_SIGN
+	release
 	end
 
 Route101_EventScript_BirchNotesFound::
 	msgbox Route101_Text_BirchNotesFound, MSGBOX_DEFAULT
 	msgbox Route101_Text_BirchNotesContent, MSGBOX_DEFAULT
 	setvar VAR_NOTES_QUEST, 2
+	setflag FLAG_HIDE_ROUTE101_BIRCH_NOTES
+	release
 	end
 
 Route101_Text_JustTallGrass:

@@ -82,9 +82,9 @@
 #define FLAG_HIDE_RUSTURF_TUNNEL_NESTER_1 0x3C // Rustboro quest: tunnel nester 1 (Cubone) hidden once beaten
 #define FLAG_HIDE_RUSTURF_TUNNEL_NESTER_2 0x3D // Rustboro quest: tunnel nester 2 (Machop) hidden once beaten
 #define FLAG_HIDE_RUSTURF_TUNNEL_NESTER_3 0x3E // Rustboro quest: tunnel nester 3 (Kabuto) hidden once beaten
-#define FLAG_UNUSED_0x03F    0x3F // Unused Flag
-#define FLAG_UNUSED_0x040    0x40 // Unused Flag
-#define FLAG_UNUSED_0x041    0x41 // Unused Flag
+#define FLAG_HIDE_ROUTE101_BIRCH_NOTES 0x3F // Littleroot quest: Birch's field-notes ball hidden until the quest is taken
+#define FLAG_HIDE_DEVON_CORP_MISSING_GEAR 0x40 // Rustboro quest: the missing gear ball hidden until the quest is taken
+#define FLAG_HIDE_OLDALE_NEST 0x41 // Oldale quest: the nest ball hidden until the quest is taken
 #define FLAG_UNUSED_0x042    0x42 // Unused Flag
 #define FLAG_UNUSED_0x043    0x43 // Unused Flag
 #define FLAG_UNUSED_0x044    0x44 // Unused Flag

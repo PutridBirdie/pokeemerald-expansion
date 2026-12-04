@@ -779,6 +779,9 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
 	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
+	setflag FLAG_HIDE_ROUTE101_BIRCH_NOTES
+	setflag FLAG_HIDE_DEVON_CORP_MISSING_GEAR
+	setflag FLAG_HIDE_OLDALE_NEST
 	setvar VAR_OLDALE_TOWN_STATE, 1
 	setvar VAR_LITTLEROOT_RIVAL_STATE, 4
 	setvar VAR_LITTLEROOT_TOWN_STATE, 3
@@ -1759,6 +1762,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesOffer::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesOffer, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesDeclined
 	setvar VAR_NOTES_QUEST, 1
+	clearflag FLAG_HIDE_ROUTE101_BIRCH_NOTES
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNotesAccepted, MSGBOX_DEFAULT
 	release
 	end
