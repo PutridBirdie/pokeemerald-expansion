@@ -46,10 +46,14 @@ StormRidge_OnFrame:
 @ is active but unwon, and after it is done (var == 2). Same
 @ pulsing pattern as Oldale (a6a700cc): the bubble only lasts
 @ ~1 second, so this OnFrame script re-shows it every 120 frames.
+@ NOTE (5 Dec 2026): this marker used to pulse every 120 frames, but an
+@ OnFrame entry that matches every frame eats ALL player input (the engine
+@ checks TryRunOnFrameMapScript before Start/movement), soft-locking the
+@ game on map entry. It is now one-shot per entry: it sets VAR_TEMP_3 to 1
+@ on its first run so the entry stops matching. The bubble shows once when
+@ the player walks in; the quest log is the persistent record.
 StormRidge_EventScript_QuestMarker::
-	addvar VAR_TEMP_4, 1
-	goto_if_lt VAR_TEMP_4, 120, StormRidge_EventScript_QuestMarkerEnd
-	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_3, 1
 	goto_if_set FLAG_RIDGE_QUEST_ACCEPTED, StormRidge_EventScript_QuestMarkerCheck
 
 StormRidge_EventScript_QuestMarkerExclaim::

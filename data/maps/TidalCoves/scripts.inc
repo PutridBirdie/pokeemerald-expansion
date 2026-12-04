@@ -44,10 +44,14 @@ TidalCoves_OnFrame:
 @ (VAR_COVES_FEEBAS_QUEST == 0), "?" while it is active
 @ (== 1) and the player carries a FEEBAS EGG, nothing once
 @ it is done (== 2).
+@ NOTE (5 Dec 2026): this marker used to pulse every 120 frames, but an
+@ OnFrame entry that matches every frame eats ALL player input (the engine
+@ checks TryRunOnFrameMapScript before Start/movement), soft-locking the
+@ game on map entry. It is now one-shot per entry: it sets VAR_TEMP_3 to 1
+@ on its first run so the entry stops matching. The bubble shows once when
+@ the player walks in; the quest log is the persistent record.
 TidalCoves_EventScript_QuestMarker::
-	addvar VAR_TEMP_4, 1
-	goto_if_lt VAR_TEMP_4, 120, TidalCoves_EventScript_QuestMarkerEnd
-	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_3, 1
 	@ --- Sailor ---
 	checkitem ITEM_WATER_SHARD, 3
 	goto_if_eq VAR_RESULT, TRUE, TidalCoves_EventScript_QuestMarkerSailorQuestion

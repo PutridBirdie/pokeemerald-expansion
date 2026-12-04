@@ -186,10 +186,14 @@ RustboroCity_DevonCorp_1F_EventScript_StaffGotRobbed::
 @ every tick, so taking or handing in the quest updates the marker
 @ without a map reload. OnFrame scripts only run when no other
 @ script is active, so the marker can never interrupt a talk.
+@ NOTE (5 Dec 2026): this marker used to pulse every 120 frames, but an
+@ OnFrame entry that matches every frame eats ALL player input (the engine
+@ checks TryRunOnFrameMapScript before Start/movement), soft-locking the
+@ game on map entry. It is now one-shot per entry: it sets VAR_TEMP_3 to 1
+@ on its first run so the entry stops matching. The bubble shows once when
+@ the player walks in; the quest log is the persistent record.
 RustboroCity_DevonCorp_1F_EventScript_QuestMarker::
-	addvar VAR_TEMP_4, 1
-	goto_if_lt VAR_TEMP_4, 120, RustboroCity_DevonCorp_1F_EventScript_QuestMarkerEnd
-	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_3, 1
 	goto_if_eq VAR_RUSTBORO_MACHINE_QUEST, 0, RustboroCity_DevonCorp_1F_EventScript_QuestMarkerExclaim
 	goto_if_eq VAR_RUSTBORO_MACHINE_QUEST, 2, RustboroCity_DevonCorp_1F_EventScript_QuestMarkerQuestion
 	end

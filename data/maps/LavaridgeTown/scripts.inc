@@ -325,10 +325,14 @@ LavaridgeTown_EventScript_SunShardBuyerNoRoom::
 @ active (var == 1) and the player holds fewer than 3 SUN SHARDS,
 @ "?" when holding 3+ (ready to hand in), nothing when the quest
 @ is not offered (0) or done (2).
+@ NOTE (5 Dec 2026): this marker used to pulse every 120 frames, but an
+@ OnFrame entry that matches every frame eats ALL player input (the engine
+@ checks TryRunOnFrameMapScript before Start/movement), soft-locking the
+@ game on map entry. It is now one-shot per entry: it sets VAR_TEMP_3 to 1
+@ on its first run so the entry stops matching. The bubble shows once when
+@ the player walks in; the quest log is the persistent record.
 LavaridgeTown_EventScript_SunShardBuyerMarker::
-	addvar VAR_TEMP_4, 1
-	goto_if_lt VAR_TEMP_4, 120, LavaridgeTown_EventScript_SunShardBuyerMarkerEnd
-	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_3, 1
 	goto_if_eq VAR_QUARRY_DELIVERY_QUEST, 1, LavaridgeTown_EventScript_SunShardBuyerMarkerActive
 	end
 

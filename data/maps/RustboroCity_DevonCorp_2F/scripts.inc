@@ -296,10 +296,14 @@ RustboroCity_DevonCorp_2F_EventScript_WorkOnNext::
 @ Roxanne badge (FLAG_BADGE01_GET) — never before the badge.
 @ "?" when the egg crate has been found (var 2, ready to report).
 @ Nothing otherwise (1 in progress, 3 done, or pre-badge var 0).
+@ NOTE (5 Dec 2026): this marker used to pulse every 120 frames, but an
+@ OnFrame entry that matches every frame eats ALL player input (the engine
+@ checks TryRunOnFrameMapScript before Start/movement), soft-locking the
+@ game on map entry. It is now one-shot per entry: it sets VAR_TEMP_3 to 1
+@ on its first run so the entry stops matching. The bubble shows once when
+@ the player walks in; the quest log is the persistent record.
 RustboroCity_DevonCorp_2F_EventScript_QuestMarker::
-	addvar VAR_TEMP_4, 1
-	goto_if_lt VAR_TEMP_4, 120, RustboroCity_DevonCorp_2F_EventScript_QuestMarkerEnd
-	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_3, 1
 	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 2, RustboroCity_DevonCorp_2F_EventScript_QuestMarkerQuestion
 	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 0, RustboroCity_DevonCorp_2F_EventScript_QuestMarkerCheckBadge
 	goto RustboroCity_DevonCorp_2F_EventScript_QuestMarkerEnd

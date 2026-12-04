@@ -24,10 +24,14 @@ CentralHub_OnFrame:
 @ every 120 frames. The tier target is worked out the same way as
 @ the slayer talk script (25 / 40 / 50 by tasks completed), but in
 @ VAR_TEMP_5 so the talk script's VAR_TEMP_0 is never touched.
+@ NOTE (5 Dec 2026): this marker used to pulse every 120 frames, but an
+@ OnFrame entry that matches every frame eats ALL player input (the engine
+@ checks TryRunOnFrameMapScript before Start/movement), soft-locking the
+@ game on map entry. It is now one-shot per entry: it sets VAR_TEMP_3 to 1
+@ on its first run so the entry stops matching. The bubble shows once when
+@ the player walks in; the quest log is the persistent record.
 CentralHub_EventScript_SlayerMarker::
-	addvar VAR_TEMP_4, 1
-	goto_if_lt VAR_TEMP_4, 120, CentralHub_EventScript_SlayerMarkerEnd
-	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_3, 1
 	goto_if_eq VAR_SLAYER_TASK, 0, CentralHub_EventScript_SlayerMarkerExclaim
 	goto_if_ge VAR_SLAYER_TASK_COMPLETED, 7, CentralHub_EventScript_SlayerMarkerTier3
 	goto_if_ge VAR_SLAYER_TASK_COMPLETED, 3, CentralHub_EventScript_SlayerMarkerTier2

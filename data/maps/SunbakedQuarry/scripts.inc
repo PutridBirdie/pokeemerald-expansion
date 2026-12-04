@@ -30,10 +30,14 @@ SunbakedQuarry_OnFrame:
 @ script re-shows it every 120 frames. The quest is repeatable
 @ and stateless, so there is no "done" state — it re-offers
 @ after every hand-in.
+@ NOTE (5 Dec 2026): this marker used to pulse every 120 frames, but an
+@ OnFrame entry that matches every frame eats ALL player input (the engine
+@ checks TryRunOnFrameMapScript before Start/movement), soft-locking the
+@ game on map entry. It is now one-shot per entry: it sets VAR_TEMP_3 to 1
+@ on its first run so the entry stops matching. The bubble shows once when
+@ the player walks in; the quest log is the persistent record.
 SunbakedQuarry_EventScript_QuestMarker::
-	addvar VAR_TEMP_4, 1
-	goto_if_lt VAR_TEMP_4, 120, SunbakedQuarry_EventScript_QuestMarkerEnd
-	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_3, 1
 	checkitem ITEM_SUN_SHARD, 2
 	goto_if_eq VAR_RESULT, TRUE, SunbakedQuarry_EventScript_QuestMarkerQuestion
 

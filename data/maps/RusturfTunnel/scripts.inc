@@ -535,10 +535,14 @@ RusturfTunnel_EventScript_TunnelWorkerNoRoom::
 @ bubble re-shows every 120 frames while the state warrants it.
 @ "!" while the quest is unoffered (var 0), "?" when it is ready
 @ to hand in (var 4), nothing otherwise.
+@ NOTE (5 Dec 2026): this marker used to pulse every 120 frames, but an
+@ OnFrame entry that matches every frame eats ALL player input (the engine
+@ checks TryRunOnFrameMapScript before Start/movement), soft-locking the
+@ game on map entry. It is now one-shot per entry: it sets VAR_TEMP_3 to 1
+@ on its first run so the entry stops matching. The bubble shows once when
+@ the player walks in; the quest log is the persistent record.
 RusturfTunnel_EventScript_TunnelQuestMarker::
-	addvar VAR_TEMP_4, 1
-	goto_if_lt VAR_TEMP_4, 120, RusturfTunnel_EventScript_TunnelQuestMarkerEnd
-	setvar VAR_TEMP_4, 0
+	setvar VAR_TEMP_3, 1
 	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 0, RusturfTunnel_EventScript_TunnelQuestMarkerExclaim
 	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 4, RusturfTunnel_EventScript_TunnelQuestMarkerQuestion
 	goto RusturfTunnel_EventScript_TunnelQuestMarkerEnd
