@@ -145,6 +145,7 @@ gStdScripts_End::
 	.include "data/maps/LittlerootTown/scripts.inc"
 	.include "data/maps/OldaleTown/scripts.inc"
 	.include "data/maps/CentralHub/scripts.inc"
+	.include "data/maps/CentralHub_PokemonCenter_1F/scripts.inc"
 	.include "data/maps/CanopyMire/scripts.inc"
 	.include "data/maps/SunbakedQuarry/scripts.inc"
 	.include "data/maps/TidalCoves/scripts.inc"

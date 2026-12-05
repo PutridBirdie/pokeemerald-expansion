@@ -2328,7 +2328,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportDewford::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportHub::
-	warp MAP_CENTRAL_HUB, 10, 16
+	warp MAP_CENTRAL_HUB_POKEMON_CENTER_1F, 7, 7
 	release
 	end
 
