@@ -79,8 +79,10 @@ PetalburgCity_Gym_EventScript_Norman::
 	@ Egg Drop hack: the Wally catching tutorial is removed (catching
 	@ doesn't exist in this hack). First visit sets the gym state to 2
 	@ (the pre-battle flow) so the other gyms' addvar progression
-	@ (2->3->4->5->6) still lands on the battle.
+	@ (2->3->4->5->6) still lands on the battle. It also unhides the
+	@ gym guide, whose hide flag is set at New Game and cleared nowhere.
 	setvar VAR_PETALBURG_GYM_STATE, 2
+	clearflag FLAG_HIDE_PETALBURG_GYM_GREETER
 	goto PetalburgCity_Gym_EventScript_NormanNoBadges
 	end
 
@@ -180,10 +182,11 @@ PetalburgCity_Gym_EventScript_NormanBattle::
 	end
 
 PetalburgCity_Gym_EventScript_GiveFacade::
+	msgbox PetalburgCity_Gym_Text_ExplainFacade, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_TM_FACADE
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_BagIsFull
 	setflag FLAG_RECEIVED_TM_FACADE
-	msgbox PetalburgCity_Gym_Text_ExplainFacade, MSGBOX_DEFAULT
 	return
 
 PetalburgCity_Gym_EventScript_WallysDadArrivesNorth::
@@ -824,13 +827,11 @@ PetalburgCity_Gym_EventScript_GymStatue::
 PetalburgCity_Gym_Text_DadYoureHereWithYourPokemon:
 	.string "DAD: Hm?\p"
 	.string "Well, if it isn't {PLAYER}!\n"
-	.string "So you're all finished moving in?\p"
-	.string "I'm surprised that you managed to\n"
-	.string "get here by yourself.\p"
+	.string "You've come all this way alone?\p"
 	.string "Oh, I see.\n"
 	.string "You're with your POKéMON.\p"
-	.string "Hm… Then I guess you're going to\n"
-	.string "become a TRAINER like me, {PLAYER}.\p"
+	.string "Hm… You've already become\n"
+	.string "a TRAINER like me, {PLAYER}.\p"
 	.string "That's great news!\n"
 	.string "I'll be looking forward to it!$"
 

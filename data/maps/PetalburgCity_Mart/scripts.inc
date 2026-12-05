@@ -478,8 +478,9 @@ PetalburgCity_Mart_EventScript_EggSellerEnd::
 	end
 
 PetalburgCity_Mart_Text_EggSellerIntro:
-	.string "Welcome! I sell POKéMON EGGS here.\n"
-	.string "They're labelled by what they hatch into.\p"
+	.string "Welcome! I sell POKéMON EGGS.\p"
+	.string "They're labelled by what\n"
+	.string "they hatch into.\p"
 	.string "The eggs need walking to hatch.\n"
 	.string "Take a look at what I have today!$"
 
@@ -522,12 +523,12 @@ PetalburgCity_Mart_Text_EggSellerMachamp:
 	.string "It hatches into a MACHOP. Want it?$"
 
 PetalburgCity_Mart_Text_EggSellerHariyama:
-	.string "An HARIYAMA EGG - ¥1,500.\n"
+	.string "A HARIYAMA EGG - ¥1,500.\n"
 	.string "It hatches into a MAKUHITA. Want it?$"
 
 PetalburgCity_Mart_Text_EggSellerTyranitar:
-	.string "An TYRANITAR EGG - ¥3,000.\n"
-	.string "It hatches into an LARVITAR. Want it?$"
+	.string "A TYRANITAR EGG - ¥3,000.\n"
+	.string "It hatches into a LARVITAR. Want it?$"
 
 PetalburgCity_Mart_Text_EggSellerHydreigon:
 	.string "Wait... a HYDREIGON EGG - ¥10,000!\n"

@@ -123,6 +123,10 @@ EventScript_ResetAllMapFlags::
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_TOTODILE
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CHIKORITA
 	setflag FLAG_HIDE_PETALBURG_CITY_WALLY
+	@ Egg Drop hack: Wally's mom in town is hidden too — her flag was
+	@ never set anywhere, so she wandered Petalburg from New Game
+	@ talking about a Wally the player never met.
+	setflag FLAG_HIDE_PETALBURG_CITY_WALLYS_MOM
 	setflag FLAG_UNKNOWN_0x363
 	setflag FLAG_HIDE_RUSTBORO_CITY_AQUA_GRUNT
 	setflag FLAG_HIDE_RUSTBORO_CITY_DEVON_EMPLOYEE_1

@@ -183,6 +183,9 @@ PetalburgCity_EventScript_ShowGymToPlayer::
 	closemessage
 	applymovement LOCALID_GYM_BOY, PetalburgCity_Movement_BoyWalkAway
 	waitmovement 0
+	@ Egg Drop hack: mark the escort done so it doesn't re-fire on
+	@ every crossing (the var was never set to 1 anywhere).
+	setvar VAR_PETALBURG_CITY_STATE, 1
 	fadedefaultbgm
 	releaseall
 	end
@@ -640,9 +643,9 @@ PetalburgCity_Text_WaterReflection:
 
 PetalburgCity_Text_FullPartyExplanation:
 	.string "Let's say you have six POKéMON.\n"
-	.string "If you catch another one…\p"
-	.string "It is automatically sent to a STORAGE\n"
-	.string "BOX over a PC connection.$"
+	.string "If you hatch another one…\p"
+	.string "It is sent to a STORAGE BOX\n"
+	.string "over a PC connection.$"
 
 PetalburgCity_Text_GymSign:
 	.string "PETALBURG CITY POKéMON GYM\n"
