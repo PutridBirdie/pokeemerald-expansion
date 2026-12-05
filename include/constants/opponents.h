@@ -1076,14 +1076,18 @@
 #define TRAINER_SOOTOPOLIS_RIVAL_COOK       1067 // Sootopolis: BRUNO, rival cook
 #define TRAINER_SOOTOPOLIS_YOUNG_DIVER      1068 // Sootopolis: FINN, young diver
 #define TRAINER_SOOTOPOLIS_ECLIPSE_GRUNT    1069 // Sootopolis: Eclipse grunt, Cave Watcher ambush
+#define TRAINER_SCRAPWORKS_EXPERT           1070 // Scrapworks: Expert, Steel yard trainer
+#define TRAINER_SCRAPWORKS_BLACKBELT        1071 // Scrapworks: Black Belt, yard trainer
+#define TRAINER_SCRAPWORKS_COLLECTOR        1072 // Scrapworks: Collector, yard trainer
+#define TRAINER_SCRAPWORKS_PSYCHIC          1073 // Scrapworks: Psychic, Beldum-line trainer
 
 // NOTE: Because each Trainer uses a flag to determine when they are defeated, trainer flag space
 //       grows with MAX_TRAINERS_COUNT (see constants/flags.h: TRAINER_FLAGS_START). Bumping
 //       MAX_TRAINERS_COUNT shifts SYSTEM_FLAGS and everything after it, so old saves break.
 //       That is already accepted for this dev hack (the 864 -> 865 bump did the same).
 
-#define TRAINERS_COUNT_EMERALD     1070
-#define MAX_TRAINERS_COUNT_EMERALD 1070
+#define TRAINERS_COUNT_EMERALD     1074
+#define MAX_TRAINERS_COUNT_EMERALD 1074
 
 #if IS_FRLG
 #define TRAINERS_COUNT                      TRAINERS_COUNT_FRLG

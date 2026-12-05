@@ -2272,7 +2272,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleporter::
 	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportQuarry, 10
 	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportCoves, 11
 	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRidge, 12
-	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportCancel, 13
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportScrapworks, 13
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportCancel, 14
 	dynmultistack 0, 3, FALSE, 3, 0, 0, DYN_MULTICHOICE_CB_NONE
 	switch VAR_RESULT
 	case 0, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportLittleroot
@@ -2288,7 +2289,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleporter::
 	case 10, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportQuarry
 	case 11, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportCoves
 	case 12, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRidge
-	case 13, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportCancel
+	case 13, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportScrapworks
+	case 14, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportCancel
 	case MULTI_B_PRESSED, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportCancel
 	end
 
@@ -2357,6 +2359,11 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRidge::
 	release
 	end
 
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportScrapworks::
+	warp MAP_SCRAPWORKS, 10, 17
+	release
+	end
+
 LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportCancel::
 	release
 	end
@@ -2403,6 +2410,9 @@ LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportCoves:
 
 LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRidge:
 	.string "STORM RIDGE$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportScrapworks:
+	.string "SCRAPWORKS$"
 
 LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportCancel:
 	.string "CANCEL$"

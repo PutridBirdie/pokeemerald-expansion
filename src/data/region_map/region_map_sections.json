@@ -1650,6 +1650,10 @@
     {
       "id": "MAPSEC_DEV_AREA",
       "name": "DEV AREA"
+    },
+    {
+      "id": "MAPSEC_SCRAPWORKS",
+      "name": "SCRAPWORKS"
     }
   ]
 }

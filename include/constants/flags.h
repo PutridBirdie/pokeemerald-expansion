@@ -714,9 +714,9 @@
 #define FLAG_MOSSDEEP_ROCK_ASKED_POKEFAN 0x288 // 12-town story quest flag
 #define FLAG_MOSSDEEP_ROCK_ASKED_SAILOR 0x289 // 12-town story quest flag
 #define FLAG_HIDE_MOSSDEEP_FLOOR_AGENT 0x28A // 12-town story quest flag
-#define FLAG_UNUSED_0x28B  0x28B // Unused Flag
-#define FLAG_UNUSED_0x28C  0x28C // Unused Flag
-#define FLAG_UNUSED_0x28D  0x28D // Unused Flag
+#define FLAG_SCRAPWORKS_BOSS_BEATEN 0x28B // Scrapworks: the METAGROSS boss is beaten
+#define FLAG_HIDE_SCRAPWORKS_METAGROSS 0x28C // Scrapworks: hide the METAGROSS boss object after it is beaten
+#define FLAG_ITEM_SCRAPWORKS_IRON 0x28D // Scrapworks: IRON item ball in the yard
 #define FLAG_UNUSED_0x28E  0x28E // Unused Flag
 #define FLAG_UNUSED_0x28F  0x28F // Unused Flag
 #define FLAG_UNUSED_0x290  0x290 // Unused Flag

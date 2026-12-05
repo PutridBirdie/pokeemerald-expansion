@@ -151,6 +151,8 @@ gStdScripts_End::
 	.include "data/maps/TidalCoves/scripts.inc"
 	.include "data/maps/StormRidge/scripts.inc"
 	.include "data/maps/DevArea/scripts.inc"
+	.include "data/maps/Scrapworks/scripts.inc"
+	.include "data/maps/ScrapworksWarehouse/scripts.inc"
 	.include "data/maps/DewfordTown/scripts.inc"
 	.include "data/maps/LavaridgeTown/scripts.inc"
 	.include "data/maps/FallarborTown/scripts.inc"

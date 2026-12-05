@@ -298,3 +298,42 @@ Route118_Text_RouteSign119:
 	.string "ROUTE 118\n"
 	.string "{UP_ARROW} ROUTE 119$"
 
+
+@ Egg Drop hack - the Scrapworks gate. A yard hand stands on the
+@ north path at (30,7). Before the Wattson badge the yard is
+@ closed; after it he warps the player into the Scrapworks yard
+@ (landing (10,18), facing north). The yard exit is a coord
+@ trigger in the yard that script-warps back here (30,8), so no
+@ Route 118 warp event is needed and the gate cannot be bypassed
+@ by stepping on a tile.
+Route118_EventScript_ScrapworksGuard::
+	lock
+	faceplayer
+	goto_if_unset FLAG_BADGE03_GET, Route118_EventScript_ScrapworksGuardLocked
+	msgbox Route118_Text_ScrapworksGuardOpen, MSGBOX_DEFAULT
+	closemessage
+	warp MAP_SCRAPWORKS, 10, 18
+	waitstate
+
+Route118_EventScript_ScrapworksGuardLocked::
+	msgbox Route118_Text_ScrapworksGuardLocked, MSGBOX_DEFAULT
+	release
+	end
+
+Route118_EventScript_ScrapworksSign::
+	msgbox Route118_Text_ScrapworksSign, MSGBOX_SIGN
+	end
+
+Route118_Text_ScrapworksGuardLocked:
+	.string "Yard's closed, kid.\n"
+	.string "Only badged TRAINERS past here.\p"
+	.string "Beat WATTSON in MAUVILLE first.$"
+
+Route118_Text_ScrapworksGuardOpen:
+	.string "Got the badge? Then in you go.\n"
+	.string "Watch your step in there.$"
+
+Route118_Text_ScrapworksSign:
+	.string "SCRAPWORKS.\n"
+	.string "Private yard.\p"
+	.string "Badged TRAINERS only.$"

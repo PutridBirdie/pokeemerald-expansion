@@ -434,6 +434,35 @@ static const struct QuestLogEntry sQuestLogEntries[] =
         .doneText = COMPOUND_STRING("DONE"),
         .progressKind = QUEST_PROGRESS_NONE,
     },
+    // Scrapworks main story: The Foreman's Coat
+    // (VAR_SCRAPWORKS_COAT_QUEST: 0 not offered (locked before the
+    // Wattson badge - the yard gate checks it), 1 active, 2 done).
+    // Craft a METAL COAT at the hub crafter and bring it to REN.
+    {
+        .name = COMPOUND_STRING("The Foreman's Coat"),
+        .stateVar = VAR_SCRAPWORKS_COAT_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Beat Wattson first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_BAG_ITEM,
+        .progressId = ITEM_METAL_COAT,
+        .progressTarget = 1,
+    },
+    // Scrapworks main story: The Manifest
+    // (VAR_SCRAPWORKS_MANIFEST_QUEST: 0 not offered (locked until
+    // the coat is done), 1 active, 2 manifest read, 3 sealed crate
+    // found, 4 done). Match the warehouse manifest against the
+    // three numbered crates in the yard.
+    {
+        .name = COMPOUND_STRING("The Manifest"),
+        .stateVar = VAR_SCRAPWORKS_MANIFEST_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Beat Wattson first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
     // Lavaridge main story: the Hot Spring Nurse
     // (VAR_LAVARIDGE_NURSE_QUEST: 0 not offered, 1 active,
     // 2 Slugma healed, 3 Torkoal beaten, 4 done,

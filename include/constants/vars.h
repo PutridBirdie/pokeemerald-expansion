@@ -356,8 +356,10 @@
 #define VAR_EVERGRANDE_TRIAL_QUEST                         0x4149 // Ever Grande quest 1: the Veteran's Trial (0 not offered/locked, 1 active, 2 done)
 #define VAR_EVERGRANDE_GUESTBOOK_QUEST                     0x414A // Ever Grande quest 2: the Guest Book (0 not offered/locked, 1 active, 2 done)
 #define VAR_EVERGRANDE_ADVICE                              0x414B // Ever Grande guest book: advice line picked (0 none, 1 Trust your team, 2 Lose and come back, 3 Enjoy the walk up)
+#define VAR_SCRAPWORKS_COAT_QUEST                          0x414C // Scrapworks quest 1: The Foreman's Coat (0 not offered, 1 active, 2 done)
+#define VAR_SCRAPWORKS_MANIFEST_QUEST                      0x414D // Scrapworks quest 2: The Manifest (0 not offered/locked, 1 active, 2 manifest read, 3 sealed crate found, 4 done)
 
-#define VARS_END                                         0x414B
+#define VARS_END                                         0x414D
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
 // FRLG vars
