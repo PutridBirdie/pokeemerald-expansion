@@ -2258,6 +2258,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleporter::
 	lock
 	faceplayer
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_DebugTeleporterIntro, MSGBOX_DEFAULT
+	closemessage
 	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportLittleroot, 0
 	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportOldale, 1
 	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRoute102, 2
@@ -2297,7 +2298,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportLittleroot::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportOldale::
-	warp MAP_OLDALE_TOWN, 8, 18
+	warp MAP_OLDALE_TOWN_POKEMON_CENTER_1F, 7, 7
 	release
 	end
 
@@ -2307,7 +2308,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRoute102::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportPetalburg::
-	warp MAP_PETALBURG_CITY, 11, 29
+	warp MAP_PETALBURG_CITY_POKEMON_CENTER_1F, 7, 7
 	release
 	end
 
@@ -2317,12 +2318,12 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRoute104::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRustboro::
-	warp MAP_RUSTBORO_CITY, 15, 50
+	warp MAP_RUSTBORO_CITY_POKEMON_CENTER_1F, 7, 7
 	release
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportDewford::
-	warp MAP_DEWFORD_TOWN, 9, 4
+	warp MAP_DEWFORD_TOWN_POKEMON_CENTER_1F, 7, 7
 	release
 	end
 
