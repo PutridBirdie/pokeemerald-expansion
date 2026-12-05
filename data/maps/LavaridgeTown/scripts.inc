@@ -377,7 +377,7 @@ LavaridgeTown_EventScript_SunShardBuyerMarkerEnd::
 @ is never bubbled and is never addobjected here.
 @ ---------------------------------------------------------------------
 LavaridgeTown_EventScript_QuestMarkerNurse::
-	addobject LOCALID_LAVARIDGE_NURSE
+	addobject LOCALID_LAVARIDGE_HOTSPRING_NURSE
 	addobject LOCALID_LAVARIDGE_RANGER
 	addobject LOCALID_LAVARIDGE_HIKER
 	addobject LOCALID_LAVARIDGE_COAL_MERCHANT
@@ -392,7 +392,7 @@ LavaridgeTown_EventScript_QuestMarkerNurse::
 	goto LavaridgeTown_EventScript_QuestMarkerRanger
 
 LavaridgeTown_EventScript_QuestMarkerNurseExclaim::
-	applymovement LOCALID_LAVARIDGE_NURSE, Common_Movement_ExclamationMark
+	applymovement LOCALID_LAVARIDGE_HOTSPRING_NURSE, Common_Movement_ExclamationMark
 	goto LavaridgeTown_EventScript_QuestMarkerRanger
 
 LavaridgeTown_EventScript_QuestMarkerNurseCheckHeal::
@@ -416,7 +416,7 @@ LavaridgeTown_EventScript_QuestMarkerTorkoalQuestion::
 	goto LavaridgeTown_EventScript_QuestMarkerRanger
 
 LavaridgeTown_EventScript_QuestMarkerNurseQuestion::
-	applymovement LOCALID_LAVARIDGE_NURSE, Common_Movement_QuestionMark
+	applymovement LOCALID_LAVARIDGE_HOTSPRING_NURSE, Common_Movement_QuestionMark
 	goto LavaridgeTown_EventScript_QuestMarkerRanger
 
 LavaridgeTown_EventScript_QuestMarkerRanger::
@@ -666,7 +666,7 @@ LavaridgeTown_Text_SunShardBuyerNoRoom:
 
 @ =====================================================================
 @ QUEST 1 - THE HOT SPRING NURSE (open, no badge gate)
-@ Giver: the old woman at the hot spring, LOCALID_LAVARIDGE_NURSE
+@ Giver: the old woman at the hot spring, LOCALID_LAVARIDGE_HOTSPRING_NURSE
 @ (6,5). A burned SLUGMA (7,5) needs a BURN HEAL and a steady
 @ hand - then a grumpy TORKOAL (3,4) is blocking the hottest
 @ part of the spring, and the SLUGMA cannot soak until it is
@@ -794,9 +794,9 @@ LavaridgeTown_EventScript_SlugmaCheckHeal::
 LavaridgeTown_EventScript_SlugmaHealScene::
 	removeitem ITEM_BURN_HEAL, 1
 	playse SE_PIN
-	applymovement LOCALID_LAVARIDGE_NURSE, Common_Movement_ExclamationMark
+	applymovement LOCALID_LAVARIDGE_HOTSPRING_NURSE, Common_Movement_ExclamationMark
 	waitmovement 0
-	applymovement LOCALID_LAVARIDGE_NURSE, Common_Movement_WalkInPlaceFasterRight
+	applymovement LOCALID_LAVARIDGE_HOTSPRING_NURSE, Common_Movement_WalkInPlaceFasterRight
 	waitmovement 0
 	msgbox LavaridgeTown_Text_NurseHeal1, MSGBOX_DEFAULT
 	closemessage
