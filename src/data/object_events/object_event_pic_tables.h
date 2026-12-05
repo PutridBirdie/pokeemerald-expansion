@@ -1092,6 +1092,166 @@ static const struct SpriteFrameImage sPicTable_QuestNest[] = {
     obj_frame_tiles(gObjectEventPic_QuestNest),
 };
 
+static const struct SpriteFrameImage sPicTable_QuestBetChips[] = {
+    obj_frame_tiles(gObjectEventPic_QuestBetChips),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestBigCatch[] = {
+    obj_frame_tiles(gObjectEventPic_QuestBigCatch),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestBlackFeather[] = {
+    obj_frame_tiles(gObjectEventPic_QuestBlackFeather),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestBurnHeal[] = {
+    obj_frame_tiles(gObjectEventPic_QuestBurnHeal),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestCoalCharm[] = {
+    obj_frame_tiles(gObjectEventPic_QuestCoalCharm),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestContestRibbon[] = {
+    obj_frame_tiles(gObjectEventPic_QuestContestRibbon),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestCrystalBall[] = {
+    obj_frame_tiles(gObjectEventPic_QuestCrystalBall),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestDecoyEgg[] = {
+    obj_frame_tiles(gObjectEventPic_QuestDecoyEgg),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestEchoCrystal[] = {
+    obj_frame_tiles(gObjectEventPic_QuestEchoCrystal),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestEclipseMachine[] = {
+    obj_frame_tiles(gObjectEventPic_QuestEclipseMachine),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestEclipsePainting[] = {
+    obj_frame_tiles(gObjectEventPic_QuestEclipsePainting),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestEclipseSymbol[] = {
+    obj_frame_tiles(gObjectEventPic_QuestEclipseSymbol),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestEggCrate[] = {
+    obj_frame_tiles(gObjectEventPic_QuestEggCrate),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestEmptyNest[] = {
+    obj_frame_tiles(gObjectEventPic_QuestEmptyNest),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestFeebasEgg[] = {
+    obj_frame_tiles(gObjectEventPic_QuestFeebasEgg),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestFerryLedger[] = {
+    obj_frame_tiles(gObjectEventPic_QuestFerryLedger),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestFestivalDish[] = {
+    obj_frame_tiles(gObjectEventPic_QuestFestivalDish),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestFootprint[] = {
+    obj_frame_tiles(gObjectEventPic_QuestFootprint),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestFossil[] = {
+    obj_frame_tiles(gObjectEventPic_QuestFossil),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestGauntletTrophy[] = {
+    obj_frame_tiles(gObjectEventPic_QuestGauntletTrophy),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestIceCrystal[] = {
+    obj_frame_tiles(gObjectEventPic_QuestIceCrystal),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestLostRing[] = {
+    obj_frame_tiles(gObjectEventPic_QuestLostRing),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestLotadEgg[] = {
+    obj_frame_tiles(gObjectEventPic_QuestLotadEgg),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestLureBait[] = {
+    obj_frame_tiles(gObjectEventPic_QuestLureBait),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestManifest[] = {
+    obj_frame_tiles(gObjectEventPic_QuestManifest),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestMessageBottle[] = {
+    obj_frame_tiles(gObjectEventPic_QuestMessageBottle),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestMetalCoat[] = {
+    obj_frame_tiles(gObjectEventPic_QuestMetalCoat),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestMeteorFragment[] = {
+    obj_frame_tiles(gObjectEventPic_QuestMeteorFragment),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestMoonlightPotion[] = {
+    obj_frame_tiles(gObjectEventPic_QuestMoonlightPotion),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestOfferingBowl[] = {
+    obj_frame_tiles(gObjectEventPic_QuestOfferingBowl),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestPriceTag[] = {
+    obj_frame_tiles(gObjectEventPic_QuestPriceTag),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestRaceFlag[] = {
+    obj_frame_tiles(gObjectEventPic_QuestRaceFlag),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestSealedCrate[] = {
+    obj_frame_tiles(gObjectEventPic_QuestSealedCrate),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestSharpedoSign[] = {
+    obj_frame_tiles(gObjectEventPic_QuestSharpedoSign),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestSprout[] = {
+    obj_frame_tiles(gObjectEventPic_QuestSprout),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestSubstation[] = {
+    obj_frame_tiles(gObjectEventPic_QuestSubstation),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestTokenPouch[] = {
+    obj_frame_tiles(gObjectEventPic_QuestTokenPouch),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestWarmEggCrate[] = {
+    obj_frame_tiles(gObjectEventPic_QuestWarmEggCrate),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestWateringCan[] = {
+    obj_frame_tiles(gObjectEventPic_QuestWateringCan),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestWindmill[] = {
+    obj_frame_tiles(gObjectEventPic_QuestWindmill),
+};
+
 static const struct SpriteFrameImage sPicTable_Anabel[] = {
     overworld_ascending_frames(gObjectEventPic_Anabel, 2, 4),
 };

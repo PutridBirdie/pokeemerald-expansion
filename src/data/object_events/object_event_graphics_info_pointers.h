@@ -404,6 +404,46 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GachaMachin
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestNotes;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestGear;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestNest;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestBetChips;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestBigCatch;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestBlackFeather;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestBurnHeal;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestCoalCharm;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestContestRibbon;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestCrystalBall;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestDecoyEgg;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestEchoCrystal;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestEclipseMachine;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestEclipsePainting;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestEclipseSymbol;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestEggCrate;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestEmptyNest;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestFeebasEgg;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestFerryLedger;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestFestivalDish;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestFootprint;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestFossil;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestGauntletTrophy;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestIceCrystal;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestLostRing;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestLotadEgg;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestLureBait;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestManifest;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestMessageBottle;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestMetalCoat;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestMeteorFragment;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestMoonlightPotion;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestOfferingBowl;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestPriceTag;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestRaceFlag;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestSealedCrate;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestSharpedoSign;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestSprout;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestSubstation;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestTokenPouch;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestWarmEggCrate;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestWateringCan;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestWindmill;
 
 const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM_OBJ_EVENT_GFX] = {
     [OBJ_EVENT_GFX_BRENDAN_NORMAL] =           &gObjectEventGraphicsInfo_BrendanNormal,
@@ -653,6 +693,46 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_QUEST_NOTES] =              &gObjectEventGraphicsInfo_QuestNotes,
     [OBJ_EVENT_GFX_QUEST_GEAR] =               &gObjectEventGraphicsInfo_QuestGear,
     [OBJ_EVENT_GFX_QUEST_NEST] =               &gObjectEventGraphicsInfo_QuestNest,
+    [OBJ_EVENT_GFX_QUEST_BET_CHIPS] =          &gObjectEventGraphicsInfo_QuestBetChips,
+    [OBJ_EVENT_GFX_QUEST_BIG_CATCH] =          &gObjectEventGraphicsInfo_QuestBigCatch,
+    [OBJ_EVENT_GFX_QUEST_BLACK_FEATHER] =      &gObjectEventGraphicsInfo_QuestBlackFeather,
+    [OBJ_EVENT_GFX_QUEST_BURN_HEAL] =          &gObjectEventGraphicsInfo_QuestBurnHeal,
+    [OBJ_EVENT_GFX_QUEST_COAL_CHARM] =         &gObjectEventGraphicsInfo_QuestCoalCharm,
+    [OBJ_EVENT_GFX_QUEST_CONTEST_RIBBON] =     &gObjectEventGraphicsInfo_QuestContestRibbon,
+    [OBJ_EVENT_GFX_QUEST_CRYSTAL_BALL] =       &gObjectEventGraphicsInfo_QuestCrystalBall,
+    [OBJ_EVENT_GFX_QUEST_DECOY_EGG] =          &gObjectEventGraphicsInfo_QuestDecoyEgg,
+    [OBJ_EVENT_GFX_QUEST_ECHO_CRYSTAL] =       &gObjectEventGraphicsInfo_QuestEchoCrystal,
+    [OBJ_EVENT_GFX_QUEST_ECLIPSE_MACHINE] =    &gObjectEventGraphicsInfo_QuestEclipseMachine,
+    [OBJ_EVENT_GFX_QUEST_ECLIPSE_PAINTING] =   &gObjectEventGraphicsInfo_QuestEclipsePainting,
+    [OBJ_EVENT_GFX_QUEST_ECLIPSE_SYMBOL] =     &gObjectEventGraphicsInfo_QuestEclipseSymbol,
+    [OBJ_EVENT_GFX_QUEST_EGG_CRATE] =          &gObjectEventGraphicsInfo_QuestEggCrate,
+    [OBJ_EVENT_GFX_QUEST_EMPTY_NEST] =         &gObjectEventGraphicsInfo_QuestEmptyNest,
+    [OBJ_EVENT_GFX_QUEST_FEEBAS_EGG] =         &gObjectEventGraphicsInfo_QuestFeebasEgg,
+    [OBJ_EVENT_GFX_QUEST_FERRY_LEDGER] =       &gObjectEventGraphicsInfo_QuestFerryLedger,
+    [OBJ_EVENT_GFX_QUEST_FESTIVAL_DISH] =      &gObjectEventGraphicsInfo_QuestFestivalDish,
+    [OBJ_EVENT_GFX_QUEST_FOOTPRINT] =          &gObjectEventGraphicsInfo_QuestFootprint,
+    [OBJ_EVENT_GFX_QUEST_FOSSIL] =             &gObjectEventGraphicsInfo_QuestFossil,
+    [OBJ_EVENT_GFX_QUEST_GAUNTLET_TROPHY] =    &gObjectEventGraphicsInfo_QuestGauntletTrophy,
+    [OBJ_EVENT_GFX_QUEST_ICE_CRYSTAL] =        &gObjectEventGraphicsInfo_QuestIceCrystal,
+    [OBJ_EVENT_GFX_QUEST_LOST_RING] =          &gObjectEventGraphicsInfo_QuestLostRing,
+    [OBJ_EVENT_GFX_QUEST_LOTAD_EGG] =          &gObjectEventGraphicsInfo_QuestLotadEgg,
+    [OBJ_EVENT_GFX_QUEST_LURE_BAIT] =          &gObjectEventGraphicsInfo_QuestLureBait,
+    [OBJ_EVENT_GFX_QUEST_MANIFEST] =           &gObjectEventGraphicsInfo_QuestManifest,
+    [OBJ_EVENT_GFX_QUEST_MESSAGE_BOTTLE] =     &gObjectEventGraphicsInfo_QuestMessageBottle,
+    [OBJ_EVENT_GFX_QUEST_METAL_COAT] =         &gObjectEventGraphicsInfo_QuestMetalCoat,
+    [OBJ_EVENT_GFX_QUEST_METEOR_FRAGMENT] =    &gObjectEventGraphicsInfo_QuestMeteorFragment,
+    [OBJ_EVENT_GFX_QUEST_MOONLIGHT_POTION] =   &gObjectEventGraphicsInfo_QuestMoonlightPotion,
+    [OBJ_EVENT_GFX_QUEST_OFFERING_BOWL] =      &gObjectEventGraphicsInfo_QuestOfferingBowl,
+    [OBJ_EVENT_GFX_QUEST_PRICE_TAG] =          &gObjectEventGraphicsInfo_QuestPriceTag,
+    [OBJ_EVENT_GFX_QUEST_RACE_FLAG] =          &gObjectEventGraphicsInfo_QuestRaceFlag,
+    [OBJ_EVENT_GFX_QUEST_SEALED_CRATE] =       &gObjectEventGraphicsInfo_QuestSealedCrate,
+    [OBJ_EVENT_GFX_QUEST_SHARPEDO_SIGN] =      &gObjectEventGraphicsInfo_QuestSharpedoSign,
+    [OBJ_EVENT_GFX_QUEST_SPROUT] =             &gObjectEventGraphicsInfo_QuestSprout,
+    [OBJ_EVENT_GFX_QUEST_SUBSTATION] =         &gObjectEventGraphicsInfo_QuestSubstation,
+    [OBJ_EVENT_GFX_QUEST_TOKEN_POUCH] =        &gObjectEventGraphicsInfo_QuestTokenPouch,
+    [OBJ_EVENT_GFX_QUEST_WARM_EGG_CRATE] =     &gObjectEventGraphicsInfo_QuestWarmEggCrate,
+    [OBJ_EVENT_GFX_QUEST_WATERING_CAN] =       &gObjectEventGraphicsInfo_QuestWateringCan,
+    [OBJ_EVENT_GFX_QUEST_WINDMILL] =           &gObjectEventGraphicsInfo_QuestWindmill,
 #if IS_FRLG
     [OBJ_EVENT_GFX_RED_NORMAL] =               &gObjectEventGraphicsInfo_RedNormal,
     [OBJ_EVENT_GFX_RED_BIKE] =                 &gObjectEventGraphicsInfo_RedBike,
