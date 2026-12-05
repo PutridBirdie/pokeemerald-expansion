@@ -972,7 +972,32 @@ SunbakedQuarryFloor_EventScript_StairsBlocked::
 
 SunbakedQuarryFloor_EventScript_Sign::
 	buffernumberstring STR_VAR_1, VAR_QUARRY_FLOOR
+	@ Immersion: the sign reads differently as the
+	@ player descends - one short flavour page per
+	@ trainer band (1-5, 6-10, 11-15, 16-20, 21-25).
+	@ The floor number stays on the first page.
+	@ No mechanic change: same sign, same script slot.
+	goto_if_lt VAR_QUARRY_FLOOR, 6, SunbakedQuarryFloor_EventScript_SignBand1
+	goto_if_lt VAR_QUARRY_FLOOR, 11, SunbakedQuarryFloor_EventScript_SignBand2
+	goto_if_lt VAR_QUARRY_FLOOR, 16, SunbakedQuarryFloor_EventScript_SignBand3
+	goto_if_lt VAR_QUARRY_FLOOR, 21, SunbakedQuarryFloor_EventScript_SignBand4
+	msgbox SunbakedQuarryFloor_Text_SignBand5, MSGBOX_SIGN
+	end
+
+SunbakedQuarryFloor_EventScript_SignBand1::
 	msgbox SunbakedQuarryFloor_Text_Sign, MSGBOX_SIGN
+	end
+
+SunbakedQuarryFloor_EventScript_SignBand2::
+	msgbox SunbakedQuarryFloor_Text_SignBand2, MSGBOX_SIGN
+	end
+
+SunbakedQuarryFloor_EventScript_SignBand3::
+	msgbox SunbakedQuarryFloor_Text_SignBand3, MSGBOX_SIGN
+	end
+
+SunbakedQuarryFloor_EventScript_SignBand4::
+	msgbox SunbakedQuarryFloor_Text_SignBand4, MSGBOX_SIGN
 	end
 
 SunbakedQuarryFloor_Text_HealOffer:
@@ -1006,7 +1031,28 @@ SunbakedQuarryFloor_Text_StairsBlocked:
 SunbakedQuarryFloor_Text_Top:
 	.string "You reached the top\nof the quarry dungeon!$"
 SunbakedQuarryFloor_Text_Sign:
-	.string "SUNBAKED QUARRY - FLOOR {STR_VAR_1} / 25$"
+	.string "SUNBAKED QUARRY - FLOOR {STR_VAR_1} / 25\p"
+	.string "The rock is warm underfoot.$"
+
+@ --- Immersion: deeper-floor sign pages ---
+SunbakedQuarryFloor_Text_SignBand2:
+	.string "SUNBAKED QUARRY - FLOOR {STR_VAR_1} / 25\p"
+	.string "Heat shimmers off the walls.$"
+
+SunbakedQuarryFloor_Text_SignBand3:
+	.string "SUNBAKED QUARRY - FLOOR {STR_VAR_1} / 25\p"
+	.string "The vents hiss.\n"
+	.string "The dark is warmer than the light.$"
+
+SunbakedQuarryFloor_Text_SignBand4:
+	.string "SUNBAKED QUARRY - FLOOR {STR_VAR_1} / 25\p"
+	.string "Cracks glow faintly,\n"
+	.string "like cooling iron.$"
+
+SunbakedQuarryFloor_Text_SignBand5:
+	.string "SUNBAKED QUARRY - FLOOR {STR_VAR_1} / 25\p"
+	.string "The stone groans.\n"
+	.string "Something huge slept here.$"
 SunbakedQuarryFloor_Text_Trainer01Intro:
 	.string "These rocks are mine!\n"
 	.string "Step up and battle!$"

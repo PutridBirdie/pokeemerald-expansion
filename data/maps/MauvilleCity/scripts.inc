@@ -1,5 +1,6 @@
 MauvilleCity_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, MauvilleCity_OnTransition
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, MauvilleCity_OnFrame
 	.byte 0
 
 MauvilleCity_OnTransition:
@@ -10,7 +11,25 @@ MauvilleCity_OnTransition:
 	clearflag FLAG_MAUVILLE_GYM_BARRIERS_STATE
 	setvar VAR_MAUVILLE_GYM_STATE, 0
 	call_if_set FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON, MauvilleCity_EventScript_MoveWattsonBackToGym
+	@ Egg Drop hack: quest-marker gate (one-shot per entry) and
+	@ race abandon: leaving the map mid-race ends the race, so
+	@ the racer is back at his start and the quest re-offers.
+	setvar VAR_TEMP_3, 0
+	call_if_eq VAR_MAUVILLE_RACE_QUEST, 1, MauvilleCity_EventScript_Race1Abandoned
+	call_if_eq VAR_MAUVILLE_RACE_QUEST, 5, MauvilleCity_EventScript_Race2Abandoned
 	end
+
+MauvilleCity_OnFrame:
+	map_script_2 VAR_TEMP_3, 0, MauvilleCity_EventScript_QuestMarker
+	.2byte 0
+
+MauvilleCity_EventScript_Race1Abandoned::
+	setvar VAR_MAUVILLE_RACE_QUEST, 0
+	return
+
+MauvilleCity_EventScript_Race2Abandoned::
+	setvar VAR_MAUVILLE_RACE_QUEST, 4
+	return
 
 MauvilleCity_EventScript_MoveWattsonBackToGym::
 	clearflag FLAG_HIDE_MAUVILLE_GYM_WATTSON
@@ -662,3 +681,1172 @@ MauvilleCity_Text_ExplainTV:
 
 MauvilleCity_Text_BeenCheckingOutTV:
 	.string "Hi, have you been checking out TVs?$"
+
+@ ===========================================================================
+@ EGG DROP HACK - MAUVILLE STORY QUESTS
+@ Quest 2 (open): The Bike Shop Rush (VAR_MAUVILLE_RACE_QUEST)
+@   0 not offered, 1 race 1 in progress, 2 race 1 won, 3 race 1 lost,
+@   4 race 2 pending (find DASH), 5 race 2 in progress, 6 race 2 won,
+@   7 race 2 lost, 8 done.
+@ Quest 3 (locked, after Wattson): The New Machine
+@   (VAR_MAUVILLE_MACHINE_QUEST) - the giver (KIP) lives here; the
+@   eavesdrop, the fitters and the docket are in the Game Corner.
+@   0 not offered, 1 active, 2 overheard, 3 watch them leave,
+@   4 docket stage, 5 report, 6 done.
+@ Quest 4 (locked, after Wattson): The Power Drain
+@   (VAR_MAUVILLE_POWER_QUEST) - 0 not offered, 1 active (0 checked),
+@   2 one checked, 3 two, 4 three, 5 all four (report), 6 sent to
+@   the door, 7 door checked (report), 8 done. One flag per
+@   substation so stepping on the same box twice never counts twice.
+@ Quest 1 (The Game Corner Bet) lives in MauvilleCity_GameCorner.
+@ Markers: one OnFrame script for all FOUR quest NPCs in this map.
+@ One-shot per entry (sets VAR_TEMP_3 to 1 on its first run).
+@ ===========================================================================
+
+MauvilleCity_EventScript_QuestMarker::
+	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): these four
+	@ can sit outside the engine's object-spawn view when the
+	@ player exits a building, so force-spawn them before any
+	@ bubble. addobject is a no-op if they are already there.
+	addobject LOCALID_MAUVILLE_CYCLIST
+	addobject LOCALID_MAUVILLE_DASH
+	addobject LOCALID_MAUVILLE_APPRENTICE
+	addobject LOCALID_MAUVILLE_ELECTRICIAN
+	@ Cyclist AXEL: "!" when the race is offered (0); "?" when a
+	@ race was won or lost and the prize/rematch is waiting
+	@ (2, 3, 6, 7). Nothing while racing (1, 5), while DASH
+	@ holds the race (4), or when done (8).
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 0, MauvilleCity_EventScript_QuestMarkerCyclistExclaim
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 2, MauvilleCity_EventScript_QuestMarkerCyclistQuestion
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 3, MauvilleCity_EventScript_QuestMarkerCyclistQuestion
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 6, MauvilleCity_EventScript_QuestMarkerCyclistQuestion
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 7, MauvilleCity_EventScript_QuestMarkerCyclistQuestion
+	goto MauvilleCity_EventScript_QuestMarkerDash
+
+MauvilleCity_EventScript_QuestMarkerCyclistExclaim::
+	applymovement LOCALID_MAUVILLE_CYCLIST, Common_Movement_ExclamationMark
+	goto MauvilleCity_EventScript_QuestMarkerDash
+
+MauvilleCity_EventScript_QuestMarkerCyclistQuestion::
+	applymovement LOCALID_MAUVILLE_CYCLIST, Common_Movement_QuestionMark
+	goto MauvilleCity_EventScript_QuestMarkerDash
+
+MauvilleCity_EventScript_QuestMarkerDash::
+	@ DASH: "!" when race 2 is pending (4, go and find her);
+	@ "?" when race 2 was won or lost (6, 7). Nothing otherwise.
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 4, MauvilleCity_EventScript_QuestMarkerDashExclaim
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 6, MauvilleCity_EventScript_QuestMarkerDashQuestion
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 7, MauvilleCity_EventScript_QuestMarkerDashQuestion
+	goto MauvilleCity_EventScript_QuestMarkerApprentice
+
+MauvilleCity_EventScript_QuestMarkerDashExclaim::
+	applymovement LOCALID_MAUVILLE_DASH, Common_Movement_ExclamationMark
+	goto MauvilleCity_EventScript_QuestMarkerApprentice
+
+MauvilleCity_EventScript_QuestMarkerDashQuestion::
+	applymovement LOCALID_MAUVILLE_DASH, Common_Movement_QuestionMark
+	goto MauvilleCity_EventScript_QuestMarkerApprentice
+
+MauvilleCity_EventScript_QuestMarkerApprentice::
+	@ Apprentice KIP: "!" only when the quest is offered (0 AND
+	@ the Wattson badge is held); "?" when he is ready for a
+	@ report (2 overheard, 5 docket read). Nothing while the
+	@ player is out listening (1), watching them leave (3),
+	@ reading the docket (4), or when done (6).
+	goto_if_eq VAR_MAUVILLE_MACHINE_QUEST, 0, MauvilleCity_EventScript_QuestMarkerApprenticeCheckBadge
+	goto_if_eq VAR_MAUVILLE_MACHINE_QUEST, 2, MauvilleCity_EventScript_QuestMarkerApprenticeQuestion
+	goto_if_eq VAR_MAUVILLE_MACHINE_QUEST, 5, MauvilleCity_EventScript_QuestMarkerApprenticeQuestion
+	goto MauvilleCity_EventScript_QuestMarkerElectrician
+
+MauvilleCity_EventScript_QuestMarkerApprenticeCheckBadge::
+	goto_if_unset FLAG_BADGE03_GET, MauvilleCity_EventScript_QuestMarkerElectrician
+	applymovement LOCALID_MAUVILLE_APPRENTICE, Common_Movement_ExclamationMark
+	goto MauvilleCity_EventScript_QuestMarkerElectrician
+
+MauvilleCity_EventScript_QuestMarkerApprenticeQuestion::
+	applymovement LOCALID_MAUVILLE_APPRENTICE, Common_Movement_QuestionMark
+	goto MauvilleCity_EventScript_QuestMarkerElectrician
+
+MauvilleCity_EventScript_QuestMarkerElectrician::
+	@ Electrician JUNE: "!" only when the quest is offered (0 AND
+	@ the Wattson badge is held); "?" when she is ready for a
+	@ report (5 survey done, 7 door checked). Nothing while
+	@ surveying (1-4), at the door (6), or when done (8).
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 0, MauvilleCity_EventScript_QuestMarkerElectricianCheckBadge
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 5, MauvilleCity_EventScript_QuestMarkerElectricianQuestion
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 7, MauvilleCity_EventScript_QuestMarkerElectricianQuestion
+	goto MauvilleCity_EventScript_QuestMarkerEnd
+
+MauvilleCity_EventScript_QuestMarkerElectricianCheckBadge::
+	goto_if_unset FLAG_BADGE03_GET, MauvilleCity_EventScript_QuestMarkerEnd
+	applymovement LOCALID_MAUVILLE_ELECTRICIAN, Common_Movement_ExclamationMark
+	goto MauvilleCity_EventScript_QuestMarkerEnd
+
+MauvilleCity_EventScript_QuestMarkerElectricianQuestion::
+	applymovement LOCALID_MAUVILLE_ELECTRICIAN, Common_Movement_QuestionMark
+	goto MauvilleCity_EventScript_QuestMarkerEnd
+
+MauvilleCity_EventScript_QuestMarkerEnd::
+	end
+
+@ ---------------------------------------------------------------------
+@ QUEST 2 - THE BIKE SHOP RUSH (open, no badge gate)
+@ Giver: AXEL the cyclist at (34,7), outside the bike shop.
+@ Beat 1: race AXEL to the south gate (15,18). Beat 2: his rival
+@ DASH at the north gate (18,1) races you back south. Both races
+@ are decided at the finish tile: the racer runs a fixed path
+@ (walk_fast, same speed as the player running) with pauses, so
+@ the player wins by running straight and loses by walking or
+@ dawdling. The finish coord trigger reads the racer's current
+@ position: if he is already at his finish tile (16,18), he won.
+@ The race is only scored when the player reaches the gate, so
+@ talking to the racer mid-race just says RUN. Leaving the map
+@ mid-race abandons it (OnTransition resets 1 to 0, 5 to 4).
+@ Rewards: race 1 win 2 COMMON TOKENS, race 2 win 2 UNCOMMON.
+@ ---------------------------------------------------------------------
+MauvilleCity_EventScript_Cyclist::
+	lock
+	faceplayer
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 8, MauvilleCity_EventScript_CyclistDone
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 6, MauvilleCity_EventScript_CyclistRace2Won
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 7, MauvilleCity_EventScript_CyclistRace2Lost
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 4, MauvilleCity_EventScript_CyclistRace2Pending
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 2, MauvilleCity_EventScript_CyclistRace1Won
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 3, MauvilleCity_EventScript_CyclistRace1Lost
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 1, MauvilleCity_EventScript_CyclistRacing
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 5, MauvilleCity_EventScript_CyclistRacing
+	goto MauvilleCity_EventScript_CyclistOffer
+	end
+
+MauvilleCity_EventScript_CyclistOffer::
+	msgbox MauvilleCity_Text_CyclistOffer, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_CyclistOfferAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, MauvilleCity_EventScript_CyclistAcceptRace1
+	goto_if_eq VAR_RESULT, NO, MauvilleCity_EventScript_CyclistDecline
+	end
+
+MauvilleCity_EventScript_CyclistAcceptRace1::
+	@ CUTSCENE - "On your marks": AXEL "!" (SE_PIN), the GO
+	@ box, then he runs west along the north road while the
+	@ player is released to run. He runs walk_fast (the same
+	@ speed as the player running) with three pauses, so the
+	@ player wins by running straight and loses by walking.
+	@ If the player talked to AXEL from the west (33,7) they
+	@ stand in his path, so step them south out of the way
+	@ first (getplayerxy stores X in VAR_TEMP_1, Y in
+	@ VAR_TEMP_2).
+	lockall
+	playse SE_PIN
+	applymovement LOCALID_MAUVILLE_CYCLIST, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_MAUVILLE_CYCLIST, Common_Movement_FaceLeft
+	waitmovement 0
+	msgbox MauvilleCity_Text_CyclistGo, MSGBOX_DEFAULT
+	closemessage
+	getplayerxy VAR_TEMP_1, VAR_TEMP_2
+	goto_if_ne VAR_TEMP_2, 7, MauvilleCity_EventScript_CyclistAcceptRace1Start
+	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
+	waitmovement 0
+MauvilleCity_EventScript_CyclistAcceptRace1Start::
+	setvar VAR_MAUVILLE_RACE_QUEST, 1
+	applymovement LOCALID_MAUVILLE_CYCLIST, MauvilleCity_Movement_CyclistRace1
+	releaseall
+	end
+
+MauvilleCity_EventScript_CyclistDecline::
+	msgbox MauvilleCity_Text_CyclistDecline, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_CyclistRacing::
+	msgbox MauvilleCity_Text_CyclistRacing, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_CyclistRace1Won::
+	@ Bag space is checked before anything is given, so a full
+	@ bag keeps the quest ready (var stays 2).
+	checkitemspace ITEM_COMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, MauvilleCity_EventScript_CyclistNoRoom
+	msgbox MauvilleCity_Text_CyclistRace1Won, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_COMMON_TOKEN, 2
+	msgbox MauvilleCity_Text_CyclistRace2Ask, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, MauvilleCity_EventScript_CyclistRace2Accepted
+	goto_if_eq VAR_RESULT, NO, MauvilleCity_EventScript_CyclistRace2Declined
+	end
+
+MauvilleCity_EventScript_CyclistRace2Accepted::
+	msgbox MauvilleCity_Text_CyclistRace2Accepted, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_RACE_QUEST, 4
+	release
+	end
+
+MauvilleCity_EventScript_CyclistRace2Declined::
+	msgbox MauvilleCity_Text_CyclistRace2Declined, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_RACE_QUEST, 8
+	release
+	end
+
+MauvilleCity_EventScript_CyclistNoRoom::
+	msgbox MauvilleCity_Text_CyclistNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_CyclistRace1Lost::
+	msgbox MauvilleCity_Text_CyclistRace1Lost, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_CyclistRematchAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, MauvilleCity_EventScript_CyclistAcceptRace1
+	goto_if_eq VAR_RESULT, NO, MauvilleCity_EventScript_CyclistRematchDeclined
+	end
+
+MauvilleCity_EventScript_CyclistRematchDeclined::
+	msgbox MauvilleCity_Text_CyclistRematchDeclined, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_RACE_QUEST, 8
+	release
+	end
+
+MauvilleCity_EventScript_CyclistRace2Pending::
+	msgbox MauvilleCity_Text_CyclistRace2Pending, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_CyclistRace2Won::
+	@ AXEL only ever holds race 2's result if the player talks
+	@ to him instead of DASH after winning it. Same prize.
+	checkitemspace ITEM_UNCOMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, MauvilleCity_EventScript_CyclistNoRoom
+	msgbox MauvilleCity_Text_CyclistRace2Won, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_UNCOMMON_TOKEN, 2
+	setvar VAR_MAUVILLE_RACE_QUEST, 8
+	release
+	end
+
+MauvilleCity_EventScript_CyclistRace2Lost::
+	msgbox MauvilleCity_Text_CyclistRace2Lost, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_CyclistDone::
+	msgbox MauvilleCity_Text_CyclistDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ DASH, AXEL's rival, at the north gate (18,1). Beat 2 of the
+@ race quest: she races the player from the north gate back to
+@ the south gate. The rival is present here as gossip only, and
+@ the line is gender-branched: MAY for a boy player, BRENDAN
+@ for a girl player (checkplayergender, MALE = 0, FEMALE = 1).
+MauvilleCity_EventScript_Dash::
+	lock
+	faceplayer
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 8, MauvilleCity_EventScript_DashDone
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 6, MauvilleCity_EventScript_DashRace2Won
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 7, MauvilleCity_EventScript_DashRace2Lost
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 5, MauvilleCity_EventScript_DashRacing
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 4, MauvilleCity_EventScript_DashOffer
+	msgbox MauvilleCity_Text_DashWaiting, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_DashOffer::
+	checkplayergender
+	goto_if_eq VAR_RESULT, FEMALE, MauvilleCity_EventScript_DashOfferBrendan
+	msgbox MauvilleCity_Text_DashOfferMay, MSGBOX_DEFAULT
+	goto MauvilleCity_EventScript_DashOfferRace
+	end
+
+MauvilleCity_EventScript_DashOfferBrendan::
+	msgbox MauvilleCity_Text_DashOfferBrendan, MSGBOX_DEFAULT
+	goto MauvilleCity_EventScript_DashOfferRace
+	end
+
+MauvilleCity_EventScript_DashOfferRace::
+	msgbox MauvilleCity_Text_DashRace, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_DashAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, MauvilleCity_EventScript_DashAcceptRace2
+	goto_if_eq VAR_RESULT, NO, MauvilleCity_EventScript_DashDecline
+	end
+
+MauvilleCity_EventScript_DashAcceptRace2::
+	@ CUTSCENE - "On your marks": DASH "!" (SE_PIN), the GO
+	@ box, then she runs west and south while the player is
+	@ released to run. Same speed as the player running, two
+	@ pauses, a tighter race than AXEL's. The player steps
+	@ one tile west first, into the clear southbound lane
+	@ (x = 17) -- the WOMAN at (18,6) stands in the x = 18
+	@ lane, so the player would otherwise run straight
+	@ into her.
+	lockall
+	playse SE_PIN
+	applymovement LOCALID_MAUVILLE_DASH, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_MAUVILLE_DASH, Common_Movement_FaceDown
+	waitmovement 0
+	applymovement LOCALID_PLAYER, Common_Movement_WalkLeft
+	waitmovement 0
+	msgbox MauvilleCity_Text_DashGo, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_MAUVILLE_RACE_QUEST, 5
+	applymovement LOCALID_MAUVILLE_DASH, MauvilleCity_Movement_DashRace2
+	releaseall
+	end
+
+MauvilleCity_EventScript_DashDecline::
+	msgbox MauvilleCity_Text_DashDecline, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_DashRacing::
+	msgbox MauvilleCity_Text_DashRacing, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_DashRace2Won::
+	checkitemspace ITEM_UNCOMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, MauvilleCity_EventScript_DashNoRoom
+	msgbox MauvilleCity_Text_DashRace2Won, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_UNCOMMON_TOKEN, 2
+	setvar VAR_MAUVILLE_RACE_QUEST, 8
+	release
+	end
+
+MauvilleCity_EventScript_DashNoRoom::
+	msgbox MauvilleCity_Text_DashNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_DashRace2Lost::
+	msgbox MauvilleCity_Text_DashRace2Lost, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_DashRematchAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, MauvilleCity_EventScript_DashAcceptRace2
+	goto_if_eq VAR_RESULT, NO, MauvilleCity_EventScript_DashRematchDeclined
+	end
+
+MauvilleCity_EventScript_DashRematchDeclined::
+	msgbox MauvilleCity_Text_DashDecline, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_RACE_QUEST, 8
+	release
+	end
+
+MauvilleCity_EventScript_DashDone::
+	msgbox MauvilleCity_Text_DashDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ Race finish: the south-gate tile (15,18). The trigger fires
+@ whenever the player steps on it; the script only acts while a
+@ race is running (1 or 5). It reads the racer's CURRENT
+@ position: if he is already standing on his finish tile
+@ (16,18), he won; otherwise the player won. The race is only
+@ scored when the player arrives, so a player who walks away
+@ mid-race can always come back and step on the gate to settle it.
+MauvilleCity_EventScript_RaceFinish::
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 1, MauvilleCity_EventScript_RaceFinish1
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 5, MauvilleCity_EventScript_RaceFinish2
+	end
+
+MauvilleCity_EventScript_RaceFinish1::
+	getobjectcurrentxy LOCALID_MAUVILLE_CYCLIST, CURRENT_POSITION, VAR_TEMP_0, VAR_TEMP_1
+	goto_if_eq VAR_TEMP_0, 16, MauvilleCity_EventScript_RaceFinish1CheckY
+	goto MauvilleCity_EventScript_RaceFinish1Won
+	end
+
+MauvilleCity_EventScript_RaceFinish1CheckY::
+	goto_if_eq VAR_TEMP_1, 18, MauvilleCity_EventScript_RaceFinish1Lost
+	goto MauvilleCity_EventScript_RaceFinish1Won
+	end
+
+MauvilleCity_EventScript_RaceFinish1Won::
+	lock
+	msgbox MauvilleCity_Text_RaceFinish1Won, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_RACE_QUEST, 2
+	release
+	end
+
+MauvilleCity_EventScript_RaceFinish1Lost::
+	lock
+	msgbox MauvilleCity_Text_RaceFinish1Lost, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_RACE_QUEST, 3
+	release
+	end
+
+MauvilleCity_EventScript_RaceFinish2::
+	getobjectcurrentxy LOCALID_MAUVILLE_DASH, CURRENT_POSITION, VAR_TEMP_0, VAR_TEMP_1
+	goto_if_eq VAR_TEMP_0, 16, MauvilleCity_EventScript_RaceFinish2CheckY
+	goto MauvilleCity_EventScript_RaceFinish2Won
+	end
+
+MauvilleCity_EventScript_RaceFinish2CheckY::
+	goto_if_eq VAR_TEMP_1, 18, MauvilleCity_EventScript_RaceFinish2Lost
+	goto MauvilleCity_EventScript_RaceFinish2Won
+	end
+
+MauvilleCity_EventScript_RaceFinish2Won::
+	lock
+	msgbox MauvilleCity_Text_RaceFinish2Won, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_RACE_QUEST, 6
+	release
+	end
+
+MauvilleCity_EventScript_RaceFinish2Lost::
+	lock
+	msgbox MauvilleCity_Text_RaceFinish2Lost, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_RACE_QUEST, 7
+	release
+	end
+
+@ Race paths. Both verified tile by tile against the map layout
+@ (all steps walkable; simulated against map.bin). The south
+@ road at (15,12) is blocked by a building and the wall at
+@ x = 14 (y 13-17) cannot be crossed, so the only way to the
+@ south gate is the east detour: east along y = 11 to x = 26,
+@ south to y = 15, west to the gate road, south to (15,18).
+@ The racer runs walk_fast, the same speed as the player
+@ running; the delay_16 pauses are his edge being given away
+@ (he stops to catch his breath / show off). The racer's
+@ route is deliberately LONGER than the player's obvious
+@ route, so a player who runs clean wins; a player who
+@ dawdles or follows the racer's exact lane loses. Race 1:
+@ 57 steps + 3 pauses, the player runs 51 steps on the
+@ obvious road (29 on the east shortcut). Race 2: 41 steps
+@ + 2 pauses, the player runs 36-37 steps. The racer's
+@ finish tile is (16,18) so the player can always step on
+@ the gate (15,18) to settle the race. Ties go to the player.
+MauvilleCity_Movement_CyclistRace1:
+	@ (34,7) west along the north road to (20,7), south to
+	@ the main road, west to (13,8), south to (13,11), east
+	@ along y = 11 to (27,11), south to (27,15), west to
+	@ (16,15), south to the finish (16,18). 57 steps.
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	delay_16
+	walk_fast_down
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	delay_16
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	delay_16
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	step_end
+
+MauvilleCity_Movement_DashRace2:
+	@ (18,1) west to (15,1), south down the main road to
+	@ (15,11), east along y = 11 to (26,11), south to
+	@ (26,15), west to (16,15), south to the finish (16,18).
+	@ 41 steps. She goes west first (not south) because the
+	@ WOMAN at (18,6) stands in the x = 18 lane.
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	delay_16
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	delay_16
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	step_end
+
+@ ---------------------------------------------------------------------
+@ QUEST 3 (giver) - THE NEW MACHINE (locked until Wattson is beaten)
+@ Giver: KIP, the foreman's apprentice, at (9,14) by the Game
+@ Corner door. He tells the player where to stand to listen in.
+@ The eavesdrop, the fitters, the foreman and the docket are in
+@ the Game Corner (see MauvilleCity_GameCorner/scripts.inc).
+@ States: 0 not offered (locked), 1 active (go eavesdrop),
+@ 2 overheard (report to KIP), 3 watch them leave, 4 docket stage
+@ (read the docket), 5 report to KIP, 6 done.
+@ Eclipse thread (SUBTLE): the fitters mention a black and purple
+@ machine, "for a buyer", that hatches anything. They don't know
+@ what that means either. The docket is signed "B.".
+@ ---------------------------------------------------------------------
+MauvilleCity_EventScript_Apprentice::
+	lock
+	faceplayer
+	goto_if_eq VAR_MAUVILLE_MACHINE_QUEST, 6, MauvilleCity_EventScript_ApprenticeDone
+	goto_if_eq VAR_MAUVILLE_MACHINE_QUEST, 5, MauvilleCity_EventScript_ApprenticeReport
+	goto_if_eq VAR_MAUVILLE_MACHINE_QUEST, 4, MauvilleCity_EventScript_ApprenticeDocketHint
+	goto_if_eq VAR_MAUVILLE_MACHINE_QUEST, 3, MauvilleCity_EventScript_ApprenticeWatchThem
+	goto_if_eq VAR_MAUVILLE_MACHINE_QUEST, 2, MauvilleCity_EventScript_ApprenticeOverheard
+	goto_if_eq VAR_MAUVILLE_MACHINE_QUEST, 1, MauvilleCity_EventScript_ApprenticeReminder
+	goto_if_unset FLAG_BADGE03_GET, MauvilleCity_EventScript_ApprenticeLocked
+	goto MauvilleCity_EventScript_ApprenticeOffer
+	end
+
+MauvilleCity_EventScript_ApprenticeLocked::
+	msgbox MauvilleCity_Text_ApprenticeLocked, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ApprenticeOffer::
+	msgbox MauvilleCity_Text_ApprenticeOffer, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_ApprenticeOffer2, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_ApprenticeOfferAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, MauvilleCity_EventScript_ApprenticeAccept
+	goto_if_eq VAR_RESULT, NO, MauvilleCity_EventScript_ApprenticeDecline
+	end
+
+MauvilleCity_EventScript_ApprenticeAccept::
+	msgbox MauvilleCity_Text_ApprenticeAccepted, MSGBOX_DEFAULT
+	@ Fitter-hide fix: the fitters are hidden at New Game so they
+	@ are not standing in the Game Corner before the quest is
+	@ offered. Unhide them now so their talk lines (Working at
+	@ var 1, Packing at var 2-3) are reachable. The leave
+	@ cutscene re-sets both flags, so they stay gone after.
+	clearflag FLAG_HIDE_MAUVILLE_GAME_CORNER_FITTER_JO
+	clearflag FLAG_HIDE_MAUVILLE_GAME_CORNER_FITTER_PAT
+	setvar VAR_MAUVILLE_MACHINE_QUEST, 1
+	release
+	end
+
+MauvilleCity_EventScript_ApprenticeDecline::
+	msgbox MauvilleCity_Text_ApprenticeDecline, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ApprenticeReminder::
+	msgbox MauvilleCity_Text_ApprenticeReminder, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ApprenticeOverheard::
+	msgbox MauvilleCity_Text_ApprenticeOverheard, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_ApprenticeWatchThem, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_MACHINE_QUEST, 3
+	release
+	end
+
+MauvilleCity_EventScript_ApprenticeWatchThem::
+	msgbox MauvilleCity_Text_ApprenticeWatchThem, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ApprenticeDocketHint::
+	msgbox MauvilleCity_Text_ApprenticeDocketHint, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ApprenticeReport::
+	@ Bag space is checked before anything is given, so a full
+	@ bag keeps the quest ready (var stays 5).
+	checkitemspace ITEM_UNCOMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, MauvilleCity_EventScript_ApprenticeNoRoom
+	msgbox MauvilleCity_Text_ApprenticeReport, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_UNCOMMON_TOKEN, 2
+	setvar VAR_MAUVILLE_MACHINE_QUEST, 6
+	release
+	end
+
+MauvilleCity_EventScript_ApprenticeNoRoom::
+	msgbox MauvilleCity_Text_ApprenticeNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ApprenticeDone::
+	msgbox MauvilleCity_Text_ApprenticeDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ ---------------------------------------------------------------------
+@ QUEST 4 - THE POWER DRAIN (locked until Wattson is beaten)
+@ Giver: JUNE the electrician at (12,6), by the gym.
+@ Mechanic: survey. Four junction boxes set in the pavement:
+@ A (12,8) by the gym, B (30,6) by the bike shop, C (4,15) by
+@ the Game Corner, D (17,15) by the south gate. Step on a box to
+@ check it. One flag per box so stepping on the same box twice
+@ never counts twice. D is the odd one: a cable runs from it to
+@ a locked warehouse door (bg event at (19,18)), and its meter
+@ is spinning fast. Beat 2: JUNE sends the player to listen at
+@ the door. The hum behind it is the same machine the fitters
+@ are installing in the Game Corner (quest 3) -- the player can
+@ connect the two; neither NPC can.
+@ States: 0 not offered (locked), 1 active (0 checked), 2 one,
+@ 3 two, 4 three, 5 all four (report), 6 sent to the door,
+@ 7 door checked (report), 8 done.
+@ Reward: 2 UNCOMMON TOKENS.
+@ ---------------------------------------------------------------------
+MauvilleCity_EventScript_Electrician::
+	lock
+	faceplayer
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 8, MauvilleCity_EventScript_ElectricianDone
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 7, MauvilleCity_EventScript_ElectricianReport
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 6, MauvilleCity_EventScript_ElectricianDoorPending
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 5, MauvilleCity_EventScript_ElectricianSurveyDone
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 4, MauvilleCity_EventScript_ElectricianReminder3
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 3, MauvilleCity_EventScript_ElectricianReminder2
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 2, MauvilleCity_EventScript_ElectricianReminder1
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 1, MauvilleCity_EventScript_ElectricianReminder0
+	goto_if_unset FLAG_BADGE03_GET, MauvilleCity_EventScript_ElectricianLocked
+	goto MauvilleCity_EventScript_ElectricianOffer
+	end
+
+MauvilleCity_EventScript_ElectricianLocked::
+	msgbox MauvilleCity_Text_ElectricianLocked, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianOffer::
+	msgbox MauvilleCity_Text_ElectricianOffer, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_ElectricianOffer2, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_ElectricianOffer3, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_ElectricianAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, MauvilleCity_EventScript_ElectricianAccept
+	goto_if_eq VAR_RESULT, NO, MauvilleCity_EventScript_ElectricianDecline
+	end
+
+MauvilleCity_EventScript_ElectricianAccept::
+	msgbox MauvilleCity_Text_ElectricianAccepted, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_POWER_QUEST, 1
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianDecline::
+	msgbox MauvilleCity_Text_ElectricianDecline, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianReminder0::
+	msgbox MauvilleCity_Text_ElectricianReminder0, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianReminder1::
+	msgbox MauvilleCity_Text_ElectricianReminder1, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianReminder2::
+	msgbox MauvilleCity_Text_ElectricianReminder2, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianReminder3::
+	msgbox MauvilleCity_Text_ElectricianReminder3, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianSurveyDone::
+	msgbox MauvilleCity_Text_ElectricianSurveyDone, MSGBOX_DEFAULT
+	msgbox MauvilleCity_Text_ElectricianDoorSend, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_POWER_QUEST, 6
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianDoorPending::
+	msgbox MauvilleCity_Text_ElectricianDoorPending, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianReport::
+	checkitemspace ITEM_UNCOMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, MauvilleCity_EventScript_ElectricianNoRoom
+	msgbox MauvilleCity_Text_ElectricianReport, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_UNCOMMON_TOKEN, 2
+	setvar VAR_MAUVILLE_POWER_QUEST, 8
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianNoRoom::
+	msgbox MauvilleCity_Text_ElectricianNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+MauvilleCity_EventScript_ElectricianDone::
+	msgbox MauvilleCity_Text_ElectricianDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ Substation triggers. Each fires whenever the player steps on
+@ its tile; the script only acts while the survey is running
+@ (var 1-4) and its flag is unset. The no-op path ends without
+@ a lock, so walking over a checked box never interrupts play.
+@ A race in progress (var 1 or 5) also skips the check: the
+@ race route runs west along y = 15 right over box D, and a
+@ msgbox mid-race would stop the player while the racer runs on.
+MauvilleCity_EventScript_SubstationA::
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 1, MauvilleCity_EventScript_SubstationDone
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 5, MauvilleCity_EventScript_SubstationDone
+	goto_if_lt VAR_MAUVILLE_POWER_QUEST, 1, MauvilleCity_EventScript_SubstationDone
+	goto_if_gt VAR_MAUVILLE_POWER_QUEST, 4, MauvilleCity_EventScript_SubstationDone
+	goto_if_set FLAG_MAUVILLE_SUBSTATION_A, MauvilleCity_EventScript_SubstationDone
+	lock
+	msgbox MauvilleCity_Text_SubstationA, MSGBOX_DEFAULT
+	setflag FLAG_MAUVILLE_SUBSTATION_A
+	addvar VAR_MAUVILLE_POWER_QUEST, 1
+	release
+	end
+
+MauvilleCity_EventScript_SubstationB::
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 1, MauvilleCity_EventScript_SubstationDone
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 5, MauvilleCity_EventScript_SubstationDone
+	goto_if_lt VAR_MAUVILLE_POWER_QUEST, 1, MauvilleCity_EventScript_SubstationDone
+	goto_if_gt VAR_MAUVILLE_POWER_QUEST, 4, MauvilleCity_EventScript_SubstationDone
+	goto_if_set FLAG_MAUVILLE_SUBSTATION_B, MauvilleCity_EventScript_SubstationDone
+	lock
+	msgbox MauvilleCity_Text_SubstationB, MSGBOX_DEFAULT
+	setflag FLAG_MAUVILLE_SUBSTATION_B
+	addvar VAR_MAUVILLE_POWER_QUEST, 1
+	release
+	end
+
+MauvilleCity_EventScript_SubstationC::
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 1, MauvilleCity_EventScript_SubstationDone
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 5, MauvilleCity_EventScript_SubstationDone
+	goto_if_lt VAR_MAUVILLE_POWER_QUEST, 1, MauvilleCity_EventScript_SubstationDone
+	goto_if_gt VAR_MAUVILLE_POWER_QUEST, 4, MauvilleCity_EventScript_SubstationDone
+	goto_if_set FLAG_MAUVILLE_SUBSTATION_C, MauvilleCity_EventScript_SubstationDone
+	lock
+	msgbox MauvilleCity_Text_SubstationC, MSGBOX_DEFAULT
+	setflag FLAG_MAUVILLE_SUBSTATION_C
+	addvar VAR_MAUVILLE_POWER_QUEST, 1
+	release
+	end
+
+MauvilleCity_EventScript_SubstationD::
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 1, MauvilleCity_EventScript_SubstationDone
+	goto_if_eq VAR_MAUVILLE_RACE_QUEST, 5, MauvilleCity_EventScript_SubstationDone
+	goto_if_lt VAR_MAUVILLE_POWER_QUEST, 1, MauvilleCity_EventScript_SubstationDone
+	goto_if_gt VAR_MAUVILLE_POWER_QUEST, 4, MauvilleCity_EventScript_SubstationDone
+	goto_if_set FLAG_MAUVILLE_SUBSTATION_D, MauvilleCity_EventScript_SubstationDone
+	lock
+	msgbox MauvilleCity_Text_SubstationD, MSGBOX_DEFAULT
+	setflag FLAG_MAUVILLE_SUBSTATION_D
+	addvar VAR_MAUVILLE_POWER_QUEST, 1
+	release
+	end
+
+MauvilleCity_EventScript_SubstationDone::
+	end
+
+@ Warehouse door (bg event at (19,18), faced from (18,18)).
+@ The cable from substation D runs into it. Examinable at any
+@ time; the listen cutscene only plays once JUNE has sent the
+@ player here (var 6).
+MauvilleCity_EventScript_WarehouseDoor::
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 6, MauvilleCity_EventScript_WarehouseDoorListen
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 7, MauvilleCity_EventScript_WarehouseDoorHumming
+	goto_if_eq VAR_MAUVILLE_POWER_QUEST, 8, MauvilleCity_EventScript_WarehouseDoorHumming
+	msgbox MauvilleCity_Text_WarehouseDoor, MSGBOX_SIGN
+	end
+
+MauvilleCity_EventScript_WarehouseDoorListen::
+	lock
+	applymovement LOCALID_PLAYER, Common_Movement_QuestionMark
+	waitmovement 0
+	msgbox MauvilleCity_Text_WarehouseDoorListen, MSGBOX_DEFAULT
+	setvar VAR_MAUVILLE_POWER_QUEST, 7
+	release
+	end
+
+MauvilleCity_EventScript_WarehouseDoorHumming::
+	msgbox MauvilleCity_Text_WarehouseDoorHumming, MSGBOX_SIGN
+	end
+
+@ --- Quest 2 text: The Bike Shop Rush ---
+MauvilleCity_Text_CyclistOffer:
+	.string "AXEL: Hey! You look quick.\n"
+	.string "I race anyone, anywhere.\p"
+	.string "First one to the south gate\n"
+	.string "wins. On foot. No BIKE.$"
+
+MauvilleCity_Text_CyclistOfferAsk:
+	.string "AXEL: South gate. First one\n"
+	.string "there wins. You in?$"
+
+MauvilleCity_Text_CyclistGo:
+	.string "AXEL: On your marks... GO!$"
+
+MauvilleCity_Text_CyclistDecline:
+	.string "AXEL: Ha! Knew it. Come back\n"
+	.string "when your legs are ready.$"
+
+MauvilleCity_Text_CyclistRacing:
+	.string "AXEL: What are you doing? The\n"
+	.string "gate's that way. RUN!$"
+
+MauvilleCity_Text_CyclistRace1Won:
+	.string "AXEL: ...You beat me. Fair and\n"
+	.string "square.\p"
+	.string "Here. Two COMMON TOKENS.\n"
+	.string "You earned them.$"
+
+MauvilleCity_Text_CyclistRace2Ask:
+	.string "AXEL: My rival DASH is at the\n"
+	.string "north gate. Race her?$"
+
+MauvilleCity_Text_CyclistRace2Accepted:
+	.string "AXEL: She's quick. Quicker than\n"
+	.string "me. Good luck.$"
+
+MauvilleCity_Text_CyclistRace2Declined:
+	.string "AXEL: Ha! Smart. She's quick,\n"
+	.string "that one.$"
+
+MauvilleCity_Text_CyclistNoRoom:
+	.string "AXEL: Your Bag is full! Make\n"
+	.string "some room first.$"
+
+MauvilleCity_Text_CyclistRace1Lost:
+	.string "AXEL: Ha! Told you. I'm the\n"
+	.string "fastest in MAUVILLE.\p"
+	.string "Want a rematch? Same race.\n"
+	.string "Same gate.$"
+
+MauvilleCity_Text_CyclistRematchAsk:
+	.string "AXEL: Rematch?$"
+
+MauvilleCity_Text_CyclistRematchDeclined:
+	.string "AXEL: Ha! Come back when your\n"
+	.string "legs are ready.$"
+
+MauvilleCity_Text_CyclistRace2Pending:
+	.string "AXEL: DASH is at the north gate.\n"
+	.string "She's quicker than me.$"
+
+MauvilleCity_Text_CyclistRace2Won:
+	.string "AXEL: You beat DASH? Then you're\n"
+	.string "the fastest in MAUVILLE.\p"
+	.string "Here. Two UNCOMMON TOKENS.\n"
+	.string "DASH owes you these.$"
+
+MauvilleCity_Text_CyclistRace2Lost:
+	.string "AXEL: DASH beat you? Ha! Go and\n"
+	.string "ask her for a rematch.$"
+
+MauvilleCity_Text_CyclistDone:
+	.string "AXEL: You're quick. I'll give\n"
+	.string "you that.$"
+
+MauvilleCity_Text_RaceFinish1Won:
+	.string "You reach the south gate first!\n"
+	.string "AXEL is still running.$"
+
+MauvilleCity_Text_RaceFinish1Lost:
+	.string "AXEL is already at the gate,\n"
+	.string "waiting for you.$"
+
+MauvilleCity_Text_RaceFinish2Won:
+	.string "You reach the south gate first!\n"
+	.string "DASH is still running.$"
+
+MauvilleCity_Text_RaceFinish2Lost:
+	.string "DASH is already at the gate,\n"
+	.string "waiting for you.$"
+
+MauvilleCity_Text_DashWaiting:
+	.string "DASH: I'm DASH. AXEL's rival.\n"
+	.string "Beat him first, then we'll talk.$"
+
+MauvilleCity_Text_DashOfferMay:
+	.string "DASH: So you're the one who beat\n"
+	.string "AXEL. I'm DASH.\p"
+	.string "I once raced MAY. She beat me\n"
+	.string "by a nose.$"
+
+MauvilleCity_Text_DashOfferBrendan:
+	.string "DASH: So you're the one who beat\n"
+	.string "AXEL. I'm DASH.\p"
+	.string "I once raced BRENDAN. He beat\n"
+	.string "me by a nose.$"
+
+MauvilleCity_Text_DashRace:
+	.string "DASH: I race from here to the\n"
+	.string "south gate.\p"
+	.string "First one there wins.$"
+
+MauvilleCity_Text_DashAsk:
+	.string "DASH: You in?$"
+
+MauvilleCity_Text_DashGo:
+	.string "DASH: On your marks... GO!$"
+
+MauvilleCity_Text_DashDecline:
+	.string "DASH: Hmph. Come back when\n"
+	.string "you're ready.$"
+
+MauvilleCity_Text_DashRacing:
+	.string "DASH: RUN! The gate's that way!$"
+
+MauvilleCity_Text_DashRace2Won:
+	.string "DASH: ...You beat me. Fair and\n"
+	.string "square.\p"
+	.string "Here. Two UNCOMMON TOKENS.\n"
+	.string "Spend them well.$"
+
+MauvilleCity_Text_DashNoRoom:
+	.string "DASH: Your Bag is full! Make\n"
+	.string "some room first.$"
+
+MauvilleCity_Text_DashRace2Lost:
+	.string "DASH: Ha! I'm the fastest in\n"
+	.string "MAUVILLE. AXEL knows it.\p"
+	.string "Rematch? Same race. Same\n"
+	.string "gates.$"
+
+MauvilleCity_Text_DashRematchAsk:
+	.string "DASH: Rematch?$"
+
+MauvilleCity_Text_DashDone:
+	.string "DASH: Fastest in MAUVILLE. Don't\n"
+	.string "forget it.$"
+
+@ --- Quest 3 text (giver): The New Machine ---
+MauvilleCity_Text_ApprenticeLocked:
+	.string "KIP: Sorry. The foreman says\n"
+	.string "no one near the works.\p"
+	.string "Come back once you've beaten\n"
+	.string "WATTSON.$"
+
+MauvilleCity_Text_ApprenticeOffer:
+	.string "KIP: I'm KIP, the foreman's\n"
+	.string "apprentice.\p"
+	.string "They've got me standing out\n"
+	.string "here.$"
+
+MauvilleCity_Text_ApprenticeOffer2:
+	.string "KIP: Fitters are putting a new\n"
+	.string "machine in the GAME CORNER.\p"
+	.string "The foreman won't let anyone\n"
+	.string "near it.$"
+
+MauvilleCity_Text_ApprenticeOfferAsk:
+	.string "KIP: Stand by the ROULETTE and\n"
+	.string "listen in. Will you?$"
+
+MauvilleCity_Text_ApprenticeAccepted:
+	.string "KIP: Thanks! Stand by the\n"
+	.string "ROULETTE tables.\p"
+	.string "Keep your head down.$"
+
+MauvilleCity_Text_ApprenticeDecline:
+	.string "KIP: Oh. All right. The foreman\n"
+	.string "will be glad, I suppose.$"
+
+MauvilleCity_Text_ApprenticeReminder:
+	.string "KIP: The ROULETTE tables. Stand\n"
+	.string "there.\p"
+	.string "Listen to the fitters.$"
+
+MauvilleCity_Text_ApprenticeOverheard:
+	.string "KIP: You heard them? Black and\n"
+	.string "purple? A buyer?\p"
+	.string "That doesn't sound like a GAME\n"
+	.string "CORNER order to me.$"
+
+MauvilleCity_Text_ApprenticeWatchThem:
+	.string "KIP: They're packing up. Go and\n"
+	.string "watch them leave.$"
+
+MauvilleCity_Text_ApprenticeDocketHint:
+	.string "KIP: They left something by the\n"
+	.string "wall. Go and read it.$"
+
+MauvilleCity_Text_ApprenticeReport:
+	.string "KIP: A docket? Signed B.? Who's\n"
+	.string "B.?\p"
+	.string "Well... thanks. Here's what I\n"
+	.string "can pay you.$"
+
+MauvilleCity_Text_ApprenticeNoRoom:
+	.string "KIP: Your Bag is full! Make\n"
+	.string "some room first.$"
+
+MauvilleCity_Text_ApprenticeDone:
+	.string "KIP: The machine comes next week.\n"
+	.string "I still don't know who B. is.$"
+
+@ --- Quest 4 text: The Power Drain ---
+MauvilleCity_Text_ElectricianLocked:
+	.string "JUNE: The lights keep flickering.\n"
+	.string "But the GYM comes first.\p"
+	.string "Beat WATTSON, then come and\n"
+	.string "see me.$"
+
+MauvilleCity_Text_ElectricianOffer:
+	.string "JUNE: I'm JUNE. I keep MAUVILLE's\n"
+	.string "lights on. Or I try to.\p"
+	.string "The lights keep flickering.\n"
+	.string "Something's drawing power.$"
+
+MauvilleCity_Text_ElectricianOffer2:
+	.string "JUNE: Four junction boxes, set in\n"
+	.string "the pavement.\p"
+	.string "Check them all. Tell me what\n"
+	.string "you find.$"
+
+MauvilleCity_Text_ElectricianOffer3:
+	.string "JUNE: One by the GYM. One by the\n"
+	.string "BIKE SHOP.\p"
+	.string "One by the GAME CORNER. One\n"
+	.string "by the south gate.$"
+
+MauvilleCity_Text_ElectricianAsk:
+	.string "JUNE: Will you check them?$"
+
+MauvilleCity_Text_ElectricianAccepted:
+	.string "JUNE: Thanks. Step on a box and\n"
+	.string "have a look. Then come back.$"
+
+MauvilleCity_Text_ElectricianDecline:
+	.string "JUNE: All right. The lights will\n"
+	.string "just have to flicker.$"
+
+MauvilleCity_Text_ElectricianReminder0:
+	.string "JUNE: Four boxes. GYM, BIKE SHOP,\n"
+	.string "GAME CORNER, south gate.$"
+
+MauvilleCity_Text_ElectricianReminder1:
+	.string "JUNE: One down. Three to go.$"
+
+MauvilleCity_Text_ElectricianReminder2:
+	.string "JUNE: Two down. Two to go.$"
+
+MauvilleCity_Text_ElectricianReminder3:
+	.string "JUNE: Three down. One to go.$"
+
+MauvilleCity_Text_ElectricianSurveyDone:
+	.string "JUNE: All four? Tell me what you\n"
+	.string "found.$"
+
+MauvilleCity_Text_ElectricianDoorSend:
+	.string "JUNE: A cable? To a locked door?\n"
+	.string "And the meter spinning?\p"
+	.string "Go and have a look at that\n"
+	.string "door. Then come back.$"
+
+MauvilleCity_Text_ElectricianDoorPending:
+	.string "JUNE: The locked door. Go and\n"
+	.string "have a listen.$"
+
+MauvilleCity_Text_ElectricianReport:
+	.string "JUNE: Humming? Behind a locked\n"
+	.string "door? That's not right.\p"
+	.string "Thanks. Here's your pay. Two\n"
+	.string "UNCOMMON TOKENS.$"
+
+MauvilleCity_Text_ElectricianNoRoom:
+	.string "JUNE: Your Bag is full! Make\n"
+	.string "some room first.$"
+
+MauvilleCity_Text_ElectricianDone:
+	.string "JUNE: The lights are steady for\n"
+	.string "now. I still don't like it.$"
+
+MauvilleCity_Text_SubstationA:
+	.string "Junction box by the GYM.\n"
+	.string "Humming fine. Nothing wrong.$"
+
+MauvilleCity_Text_SubstationB:
+	.string "Junction box by the BIKE SHOP.\n"
+	.string "Warm, but that's normal.$"
+
+MauvilleCity_Text_SubstationC:
+	.string "Junction box by the GAME\n"
+	.string "CORNER. Flickering. Hmm.$"
+
+MauvilleCity_Text_SubstationD:
+	.string "Junction box by the south gate.\n"
+	.string "A cable runs from it.\p"
+	.string "It runs to a locked metal door.\n"
+	.string "The meter is spinning fast.$"
+
+MauvilleCity_Text_WarehouseDoor:
+	.string "A plain metal door. Padlocked.\n"
+	.string "A cable runs into it.$"
+
+MauvilleCity_Text_WarehouseDoorListen:
+	.string "You press your ear to the door.\p"
+	.string "A low hum. Like a machine\n"
+	.string "warming up.$"
+
+MauvilleCity_Text_WarehouseDoorHumming:
+	.string "Still locked. Still humming.$"

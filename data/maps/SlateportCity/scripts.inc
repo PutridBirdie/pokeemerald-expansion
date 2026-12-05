@@ -5,6 +5,9 @@ SlateportCity_MapScripts::
 
 SlateportCity_OnTransition:
 	setvar VAR_SLATEPORT_MUSEUM_1F_STATE, 0
+	@ Reset the haggle-quest marker gate on map entry (same
+	@ one-shot pattern as the Rustboro fossil marker).
+	setvar VAR_TEMP_3, 0
 	call SlateportCity_EventScript_EnterSlateport
 	call_if_eq VAR_SLATEPORT_CITY_STATE, 1, SlateportCity_EventScript_MovePeopleForSternInterview
 	call_if_eq VAR_SLATEPORT_OUTSIDE_MUSEUM_STATE, 1, SlateportCity_EventScript_SetReadyForScottScene
@@ -48,6 +51,7 @@ SlateportCity_EventScript_MoveScottLeft::
 
 SlateportCity_OnFrame:
 	map_script_2 VAR_SLATEPORT_OUTSIDE_MUSEUM_STATE, 1, SlateportCity_EventScript_ScottScene
+	map_script_2 VAR_TEMP_3, 0, SlateportCity_EventScript_HaggleQuestMarker
 	.2byte 0
 
 SlateportCity_EventScript_ScottScene::
@@ -1350,3 +1354,492 @@ SlateportCity_Text_TakingBattleTentChallenge:
 	.string "After all, a tough TRAINER is\n"
 	.string "the perfect fit for the BATTLE TENT!\p"
 	.string "Give it your best effort!$"
+
+@ ===========================================================================
+@ QUEST 1 - THE MARKET HAGGLE (Slateport, no gate)
+@ ===========================================================================
+@ A market trader has a RARE TOKEN off a ship from far away and wants an
+@ absurd ¥9,999 for it. The player talks him down in three beats: a
+@ first haggle (words alone get him to ¥7,000), a rumour chain (three
+@ market folk each know one fact about the token's real price), and a
+@ confrontation followed by a battle against his nephew, who tests
+@ every buyer. The settled price is the player's money and the token
+@ is the reward: there are no free tokens here, the deal IS the
+@ reward. Impatient players can pay ¥7,000 or even ¥9,999 and skip
+@ the chain - impatience costs money.
+@
+@ State var: VAR_SLATEPORT_HAGGLE_QUEST (finisher: define as 0x4124 in
+@ vars.h, VARS_END 0x4123 -> 0x414B, zero it in event_data.c).
+@ Stages: 0 not offered, 1 round 1 done (0 witnesses), 2 one witness
+@ asked, 3 two witnesses asked, 4 all three asked (ready to
+@ confront), 5 confronted (nephew battle pending), 6 nephew beaten
+@ (ready to buy at ¥5,000), 7 done (token bought).
+@
+@ NPCs (finisher: add these six defines to map_event_ids.h - the
+@ Slateport objects are numbered 1-based by map.json order, the six
+@ appended objects are 36-41):
+@   LOCALID_SLATEPORT_HAGGLE_VENDOR  36 - trader at (3,44), in front
+@     of the stall counter at (2-4,43), facing down. Always present
+@     (flag 0). Tile (3,44) verified walkable from
+@     data/layouts/SlateportCity/map.bin (collision 0).
+@   LOCALID_SLATEPORT_HAGGLE_NEPHEW  37 - the vendor's nephew at
+@     (4,44), next to the vendor, facing down. Youngster trainer.
+@   LOCALID_SLATEPORT_HAGGLE_SAILOR  38 - sailor witness at (13,44),
+@     east side of the market, facing down.
+@   LOCALID_SLATEPORT_HAGGLE_SHOPPER 39 - shopper witness at (7,49),
+@     south side of the market, facing down.
+@   LOCALID_SLATEPORT_HAGGLE_TRADER  40 - fellow trader witness at
+@     (12,40), north side of the market, facing down.
+@   LOCALID_SLATEPORT_WATCH_SAILOR   41 - old harbor sailor at
+@     (35,13), on the open harbor floor, facing down. (Watch quest.)
+@
+@ Witness flags (finisher: 0x26F-0x271, replacing FLAG_UNUSED_0x26F,
+@ FLAG_UNUSED_0x270, FLAG_UNUSED_0x271): one per witness, so each
+@ counts once no matter what order the player finds them in.
+@
+@ Prices: ask 9999 -> round 1 settles at 7000 -> confrontation and
+@ nephew battle settle at 5000. Every price has its own buy block
+@ because checkmoney / removemoney take literal amounts, not vars
+@ (src/scrcmd.c: ScriptReadWord, no VarGet). Bag space for the token
+@ and money are checked before the closing dialogue; the closing
+@ msgbox plays, then the money is taken and the token given.
+@
+@ Marker: one-shot "!" on the vendor while var == 0, "?" while
+@ var == 6 (ready to buy). OnFrame entry above, VAR_TEMP_3 gate
+@ reset in OnTransition above.
+@
+@ Trainer (finisher: add TRAINER_SLATEPORT_MARKET_NEPHEW to
+@ opponents.h and trainers.party - see the spec in the report):
+@ Youngster TOBY, Poochyena Lv 19 + Wingull Lv 20, explicit moves.
+@
+@ No Eclipse thread. Just a vendor and a price.
+@ ===========================================================================
+
+SlateportCity_EventScript_HaggleVendor::
+	lock
+	faceplayer
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 7, SlateportCity_EventScript_HaggleDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 6, SlateportCity_EventScript_HaggleBuy5000Prompt
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 5, SlateportCity_EventScript_HaggleBeatNephew
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 4, SlateportCity_EventScript_HaggleConfront
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 1, SlateportCity_EventScript_HaggleLeverage
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 2, SlateportCity_EventScript_HaggleLeverage
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 3, SlateportCity_EventScript_HaggleLeverage
+	msgbox SlateportCity_Text_HaggleOffer, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_SLATEPORT_HAGGLE_QUEST, 1
+	msgbox SlateportCity_Text_HaggleOffer3000, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SlateportCity_EventScript_HagglePay9999
+	msgbox SlateportCity_Text_HaggleCounter7000, MSGBOX_DEFAULT
+	closemessage
+	goto SlateportCity_EventScript_HagglePay7000Prompt
+	end
+
+SlateportCity_EventScript_HagglePay9999::
+	msgbox SlateportCity_Text_HagglePay9999, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SlateportCity_EventScript_HaggleDrop7000
+	goto SlateportCity_EventScript_HaggleBuy9999
+	end
+
+SlateportCity_EventScript_HaggleDrop7000::
+	msgbox SlateportCity_Text_HaggleDrop7000, MSGBOX_DEFAULT
+	closemessage
+	goto SlateportCity_EventScript_HagglePay7000Prompt
+	end
+
+SlateportCity_EventScript_HagglePay7000Prompt::
+	msgbox SlateportCity_Text_HagglePay7000, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SlateportCity_EventScript_HaggleFindReason
+	goto SlateportCity_EventScript_HaggleBuy7000
+	end
+
+SlateportCity_EventScript_HaggleFindReason::
+	msgbox SlateportCity_Text_HaggleFindReason, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_EventScript_HaggleLeverage::
+	msgbox SlateportCity_Text_HaggleLeverage, MSGBOX_DEFAULT
+	release
+	end
+
+@ The confrontation. One "!" bubble, the three facts the player
+@ gathered, and the vendor folds - to ¥5,000, if the nephew is
+@ beaten. The vendor is already spawned (the player is talking
+@ to him), so no addobject is needed here.
+SlateportCity_EventScript_HaggleConfront::
+	playse SE_PIN
+	applymovement LOCALID_SLATEPORT_HAGGLE_VENDOR, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_SLATEPORT_HAGGLE_VENDOR, Common_Movement_Delay48
+	waitmovement 0
+	msgbox SlateportCity_Text_HaggleConfront, MSGBOX_DEFAULT
+	closemessage
+	msgbox SlateportCity_Text_HaggleConfrontDeal, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_SLATEPORT_HAGGLE_QUEST, 5
+	release
+	end
+
+SlateportCity_EventScript_HaggleBeatNephew::
+	msgbox SlateportCity_Text_HaggleBeatNephew, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_EventScript_HaggleBuy5000Prompt::
+	msgbox SlateportCity_Text_HaggleBuy5000Ask, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SlateportCity_EventScript_HaggleWalkAway
+	goto SlateportCity_EventScript_HaggleBuy5000
+	end
+
+SlateportCity_EventScript_HaggleWalkAway::
+	msgbox SlateportCity_Text_HaggleWalkAway, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_EventScript_HaggleDone::
+	msgbox SlateportCity_Text_HaggleDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ --- Buy blocks: one per price (checkmoney / removemoney are literal).
+@ Money and bag space are checked before the closing dialogue; the
+@ closing msgbox plays, then the money is taken and the token given.
+SlateportCity_EventScript_HaggleBuy9999::
+	showmoneybox 0, 0
+	checkmoney 9999
+	goto_if_eq VAR_RESULT, FALSE, SlateportCity_EventScript_HaggleNotEnoughMoney
+	checkitemspace ITEM_RARE_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, SlateportCity_EventScript_HaggleNoRoom
+	msgbox SlateportCity_Text_HaggleDeal, MSGBOX_DEFAULT
+	closemessage
+	playse SE_SHOP
+	removemoney 9999
+	updatemoneybox
+	giveitem ITEM_RARE_TOKEN
+	hidemoneybox
+	setvar VAR_SLATEPORT_HAGGLE_QUEST, 7
+	release
+	end
+
+SlateportCity_EventScript_HaggleBuy7000::
+	showmoneybox 0, 0
+	checkmoney 7000
+	goto_if_eq VAR_RESULT, FALSE, SlateportCity_EventScript_HaggleNotEnoughMoney
+	checkitemspace ITEM_RARE_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, SlateportCity_EventScript_HaggleNoRoom
+	msgbox SlateportCity_Text_HaggleDeal, MSGBOX_DEFAULT
+	closemessage
+	playse SE_SHOP
+	removemoney 7000
+	updatemoneybox
+	giveitem ITEM_RARE_TOKEN
+	hidemoneybox
+	setvar VAR_SLATEPORT_HAGGLE_QUEST, 7
+	release
+	end
+
+SlateportCity_EventScript_HaggleBuy5000::
+	showmoneybox 0, 0
+	checkmoney 5000
+	goto_if_eq VAR_RESULT, FALSE, SlateportCity_EventScript_HaggleNotEnoughMoney
+	checkitemspace ITEM_RARE_TOKEN
+	goto_if_eq VAR_RESULT, FALSE, SlateportCity_EventScript_HaggleNoRoom
+	msgbox SlateportCity_Text_HaggleDeal, MSGBOX_DEFAULT
+	closemessage
+	playse SE_SHOP
+	removemoney 5000
+	updatemoneybox
+	giveitem ITEM_RARE_TOKEN
+	hidemoneybox
+	setvar VAR_SLATEPORT_HAGGLE_QUEST, 7
+	release
+	end
+
+SlateportCity_EventScript_HaggleNotEnoughMoney::
+	msgbox SlateportCity_Text_HaggleNotEnoughMoney, MSGBOX_DEFAULT
+	closemessage
+	hidemoneybox
+	release
+	end
+
+SlateportCity_EventScript_HaggleNoRoom::
+	msgbox gText_TheBagIsFull, MSGBOX_DEFAULT
+	closemessage
+	hidemoneybox
+	release
+	end
+
+@ --- The nephew. Talk-started battle, so trainerbattle_single (the
+@ Route 110 pattern): no lock / faceplayer before the call, the
+@ macro faces the trainer. On a loss the player whites out and the
+@ script never reaches the setvar, so the battle can be retried.
+SlateportCity_EventScript_HaggleNephew::
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 5, SlateportCity_EventScript_HaggleNephewBattle
+	lock
+	faceplayer
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 7, SlateportCity_EventScript_HaggleNephewDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 6, SlateportCity_EventScript_HaggleNephewBeaten
+	msgbox SlateportCity_Text_HaggleNephewDefault, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_EventScript_HaggleNephewBattle::
+	trainerbattle_single TRAINER_SLATEPORT_MARKET_NEPHEW, SlateportCity_Text_HaggleNephewIntro, SlateportCity_Text_HaggleNephewDefeat
+	msgbox SlateportCity_Text_HaggleNephewAfter, MSGBOX_AUTOCLOSE
+	setvar VAR_SLATEPORT_HAGGLE_QUEST, 6
+	end
+
+SlateportCity_EventScript_HaggleNephewBeaten::
+	msgbox SlateportCity_Text_HaggleNephewBeaten, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_EventScript_HaggleNephewDone::
+	msgbox SlateportCity_Text_HaggleNephewDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ --- Witnesses. One flag each, so each counts once no matter what
+@ order the player finds them in. The var doubles as the witness
+@ count (1 = 0 asked, 4 = all 3 asked).
+SlateportCity_EventScript_HaggleWitnessSailor::
+	lock
+	faceplayer
+	goto_if_set FLAG_SLATEPORT_HAGGLE_WITNESS_SAILOR, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 0, SlateportCity_EventScript_HaggleWitnessSailorDefault
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 4, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 5, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 6, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 7, SlateportCity_EventScript_HaggleWitnessDone
+	msgbox SlateportCity_Text_HaggleWitnessSailor, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_SLATEPORT_HAGGLE_WITNESS_SAILOR
+	addvar VAR_SLATEPORT_HAGGLE_QUEST, 1
+	release
+	end
+
+SlateportCity_EventScript_HaggleWitnessSailorDefault::
+	msgbox SlateportCity_Text_HaggleWitnessSailorDefault, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_EventScript_HaggleWitnessShopper::
+	lock
+	faceplayer
+	goto_if_set FLAG_SLATEPORT_HAGGLE_WITNESS_SHOPPER, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 0, SlateportCity_EventScript_HaggleWitnessShopperDefault
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 4, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 5, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 6, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 7, SlateportCity_EventScript_HaggleWitnessDone
+	msgbox SlateportCity_Text_HaggleWitnessShopper, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_SLATEPORT_HAGGLE_WITNESS_SHOPPER
+	addvar VAR_SLATEPORT_HAGGLE_QUEST, 1
+	release
+	end
+
+SlateportCity_EventScript_HaggleWitnessShopperDefault::
+	msgbox SlateportCity_Text_HaggleWitnessShopperDefault, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_EventScript_HaggleWitnessTrader::
+	lock
+	faceplayer
+	goto_if_set FLAG_SLATEPORT_HAGGLE_WITNESS_TRADER, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 0, SlateportCity_EventScript_HaggleWitnessTraderDefault
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 4, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 5, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 6, SlateportCity_EventScript_HaggleWitnessDone
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 7, SlateportCity_EventScript_HaggleWitnessDone
+	msgbox SlateportCity_Text_HaggleWitnessTrader, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_SLATEPORT_HAGGLE_WITNESS_TRADER
+	addvar VAR_SLATEPORT_HAGGLE_QUEST, 1
+	release
+	end
+
+SlateportCity_EventScript_HaggleWitnessTraderDefault::
+	msgbox SlateportCity_Text_HaggleWitnessTraderDefault, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_EventScript_HaggleWitnessDone::
+	msgbox SlateportCity_Text_HaggleWitnessDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ --- Harbor sailor (watch quest: identifies the feather). He is a
+@ Slateport object, but his script belongs to the watch quest.
+SlateportCity_EventScript_WatchSailor::
+	lock
+	faceplayer
+	goto_if_eq VAR_SLATEPORT_WATCH_QUEST, 3, SlateportCity_EventScript_WatchSailorIdentify
+	goto_if_eq VAR_SLATEPORT_WATCH_QUEST, 4, SlateportCity_EventScript_WatchSailorDone
+	goto_if_eq VAR_SLATEPORT_WATCH_QUEST, 5, SlateportCity_EventScript_WatchSailorDone
+	msgbox SlateportCity_Text_WatchSailorDefault, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_EventScript_WatchSailorIdentify::
+	msgbox SlateportCity_Text_WatchSailorFeather, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_SLATEPORT_WATCH_QUEST, 4
+	release
+	end
+
+SlateportCity_EventScript_WatchSailorDone::
+	msgbox SlateportCity_Text_WatchSailorDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ --- Marker: one-shot "!" while unoffered, "?" when ready to buy.
+SlateportCity_EventScript_HaggleQuestMarker::
+	setvar VAR_TEMP_3, 1
+	addobject LOCALID_SLATEPORT_HAGGLE_VENDOR
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 0, SlateportCity_EventScript_HaggleQuestMarkerExclaim
+	goto_if_eq VAR_SLATEPORT_HAGGLE_QUEST, 6, SlateportCity_EventScript_HaggleQuestMarkerQuestion
+	end
+
+SlateportCity_EventScript_HaggleQuestMarkerExclaim::
+	applymovement LOCALID_SLATEPORT_HAGGLE_VENDOR, Common_Movement_ExclamationMark
+	end
+
+SlateportCity_EventScript_HaggleQuestMarkerQuestion::
+	applymovement LOCALID_SLATEPORT_HAGGLE_VENDOR, Common_Movement_QuestionMark
+	end
+
+SlateportCity_Text_HaggleOffer:
+	.string "Psst! Rare goods, rare prices!\n"
+	.string "Come look, come look.\p"
+	.string "This RARE TOKEN came off a ship\n"
+	.string "from far away. ¥9,999.$"
+
+SlateportCity_Text_HaggleOffer3000:
+	.string "Offer ¥3,000?$"
+
+SlateportCity_Text_HaggleCounter7000:
+	.string "¥3,000?! You insult my ship!\p"
+	.string "¥7,000. And that's me being kind.$"
+
+SlateportCity_Text_HagglePay9999:
+	.string "Pay the full ¥9,999?$"
+
+SlateportCity_Text_HaggleDrop7000:
+	.string "¥7,000. I'm bleeding here.$"
+
+SlateportCity_Text_HagglePay7000:
+	.string "Pay ¥7,000?$"
+
+SlateportCity_Text_HaggleFindReason:
+	.string "Then find me a reason to go lower.\p"
+	.string "Ask around. Ask anyone.$"
+
+SlateportCity_Text_HaggleLeverage:
+	.string "Ask around. My prices are fair.\p"
+	.string "Ask the sailor. Ask the trader.\n"
+	.string "Ask the lady with the basket.$"
+
+SlateportCity_Text_HaggleConfront:
+	.string "Three people told me three things.\p"
+	.string "You paid ¥2,000 for that token.$"
+
+SlateportCity_Text_HaggleConfrontDeal:
+	.string "All right! All right! ¥5,000.\p"
+	.string "But my nephew tests every buyer.\n"
+	.string "Beat him and it's yours.$"
+
+SlateportCity_Text_HaggleBeatNephew:
+	.string "Beat my nephew first.\p"
+	.string "He's right there, by the stall.$"
+
+SlateportCity_Text_HaggleBuy5000Ask:
+	.string "Buy it for ¥5,000?$"
+
+SlateportCity_Text_HaggleWalkAway:
+	.string "Then we're done here.\p"
+	.string "The TOKEN stays with me.$"
+
+SlateportCity_Text_HaggleDeal:
+	.string "Pleasure doing business.\p"
+	.string "Don't tell anyone what you paid.$"
+
+SlateportCity_Text_HaggleDone:
+	.string "That TOKEN went to a good home.\p"
+	.string "Come back if I ever get another.$"
+
+SlateportCity_Text_HaggleNotEnoughMoney:
+	.string "You don't even have that much!\p"
+	.string "Come back with a fatter wallet.$"
+
+SlateportCity_Text_HaggleNephewDefault:
+	.string "Uncle's tokens are the best.\n"
+	.string "He says so.$"
+
+SlateportCity_Text_HaggleNephewIntro:
+	.string "Uncle says I test the buyers.\n"
+	.string "Let's see what you've got!$"
+
+SlateportCity_Text_HaggleNephewDefeat:
+	.string "Whoa... You're good.$"
+
+SlateportCity_Text_HaggleNephewAfter:
+	.string "You're good. Uncle will deal.\p"
+	.string "Go on. It's yours for ¥5,000.$"
+
+SlateportCity_Text_HaggleNephewBeaten:
+	.string "I lost, so Uncle deals.\p"
+	.string "Go on, then. It's yours.$"
+
+SlateportCity_Text_HaggleNephewDone:
+	.string "Uncle still talks about that sale.\p"
+	.string "He says you robbed him.$"
+
+SlateportCity_Text_HaggleWitnessSailor:
+	.string "That token? He bought it off\n"
+	.string "my mate's ship.\p"
+	.string "Two thousand, maybe. No more.$"
+
+SlateportCity_Text_HaggleWitnessSailorDefault:
+	.string "The tide's kind today.\n"
+	.string "Good day for a bargain.$"
+
+SlateportCity_Text_HaggleWitnessShopper:
+	.string "He tried to sell me that token\n"
+	.string "last week.\p"
+	.string "For ¥4,000. Now it's ¥9,999?$"
+
+SlateportCity_Text_HaggleWitnessShopperDefault:
+	.string "I come here every week.\n"
+	.string "Best market in HOENN.$"
+
+SlateportCity_Text_HaggleWitnessTrader:
+	.string "His 'far away ship' docks here\n"
+	.string "every Tuesday.\p"
+	.string "The token's local as you or me.$"
+
+SlateportCity_Text_HaggleWitnessTraderDefault:
+	.string "Take a look.\n"
+	.string "Everything's priced to move.$"
+
+SlateportCity_Text_HaggleWitnessDone:
+	.string "You've got what you need.\p"
+	.string "Go and talk to him.$"
+
+SlateportCity_Text_WatchSailorDefault:
+	.string "The tide's out. The boats sit low.\p"
+	.string "Good night for a quiet harbor.$"
+
+SlateportCity_Text_WatchSailorFeather:
+	.string "A black feather, you say.\n"
+	.string "Warm, and by the fossil case?\p"
+	.string "I've seen one like it once.\n"
+	.string "On the deck of a night boat.\p"
+	.string "No lights. No flag. It comes in\n"
+	.string "after dark.$"
+
+SlateportCity_Text_WatchSailorDone:
+	.string "That night boat... I don't ask.\p"
+	.string "Neither should you.$"

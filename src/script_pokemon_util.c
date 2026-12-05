@@ -92,6 +92,44 @@ u32 CountPartyEggs(void)
     return count;
 }
 
+// Petalburg School Visit + Ever Grande Veteran's Trial: how many distinct
+// types are in the player's party. Counts primary + secondary types, each
+// once, over hatched party members (eggs don't count). Returns 0-18.
+// Called from script as: specialvar VAR_RESULT, CountPartyDistinctTypes
+// NOTE (5 Dec 2026): this counts secondary types too, so the Ever Grande
+// trial (5+ distinct types) can pass with fewer than 5 distinct primary
+// types. That is the shared Petalburg version, by design.
+u32 CountPartyDistinctTypes(void)
+{
+    u32 i;
+    u32 count = 0;
+    bool8 seen[NUMBER_OF_MON_TYPES] = {FALSE};
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+        if (GetMonData(mon, MON_DATA_SANITY_HAS_SPECIES)
+            && !GetMonData(mon, MON_DATA_IS_EGG))
+        {
+            enum Species species = GetMonData(mon, MON_DATA_SPECIES);
+            enum Type type1 = GetSpeciesType(species, 0);
+            enum Type type2 = GetSpeciesType(species, 1);
+
+            if (type1 != TYPE_NONE && !seen[type1])
+            {
+                seen[type1] = TRUE;
+                count++;
+            }
+            if (type2 != TYPE_NONE && type2 != type1 && !seen[type2])
+            {
+                seen[type2] = TRUE;
+                count++;
+            }
+        }
+    }
+    return count;
+}
+
 // Buyer hack (Oldale Mart): remove the party mon in gSpecialVar_0x8004
 // (the slot picked with ChoosePartyMon), then close the gap in the party.
 void RemoveSelectedPartyMon(void)

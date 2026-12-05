@@ -181,6 +181,62 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "0x0",
       "flag": "FLAG_HIDE_MAUVILLE_CITY_SCOTT"
+    },
+    {
+      "local_id": "LOCALID_MAUVILLE_CYCLIST",
+      "graphics_id": "OBJ_EVENT_GFX_CYCLING_TRIATHLETE_M",
+      "x": 34,
+      "y": 7,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "MauvilleCity_EventScript_Cyclist",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_MAUVILLE_DASH",
+      "graphics_id": "OBJ_EVENT_GFX_CYCLING_TRIATHLETE_F",
+      "x": 18,
+      "y": 1,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "MauvilleCity_EventScript_Dash",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_MAUVILLE_APPRENTICE",
+      "graphics_id": "OBJ_EVENT_GFX_WORKER_M",
+      "x": 9,
+      "y": 14,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_LEFT",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "MauvilleCity_EventScript_Apprentice",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_MAUVILLE_ELECTRICIAN",
+      "graphics_id": "OBJ_EVENT_GFX_WORKER_F",
+      "x": 12,
+      "y": 6,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "MauvilleCity_EventScript_Electrician",
+      "flag": "0"
     }
   ],
   "warp_events": [
@@ -234,7 +290,53 @@
       "dest_warp_id": "0"
     }
   ],
-  "coord_events": [],
+  "coord_events": [
+    {
+      "type": "trigger",
+      "x": 15,
+      "y": 18,
+      "elevation": 3,
+      "var": "0",
+      "var_value": "0",
+      "script": "MauvilleCity_EventScript_RaceFinish"
+    },
+    {
+      "type": "trigger",
+      "x": 12,
+      "y": 8,
+      "elevation": 3,
+      "var": "0",
+      "var_value": "0",
+      "script": "MauvilleCity_EventScript_SubstationA"
+    },
+    {
+      "type": "trigger",
+      "x": 30,
+      "y": 6,
+      "elevation": 3,
+      "var": "0",
+      "var_value": "0",
+      "script": "MauvilleCity_EventScript_SubstationB"
+    },
+    {
+      "type": "trigger",
+      "x": 4,
+      "y": 15,
+      "elevation": 3,
+      "var": "0",
+      "var_value": "0",
+      "script": "MauvilleCity_EventScript_SubstationC"
+    },
+    {
+      "type": "trigger",
+      "x": 17,
+      "y": 15,
+      "elevation": 3,
+      "var": "0",
+      "var_value": "0",
+      "script": "MauvilleCity_EventScript_SubstationD"
+    }
+  ],
   "bg_events": [
     {
       "type": "sign",
@@ -299,6 +401,14 @@
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "MauvilleCity_EventScript_GameCornerSign"
+    },
+    {
+      "type": "sign",
+      "x": 19,
+      "y": 18,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "MauvilleCity_EventScript_WarehouseDoor"
     }
   ]
 }

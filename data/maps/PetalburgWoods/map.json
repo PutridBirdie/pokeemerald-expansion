@@ -198,6 +198,62 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "PetalburgWoods_EventScript_MireOldMan",
       "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_PETALBURG_WOODS_WOODCUTTER",
+      "graphics_id": "OBJ_EVENT_GFX_HIKER",
+      "x": 12,
+      "y": 7,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "PetalburgWoods_EventScript_Woodcutter",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_PETALBURG_WOODS_SHROOMISH",
+      "graphics_id": "OBJ_EVENT_GFX_SPECIES(SHROOMISH)",
+      "x": 24,
+      "y": 8,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "PetalburgWoods_EventScript_Shroomish",
+      "flag": "FLAG_HIDE_PETALBURG_WOODS_SHROOMISH"
+    },
+    {
+      "local_id": "LOCALID_PETALBURG_WOODS_NEST",
+      "graphics_id": "OBJ_EVENT_GFX_QUEST_NEST",
+      "x": 24,
+      "y": 7,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "PetalburgWoods_EventScript_Nest",
+      "flag": "FLAG_HIDE_PETALBURG_WOODS_NEST"
+    },
+    {
+      "local_id": "LOCALID_PETALBURG_WOODS_THIEF",
+      "graphics_id": "OBJ_EVENT_GFX_MAN_5",
+      "x": 42,
+      "y": 12,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_LEFT",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "PetalburgWoods_EventScript_Thief",
+      "flag": "FLAG_HIDE_PETALBURG_WOODS_THIEF"
     }
   ],
   "warp_events": [
@@ -269,6 +325,15 @@
       "var": "VAR_PETALBURG_WOODS_STATE",
       "var_value": "0",
       "script": "PetalburgWoods_EventScript_DevonResearcherRight"
+    },
+    {
+      "type": "trigger",
+      "x": 40,
+      "y": 12,
+      "elevation": 3,
+      "var": "VAR_PETALBURG_WOODS_QUEST",
+      "var_value": "2",
+      "script": "PetalburgWoods_EventScript_ThiefAmbush"
     }
   ],
   "bg_events": [
@@ -327,6 +392,22 @@
       "elevation": 3,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "PetalburgWoods_EventScript_CanopyMireSign"
+    },
+    {
+      "type": "sign",
+      "x": 28,
+      "y": 10,
+      "elevation": 3,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "PetalburgWoods_EventScript_WoodsTrack1"
+    },
+    {
+      "type": "sign",
+      "x": 34,
+      "y": 12,
+      "elevation": 3,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "PetalburgWoods_EventScript_WoodsTrack2"
     }
   ]
 }

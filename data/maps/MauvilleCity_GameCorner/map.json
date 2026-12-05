@@ -170,6 +170,76 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "MauvilleCity_GameCorner_EventScript_Woman",
       "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_MAUVILLE_GAME_CORNER_REGULAR",
+      "graphics_id": "OBJ_EVENT_GFX_MAN_2",
+      "x": 5,
+      "y": 5,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "MauvilleCity_GameCorner_EventScript_Regular",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_MAUVILLE_GAME_CORNER_HIGH_ROLLER",
+      "graphics_id": "OBJ_EVENT_GFX_RICH_BOY",
+      "x": 16,
+      "y": 6,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "MauvilleCity_GameCorner_EventScript_HighRoller",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_MAUVILLE_GAME_CORNER_FITTER_JO",
+      "graphics_id": "OBJ_EVENT_GFX_WORKER_M",
+      "x": 19,
+      "y": 3,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_UP",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "MauvilleCity_GameCorner_EventScript_FitterJo",
+      "flag": "FLAG_HIDE_MAUVILLE_GAME_CORNER_FITTER_JO"
+    },
+    {
+      "local_id": "LOCALID_MAUVILLE_GAME_CORNER_FITTER_PAT",
+      "graphics_id": "OBJ_EVENT_GFX_WORKER_F",
+      "x": 20,
+      "y": 3,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_UP",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "MauvilleCity_GameCorner_EventScript_FitterPat",
+      "flag": "FLAG_HIDE_MAUVILLE_GAME_CORNER_FITTER_PAT"
+    },
+    {
+      "local_id": "LOCALID_MAUVILLE_GAME_CORNER_FOREMAN",
+      "graphics_id": "OBJ_EVENT_GFX_EXPERT_M",
+      "x": 18,
+      "y": 4,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_UP",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "MauvilleCity_GameCorner_EventScript_Foreman",
+      "flag": "0"
     }
   ],
   "warp_events": [
@@ -188,7 +258,26 @@
       "dest_warp_id": "5"
     }
   ],
-  "coord_events": [],
+  "coord_events": [
+    {
+      "type": "trigger",
+      "x": 17,
+      "y": 7,
+      "elevation": 3,
+      "var": "0",
+      "var_value": "0",
+      "script": "MauvilleCity_GameCorner_EventScript_Eavesdrop"
+    },
+    {
+      "type": "trigger",
+      "x": 19,
+      "y": 3,
+      "elevation": 3,
+      "var": "0",
+      "var_value": "0",
+      "script": "MauvilleCity_GameCorner_EventScript_Docket"
+    }
+  ],
   "bg_events": [
     {
       "type": "sign",

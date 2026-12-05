@@ -25,6 +25,12 @@ StormRidge_MapScripts::
 StormRidge_OnLoad::
 	setvar VAR_TEMP_3, 0
 	setvar VAR_TEMP_4, 0
+	@ Immersion scratch: VAR_TEMP_1 tracks whether the
+	@ hiker has been talked to once this visit
+	@ (second talk shows his follow-up line). Temp
+	@ vars are cleared on map load anyway; reset here
+	@ to match the marker vars above.
+	setvar VAR_TEMP_1, 0
 	end
 
 StormRidge_OnFrame:
@@ -99,11 +105,29 @@ StormRidge_EventScript_DungeonSign::
 	end
 
 @ Hiker NPC: one hearsay line only. No mechanics, no Eclipse.
+@ Immersion: talk to him twice in one visit and he adds
+@ a detail - lights on the ridge with no storm. A
+@ trace of something moving at night, not a name.
 StormRidge_EventScript_Hiker::
 	lock
 	faceplayer
+	goto_if_eq VAR_TEMP_1, 1, StormRidge_EventScript_HikerSecond
+	setvar VAR_TEMP_1, 1
 	msgbox StormRidge_Text_Hiker, MSGBOX_DEFAULT
 	release
+	end
+
+StormRidge_EventScript_HikerSecond::
+	msgbox StormRidge_Text_HikerSecond, MSGBOX_DEFAULT
+	release
+	end
+
+@ Immersion: a scorched plaque at the lightning rod's
+@ base. It says what the ridge is for in-world: rods
+@ pull lightning down, and shards grow where it lands.
+@ Lore through exploration, for players who look.
+StormRidge_EventScript_Plaque::
+	msgbox StormRidge_Text_Plaque, MSGBOX_SIGN
 	end
 
 @ Quest-giver: a woman who keeps the old storm lamp burning with
@@ -183,7 +207,18 @@ StormRidge_EventScript_RidgeKidAfter::
 	end
 
 StormRidge_EventScript_RidgeKidDone::
+	@ Immersion: once the rematch quest is done, and
+	@ only then, he reacts to the May break-in too.
+	@ The flip lives ONLY in this Done branch so the
+	@ rematch offer (After) and reminder (Active)
+	@ paths above are untouched - no quest change.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, StormRidge_EventScript_RidgeKidDoneBreakin
 	msgbox StormRidge_Text_RidgeKidAfter, MSGBOX_DEFAULT
+	release
+	end
+
+StormRidge_EventScript_RidgeKidDoneBreakin::
+	msgbox StormRidge_Text_RidgeKidAfterBreakin, MSGBOX_DEFAULT
 	release
 	end
 
@@ -419,3 +454,17 @@ StormRidge_Text_RidgeKidRematchThanks:
 StormRidge_Text_RidgeKidRematchNoRoom:
 	.string "Your BAG is full!\n"
 	.string "Make some room first.$"
+
+@ --- Immersion ---
+StormRidge_Text_HikerSecond:
+	.string "Saw lights on the ridge at night.\n"
+	.string "No storm. Just lights.$"
+
+StormRidge_Text_RidgeKidAfterBreakin:
+	.string "Heard about the LAB?\n"
+	.string "Someone stole an egg from it!$"
+
+StormRidge_Text_Plaque:
+	.string "A scorched plaque by the rod:\n"
+	.string "'ROD 3 - STRUCK 41 TIMES.'\p"
+	.string "Shards grow where lightning falls.$"

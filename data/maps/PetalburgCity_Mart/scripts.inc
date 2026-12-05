@@ -77,7 +77,13 @@ PetalburgCity_Mart_Pokemart_Expanded:
 	pokemartlistend
 
 PetalburgCity_Mart_EventScript_Woman::
+	goto_if_set FLAG_DEFEATED_PETALBURG_GYM, PetalburgCity_Mart_EventScript_WomanPostBadge
 	msgbox PetalburgCity_Mart_Text_WeakWillGrowStronger, MSGBOX_NPC
+	end
+
+@ Immersion: the town talks about the GYM upset in the MART too.
+PetalburgCity_Mart_EventScript_WomanPostBadge::
+	msgbox PetalburgCity_Mart_Text_WomanPostBadge, MSGBOX_NPC
 	end
 
 PetalburgCity_Mart_EventScript_Boy::
@@ -85,7 +91,14 @@ PetalburgCity_Mart_EventScript_Boy::
 	end
 
 PetalburgCity_Mart_EventScript_Man::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, PetalburgCity_Mart_EventScript_ManBreakin
 	msgbox PetalburgCity_Mart_Text_TakeSomeAntidotesWithYou, MSGBOX_NPC
+	end
+
+@ Immersion: the buyer thread surfaces where EGGS are sold.
+@ Hearsay only, no name, no Eclipse mention.
+PetalburgCity_Mart_EventScript_ManBreakin::
+	msgbox PetalburgCity_Mart_Text_ManBreakin, MSGBOX_NPC
 	end
 
 PetalburgCity_Mart_Text_WeakWillGrowStronger:
@@ -105,6 +118,15 @@ PetalburgCity_Mart_Text_TakeSomeAntidotesWithYou:
 	.string "If a poisoned POKéMON walks\n"
 	.string "around, it keeps losing HP.\p"
 	.string "Take some ANTIDOTES with you.$"
+
+PetalburgCity_Mart_Text_WomanPostBadge:
+	.string "You beat NORMAN? The whole\n"
+	.string "town's talking about it!$"
+
+PetalburgCity_Mart_Text_ManBreakin:
+	.string "A buyer came through asking\n"
+	.string "for rare EGGS.\p"
+	.string "Paid cash. No questions asked.$"
 
 @ Mart Egg Seller — MONEY for Pokemon (Brodie decided 3 Dec 2026: money for Mart, tokens for gacha).
 @ Eggs are labelled by final evolution and walk to hatch (giveegg, NOT givemon).

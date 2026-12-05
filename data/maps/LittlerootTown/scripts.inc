@@ -241,19 +241,51 @@ LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeFemale::
 	setobjectxy LOCALID_LITTLEROOT_BIRCH, 14, 10
 	end
 
+@ Egg Drop hack (immersion): the Fat Man lives next to the LAB, so
+@ his line changes as the town changes — the gacha humming once
+@ the adventure starts, and the break-in once it happens.
 LittlerootTown_EventScript_FatMan::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, LittlerootTown_EventScript_FatManBreakIn
+	goto_if_set FLAG_ADVENTURE_STARTED, LittlerootTown_EventScript_FatManLab
 	msgbox LittlerootTown_Text_CanUsePCToStoreItems, MSGBOX_NPC
 	end
 
+LittlerootTown_EventScript_FatManBreakIn::
+	msgbox LittlerootTown_Text_FatManBreakIn, MSGBOX_NPC
+	end
+
+LittlerootTown_EventScript_FatManLab::
+	msgbox LittlerootTown_Text_FatManLab, MSGBOX_NPC
+	end
+
+@ Egg Drop hack (immersion): the Boy watches the LAB road — he
+@ hears about the Route 102 fight, and he saw someone slip out
+@ of the LAB the night of the break-in. Hearsay only, no names.
 LittlerootTown_EventScript_Boy::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, LittlerootTown_EventScript_BoyBreakIn
+	goto_if_set FLAG_ROUTE102_GRUNTS_DONE, LittlerootTown_EventScript_BoyRoute102
 	msgbox LittlerootTown_Text_BirchSpendsDaysInLab, MSGBOX_NPC
+	end
+
+LittlerootTown_EventScript_BoyBreakIn::
+	msgbox LittlerootTown_Text_BoyBreakIn, MSGBOX_NPC
+	end
+
+LittlerootTown_EventScript_BoyRoute102::
+	msgbox LittlerootTown_Text_BoyRoute102, MSGBOX_NPC
 	end
 
 LittlerootTown_EventScript_Twin::
 	lock
 	faceplayer
+	goto_if_set FLAG_MAY_BREAKIN_DONE, LittlerootTown_EventScript_TwinBreakIn
 	goto_if_set FLAG_ADVENTURE_STARTED, LittlerootTown_EventScript_GoodLuck
 	msgbox LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_EventScript_TwinBreakIn::
+	msgbox LittlerootTown_Text_TwinBreakIn, MSGBOX_DEFAULT
 	release
 	end
 
@@ -354,8 +386,15 @@ LittlerootTown_Movement_TwinReturnRight:
 	walk_in_place_faster_down
 	step_end
 
+@ Egg Drop hack (immersion): the town sign remembers the break-in —
+@ somebody scratched a warning under the motto.
 LittlerootTown_EventScript_TownSign::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, LittlerootTown_EventScript_TownSignBreakIn
 	msgbox LittlerootTown_Text_TownSign, MSGBOX_SIGN
+	end
+
+LittlerootTown_EventScript_TownSignBreakIn::
+	msgbox LittlerootTown_Text_TownSignBreakIn, MSGBOX_SIGN
 	end
 
 LittlerootTown_EventScript_BirchsLabSign::
@@ -917,6 +956,44 @@ LittlerootTown_Text_CanUsePCToStoreItems:
 	.string "and POKéMON.\p"
 	.string "The power of science is staggering!$"
 
+@ Egg Drop hack (immersion): flavour lines that change as the
+@ town changes. One idea per box, two lines per page at most.
+LittlerootTown_Text_FatManLab:
+	.string "Something's humming in the LAB\n"
+	.string "all day and night now.\p"
+	.string "That gacha of the PROF's…\n"
+	.string "I can hear it from here.$"
+
+LittlerootTown_Text_FatManBreakIn:
+	.string "Heard the LAB got broken into\n"
+	.string "last night.\p"
+	.string "The PROF just says it was\n"
+	.string "nothing. Hmm.$"
+
+LittlerootTown_Text_BoyBreakIn:
+	.string "I saw someone slip out of\n"
+	.string "the LAB late last night.\p"
+	.string "Fast. Small. Gone before\n"
+	.string "I could shout.$"
+
+LittlerootTown_Text_BoyRoute102:
+	.string "Heard there was a fight\n"
+	.string "out west, on Route 102!\p"
+	.string "Two gangs, all shouting\n"
+	.string "about a shiny ball.$"
+
+LittlerootTown_Text_TwinBreakIn:
+	.string "Did you hear? Someone broke\n"
+	.string "into the LAB!\p"
+	.string "I was guarding the road,\n"
+	.string "not the LAB…$"
+
+LittlerootTown_Text_TownSignBreakIn:
+	.string "LITTLEROOT TOWN\n"
+	.string "“A town that can't be shaded.”\p"
+	.string "Someone scratched underneath:\n"
+	.string "“LOCK YOUR LAB.”$"
+
 LittlerootTown_Text_BirchSpendsDaysInLab:
 	.string "PROF. BIRCH spends days in his LAB\n"
 	.string "studying, then he'll suddenly\p"
@@ -940,7 +1017,7 @@ LittlerootTown_Text_GoodLuckCatchingPokemon:
 
 LittlerootTown_Text_TownSign:
 	.string "LITTLEROOT TOWN\n"
-	.string "“A town that can't be shaded any hue.”$"
+	.string "“A town that can't be shaded.”$"
 
 LittlerootTown_Text_ProfBirchsLab:
 	.string "PROF. BIRCH'S POKéMON LAB$"

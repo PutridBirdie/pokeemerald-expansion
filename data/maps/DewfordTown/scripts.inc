@@ -11,6 +11,9 @@ DewfordTown_MapScripts::
 @ ALL player input, soft-locking the game on map entry.)
 DewfordTown_OnLoad::
 	setvar VAR_TEMP_3, 0
+	@ Immersion: VAR_TEMP_4 is the fisherman's per-visit
+	@ "talked once" flag (second talk shows gossip).
+	setvar VAR_TEMP_4, 0
 	end
 
 DewfordTown_OnFrame:
@@ -69,6 +72,10 @@ DewfordTown_EventScript_SailBackToPetalburg::
 	end
 
 DewfordTown_EventScript_Woman::
+	@ Immersion: the town talks about what happened.
+	@ Break-in news outranks the badge news.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, DewfordTown_EventScript_WomanBreakIn
+	goto_if_set FLAG_BADGE02_GET, DewfordTown_EventScript_WomanBadge
 	msgbox DewfordTown_Text_TinyIslandCommunity, MSGBOX_NPC
 	end
 
@@ -87,7 +94,7 @@ DewfordTown_EventScript_HallSign::
 DewfordTown_EventScript_OldRodFisherman::
 	lock
 	faceplayer
-	goto_if_set FLAG_RECEIVED_OLD_ROD, DewfordTown_EventScript_HowsFishing
+	goto_if_set FLAG_RECEIVED_OLD_ROD, DewfordTown_EventScript_FishermanPostRod
 	msgbox DewfordTown_Text_GettingItchToFish, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, DewfordTown_EventScript_GiveOldRod
 	goto_if_eq VAR_RESULT, NO, DewfordTown_EventScript_NotGettingItchToFish
@@ -1008,6 +1015,8 @@ DewfordTown_EventScript_GauntletNoRoom::
 	end
 
 DewfordTown_EventScript_GauntletDone::
+	@ Immersion: after the break-in, MARINA talks about it.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, DewfordTown_EventScript_GauntletDoneBreakIn
 	msgbox DewfordTown_Text_GauntletDone, MSGBOX_DEFAULT
 	release
 	end
@@ -1142,6 +1151,8 @@ DewfordTown_EventScript_LedgerNoRoom::
 	end
 
 DewfordTown_EventScript_LedgerDone::
+	@ Immersion: after the break-in, HAL connects the dots.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, DewfordTown_EventScript_LedgerDoneBreakIn
 	msgbox DewfordTown_Text_LedgerDone, MSGBOX_DEFAULT
 	release
 	end
@@ -1152,6 +1163,8 @@ DewfordTown_EventScript_Sailor::
 	lock
 	faceplayer
 	goto_if_eq VAR_DEWFORD_LEDGER_QUEST, 1, DewfordTown_EventScript_SailorLead
+	@ Immersion: JOE's flavour line changes after the break-in.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, DewfordTown_EventScript_SailorBreakIn
 	msgbox DewfordTown_Text_SailorFlavour, MSGBOX_DEFAULT
 	release
 	end
@@ -1272,6 +1285,8 @@ DewfordTown_EventScript_LoadNoRoom::
 	end
 
 DewfordTown_EventScript_LoadDone::
+	@ Immersion: after the break-in, SAM talks about it.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, DewfordTown_EventScript_LoadDoneBreakIn
 	msgbox DewfordTown_Text_LoadDone, MSGBOX_DEFAULT
 	release
 	end
@@ -1482,3 +1497,155 @@ DewfordTown_Text_LoadNoRoom:
 DewfordTown_Text_LoadDone:
 	.string "That winch still remembers\n"
 	.string "the weight of your POKéMON!$"
+
+@ =====================================================================
+@ DEWFORD IMMERSION (flavour only - no quest logic touched)
+@ New branches above jump here. Every new line follows the
+@ Organic Dialogue Guide: 1 idea per box, 1-2 sentences,
+@ max 2 lines per page (\p after every 2 lines), no em dashes.
+@ Rival lines have BOTH gender variants via checkplayergender.
+@ =====================================================================
+
+@ --- Woman: reacts to the badge, then to the break-in news ---
+DewfordTown_EventScript_WomanBadge::
+	msgbox DewfordTown_Text_WomanBadge, MSGBOX_NPC
+	end
+
+DewfordTown_EventScript_WomanBreakIn::
+	msgbox DewfordTown_Text_WomanBreakIn, MSGBOX_NPC
+	end
+
+@ --- Fisherman: second talk in a visit is gossip, not advice ---
+@ Talk 1 sets VAR_TEMP_4 to 1 and shows the fishing advice.
+@ Talk 2 shows gossip, then sets it to 2. Talk 3+ is advice.
+@ (VAR_TEMP_4 is reset on map entry in DewfordTown_OnLoad.)
+DewfordTown_EventScript_FishermanPostRod::
+	goto_if_eq VAR_TEMP_4, 1, DewfordTown_EventScript_FishermanSecondTalk
+	goto_if_eq VAR_TEMP_4, 2, DewfordTown_EventScript_HowsFishing
+	setvar VAR_TEMP_4, 1
+	goto DewfordTown_EventScript_HowsFishing
+
+DewfordTown_EventScript_FishermanSecondTalk::
+	setvar VAR_TEMP_4, 2
+	goto_if_set FLAG_MAY_BREAKIN_DONE, DewfordTown_EventScript_FishermanBreakInGossip
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, DewfordTown_EventScript_FishermanGossipMay
+	call_if_eq VAR_RESULT, FEMALE, DewfordTown_EventScript_FishermanGossipBrendan
+	release
+	end
+
+DewfordTown_EventScript_FishermanGossipMay::
+	msgbox DewfordTown_Text_FishermanGossipMay, MSGBOX_DEFAULT
+	return
+
+DewfordTown_EventScript_FishermanGossipBrendan::
+	msgbox DewfordTown_Text_FishermanGossipBrendan, MSGBOX_DEFAULT
+	return
+
+DewfordTown_EventScript_FishermanBreakInGossip::
+	msgbox DewfordTown_Text_FishermanBreakInGossip, MSGBOX_DEFAULT
+	release
+	end
+
+@ --- Quest-giver done-lines, break-in variants (quest already done) ---
+DewfordTown_EventScript_GauntletDoneBreakIn::
+	msgbox DewfordTown_Text_GauntletDoneBreakIn, MSGBOX_DEFAULT
+	release
+	end
+
+DewfordTown_EventScript_LedgerDoneBreakIn::
+	msgbox DewfordTown_Text_LedgerDoneBreakIn, MSGBOX_DEFAULT
+	release
+	end
+
+DewfordTown_EventScript_LoadDoneBreakIn::
+	msgbox DewfordTown_Text_LoadDoneBreakIn, MSGBOX_DEFAULT
+	release
+	end
+
+DewfordTown_EventScript_SailorBreakIn::
+	msgbox DewfordTown_Text_SailorBreakIn, MSGBOX_DEFAULT
+	release
+	end
+
+@ --- Readable objects: ferry timetable board, catch chalkboard ---
+DewfordTown_EventScript_FerryBoard::
+	msgbox DewfordTown_Text_FerryBoard, MSGBOX_SIGN
+	end
+
+DewfordTown_EventScript_CatchBoard::
+	msgbox DewfordTown_Text_CatchBoard, MSGBOX_SIGN
+	end
+
+@ =====================================================================
+@ DEWFORD IMMERSION TEXTS
+@ =====================================================================
+
+DewfordTown_Text_WomanBadge:
+	.string "You beat BRAWLY? The whole\n"
+	.string "island is talking about it!\p"
+	.string "We don't get many winners\n"
+	.string "out here. Enjoy it!$"
+
+DewfordTown_Text_WomanBreakIn:
+	.string "Did you hear? Someone broke\n"
+	.string "into PROF. BIRCH's lab!\p"
+	.string "The ferry brought the news.\n"
+	.string "Nothing feels safe now.$"
+
+DewfordTown_Text_FishermanGossipMay:
+	.string "Heard of a kid who hatches\n"
+	.string "eggs like I catch fish?\p"
+	.string "They say she's the best\n"
+	.string "there is. Never seen her.$"
+
+DewfordTown_Text_FishermanGossipBrendan:
+	.string "Heard of a kid who hatches\n"
+	.string "eggs like I catch fish?\p"
+	.string "They say he's the best\n"
+	.string "there is. Never seen him.$"
+
+DewfordTown_Text_FishermanBreakInGossip:
+	.string "Some kid broke into\n"
+	.string "PROF. BIRCH's lab, they say.\p"
+	.string "Came in by ferry, left\n"
+	.string "by ferry. Nobody saw a thing.$"
+
+DewfordTown_Text_GauntletDoneBreakIn:
+	.string "The beach is quiet since\n"
+	.string "the lab break-in.\p"
+	.string "Even the waves sound\n"
+	.string "nervous. Stay sharp, champ.$"
+
+DewfordTown_Text_LedgerDoneBreakIn:
+	.string "A break-in at the lab, and\n"
+	.string "a night boat that takes no names.\p"
+	.string "I don't like it. Not one bit.$"
+
+DewfordTown_Text_LoadDoneBreakIn:
+	.string "Heard about the lab?\n"
+	.string "Someone broke in at night.\p"
+	.string "Night boats, break-ins...\n"
+	.string "I don't like where this goes.$"
+
+DewfordTown_Text_SailorBreakIn:
+	.string "That night boat? It sailed\n"
+	.string "the night the lab got hit.\p"
+	.string "Coincidence? I don't\n"
+	.string "like coincidences.$"
+
+DewfordTown_Text_FerryBoard:
+	.string "FERRY TIMETABLE\n"
+	.string "PETALBURG: dawn, noon.\p"
+	.string "SLATEPORT: dusk.\n"
+	.string "NIGHT SAILINGS: none.\p"
+	.string "Scribbled below: “Then whose\n"
+	.string "boat was that?”$"
+
+DewfordTown_Text_CatchBoard:
+	.string "TODAY'S CATCH:\n"
+	.string "WINGULL, WINGULL, WINGULL.\p"
+	.string "P.S. If you find an EGG in\n"
+	.string "your net, put it back.\p"
+	.string "Last one hatched on the boat.\n"
+	.string "We still talk about it.$"

@@ -83,7 +83,16 @@ RustboroCity_Mart_EventScript_PokefanF::
 	end
 
 RustboroCity_Mart_EventScript_Boy::
-	msgbox RustboroCity_Mart_Text_ShouldBuySuperPotionsInstead, MSGBOX_NPC
+	lock
+	faceplayer
+	goto_if_set FLAG_BADGE01_GET, RustboroCity_Mart_EventScript_BoyEggs
+	msgbox RustboroCity_Mart_Text_ShouldBuySuperPotionsInstead, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_Mart_EventScript_BoyEggs::
+	msgbox RustboroCity_Mart_Text_BoyEggs, MSGBOX_DEFAULT
+	release
 	end
 
 RustboroCity_Mart_EventScript_BugCatcher::
@@ -101,6 +110,13 @@ RustboroCity_Mart_Text_ShouldBuySuperPotionsInstead:
 	.string "It has a lot of HP now.\p"
 	.string "I should buy SUPER POTIONS for it\n"
 	.string "instead of ordinary POTIONS.$"
+
+@ Immersion text (5 Dec 2026). Text audit: every page at most
+@ 2 lines, every line at most 34 chars, \p after every 2 lines,
+@ no em dashes in any .string block.
+RustboroCity_Mart_Text_BoyEggs:
+	.string "The clerk sells EGGS now!\p"
+	.string "They're labelled by what hatches!$"
 
 RustboroCity_Mart_Text_GettingEscapeRopeJustInCase:
 	.string "I'm getting an ESCAPE ROPE just in\n"

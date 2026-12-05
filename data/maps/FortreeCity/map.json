@@ -116,6 +116,160 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "FortreeCity_EventScript_Kecleon",
       "flag": "FLAG_HIDE_FORTREE_CITY_KECLEON"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_GARDENER",
+      "graphics_id": "OBJ_EVENT_GFX_MAN_4",
+      "x": 20,
+      "y": 4,
+      "elevation": 4,
+      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_Gardener",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_HIDEOUT_KID",
+      "graphics_id": "OBJ_EVENT_GFX_BOY_2",
+      "x": 12,
+      "y": 18,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_HideoutKid",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_LEDGER_KEEPER",
+      "graphics_id": "OBJ_EVENT_GFX_MAN_3",
+      "x": 19,
+      "y": 11,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_LedgerKeeper",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_LEDGER_MARO",
+      "graphics_id": "OBJ_EVENT_GFX_OLD_MAN",
+      "x": 33,
+      "y": 3,
+      "elevation": 4,
+      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_LedgerMaro",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_LEDGER_LENA",
+      "graphics_id": "OBJ_EVENT_GFX_WOMAN_2",
+      "x": 7,
+      "y": 16,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_LedgerLena",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_LEDGER_PIP",
+      "graphics_id": "OBJ_EVENT_GFX_YOUNGSTER",
+      "x": 10,
+      "y": 17,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_LedgerPip",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_BIRDWATCHER",
+      "graphics_id": "OBJ_EVENT_GFX_CAMPER",
+      "x": 32,
+      "y": 17,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_Birdwatcher",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_FAKE_EGG",
+      "graphics_id": "OBJ_EVENT_GFX_QUEST_NEST",
+      "x": 36,
+      "y": 17,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_FakeEgg",
+      "flag": "FLAG_HIDE_FORTREE_FAKE_EGG"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_NEST_THIEF",
+      "graphics_id": "OBJ_EVENT_GFX_HIKER",
+      "x": 37,
+      "y": 17,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_LEFT",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_NestThief",
+      "flag": "FLAG_HIDE_FORTREE_NEST_THIEF"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_ROPE",
+      "graphics_id": "OBJ_EVENT_GFX_ITEM_BALL",
+      "x": 6,
+      "y": 17,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_RopePickup",
+      "flag": "FLAG_HIDE_FORTREE_ROPE"
+    },
+    {
+      "local_id": "LOCALID_FORTREE_PEST_KID",
+      "graphics_id": "OBJ_EVENT_GFX_BUG_CATCHER",
+      "x": 22,
+      "y": 4,
+      "elevation": 4,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "FortreeCity_EventScript_PestKid",
+      "flag": "FLAG_HIDE_FORTREE_PEST_KID"
     }
   ],
   "warp_events": [
@@ -183,7 +337,26 @@
       "dest_warp_id": "0"
     }
   ],
-  "coord_events": [],
+  "coord_events": [
+    {
+      "type": "trigger",
+      "x": 34,
+      "y": 17,
+      "elevation": 3,
+      "var": "VAR_FORTREE_THIEF_QUEST",
+      "var_value": "1",
+      "script": "FortreeCity_EventScript_ThiefTrap"
+    },
+    {
+      "type": "trigger",
+      "x": 35,
+      "y": 17,
+      "elevation": 3,
+      "var": "VAR_FORTREE_THIEF_QUEST",
+      "var_value": "1",
+      "script": "FortreeCity_EventScript_ThiefTrap"
+    }
+  ],
   "bg_events": [
     {
       "type": "sign",

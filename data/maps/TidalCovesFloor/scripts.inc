@@ -978,7 +978,32 @@ TidalCovesFloor_EventScript_StairsBlocked::
 
 TidalCovesFloor_EventScript_Sign::
 	buffernumberstring STR_VAR_1, VAR_COVES_FLOOR
+	@ Immersion: the sign reads differently as the
+	@ player descends - one short flavour page per
+	@ trainer band (1-5, 6-10, 11-15, 16-20, 21-25).
+	@ The floor number stays on the first page.
+	@ No mechanic change: same sign, same script slot.
+	goto_if_lt VAR_COVES_FLOOR, 6, TidalCovesFloor_EventScript_SignBand1
+	goto_if_lt VAR_COVES_FLOOR, 11, TidalCovesFloor_EventScript_SignBand2
+	goto_if_lt VAR_COVES_FLOOR, 16, TidalCovesFloor_EventScript_SignBand3
+	goto_if_lt VAR_COVES_FLOOR, 21, TidalCovesFloor_EventScript_SignBand4
+	msgbox TidalCovesFloor_Text_SignBand5, MSGBOX_SIGN
+	end
+
+TidalCovesFloor_EventScript_SignBand1::
 	msgbox TidalCovesFloor_Text_Sign, MSGBOX_SIGN
+	end
+
+TidalCovesFloor_EventScript_SignBand2::
+	msgbox TidalCovesFloor_Text_SignBand2, MSGBOX_SIGN
+	end
+
+TidalCovesFloor_EventScript_SignBand3::
+	msgbox TidalCovesFloor_Text_SignBand3, MSGBOX_SIGN
+	end
+
+TidalCovesFloor_EventScript_SignBand4::
+	msgbox TidalCovesFloor_Text_SignBand4, MSGBOX_SIGN
 	end
 
 TidalCovesFloor_Text_HealOffer:
@@ -1025,7 +1050,27 @@ TidalCovesFloor_Text_Top:
 	.string "You reached the top\n"
 	.string "of the cove dungeon!$"
 TidalCovesFloor_Text_Sign:
-	.string "TIDAL COVES - FLOOR {STR_VAR_1} / 25$"
+	.string "TIDAL COVES - FLOOR {STR_VAR_1} / 25\p"
+	.string "Water drips somewhere below.$"
+
+@ --- Immersion: deeper-floor sign pages ---
+TidalCovesFloor_Text_SignBand2:
+	.string "TIDAL COVES - FLOOR {STR_VAR_1} / 25\p"
+	.string "The walls weep salt.$"
+
+TidalCovesFloor_Text_SignBand3:
+	.string "TIDAL COVES - FLOOR {STR_VAR_1} / 25\p"
+	.string "You hear the sea,\n"
+	.string "though the sea is far away.$"
+
+TidalCovesFloor_Text_SignBand4:
+	.string "TIDAL COVES - FLOOR {STR_VAR_1} / 25\p"
+	.string "Pools ripple with no wind.$"
+
+TidalCovesFloor_Text_SignBand5:
+	.string "TIDAL COVES - FLOOR {STR_VAR_1} / 25\p"
+	.string "The dark water is still.\n"
+	.string "Something watches from it.$"
 TidalCovesFloor_Text_Trainer01Intro:
 	.string "The tide is rising!\n"
 	.string "Let's battle!$"

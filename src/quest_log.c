@@ -359,6 +359,450 @@ static const struct QuestLogEntry sQuestLogEntries[] =
         .doneText = COMPOUND_STRING("DONE"),
         .progressKind = QUEST_PROGRESS_NONE,
     },
+    // Slateport main story: the Market Haggle (VAR_SLATEPORT_HAGGLE_QUEST:
+    // 0 not offered, 1 round 1 done, 2 one witness, 3 two witnesses,
+    // 4 three witnesses, 5 confronted, 6 nephew beaten, 7 done).
+    {
+        .name = COMPOUND_STRING("The Market Haggle"),
+        .stateVar = VAR_SLATEPORT_HAGGLE_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 7,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Slateport main story: the Museum Night Watch
+    // (VAR_SLATEPORT_WATCH_QUEST: 0 not offered, 1 stakeout done,
+    // 2 sailor lead, 3 feather identified, 4 reported, 5 done).
+    {
+        .name = COMPOUND_STRING("The Museum Night Watch"),
+        .stateVar = VAR_SLATEPORT_WATCH_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Mauville main story: the Game Corner Bet (VAR_MAUVILLE_WAGER_QUEST:
+    // 0 not offered, 1 bet placed, 2 won clean, 3 lost bet,
+    // 4 Rollo beaten, 5 reported, 6 done).
+    {
+        .name = COMPOUND_STRING("The Game Corner Bet"),
+        .stateVar = VAR_MAUVILLE_WAGER_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 6,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Mauville main story: the Bike Shop Rush (VAR_MAUVILLE_RACE_QUEST:
+    // 0 not offered, 1 race 1 done, 2 race 2 done, 3 Axel beaten,
+    // 4 Dash beaten, 5 reported, 6 ready to hand in, 7 prize taken,
+    // 8 done).
+    {
+        .name = COMPOUND_STRING("The Bike Shop Rush"),
+        .stateVar = VAR_MAUVILLE_RACE_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 8,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Mauville main story: the New Machine (VAR_MAUVILLE_MACHINE_QUEST:
+    // 0 not offered (locked before the Wattson badge), 1 eavesdropped,
+    // 2 reported, 3 watched them leave, 4 docket read,
+    // 5 hand-in ready, 6 done).
+    {
+        .name = COMPOUND_STRING("The New Machine"),
+        .stateVar = VAR_MAUVILLE_MACHINE_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 6,
+        .lockedText = COMPOUND_STRING("Beat Wattson first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Mauville main story: the Power Drain (VAR_MAUVILLE_POWER_QUEST:
+    // 0 not offered (locked before the Wattson badge), 1 surveying,
+    // 2 one substation, 3 two substations, 4 three substations,
+    // 5 four substations, 6 listened at door, 7 reported, 8 done).
+    {
+        .name = COMPOUND_STRING("The Power Drain"),
+        .stateVar = VAR_MAUVILLE_POWER_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 8,
+        .lockedText = COMPOUND_STRING("Beat Wattson first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Lavaridge main story: the Hot Spring Nurse
+    // (VAR_LAVARIDGE_NURSE_QUEST: 0 not offered, 1 active,
+    // 2 Slugma healed, 3 Torkoal beaten, 4 done,
+    // 5 done + gossip told).
+    {
+        .name = COMPOUND_STRING("The Hot Spring Nurse"),
+        .stateVar = VAR_LAVARIDGE_NURSE_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Lavaridge main story: the Volcano Trail (VAR_LAVARIDGE_TRAIL_QUEST:
+    // 0 not offered, 1 active, 2 first prints, 3 second prints,
+    // 4 third prints, 5 dropped bottle, 6 hiker found,
+    // 7 pack recovered, 8 done).
+    {
+        .name = COMPOUND_STRING("The Volcano Trail"),
+        .stateVar = VAR_LAVARIDGE_TRAIL_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 8,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Lavaridge main story: the Coal Buyer (VAR_LAVARIDGE_COAL_QUEST:
+    // 0 not offered (locked before the Flannery badge), 1 holding coal,
+    // 2 holding flint, 3 holding charm, 4 paid, 5 done).
+    {
+        .name = COMPOUND_STRING("The Coal Buyer"),
+        .stateVar = VAR_LAVARIDGE_COAL_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Beat Flannery first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Lavaridge main story: the Old Furnace (VAR_LAVARIDGE_FURNACE_QUEST:
+    // 0 not offered (locked before the Flannery badge), 1 active,
+    // 2 crate seen, 3 reported, 4 Houndoom beaten, 5 done).
+    {
+        .name = COMPOUND_STRING("The Old Furnace"),
+        .stateVar = VAR_LAVARIDGE_FURNACE_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Beat Flannery first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Petalburg main story: the Gym Kid (VAR_PETALBURG_ESCORT_QUEST:
+    // 0 not offered, 1 active, 2 Timmy beaten, 3 done).
+    {
+        .name = COMPOUND_STRING("The Gym Kid"),
+        .stateVar = VAR_PETALBURG_ESCORT_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 3,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Petalburg main story: the Fisherman's Catch
+    // (VAR_PETALBURG_FISHING_QUEST: 0 not offered, 1 active,
+    // 2 Goldeen caught, 3 Gus beaten, 4 done).
+    {
+        .name = COMPOUND_STRING("The Fisherman's Catch"),
+        .stateVar = VAR_PETALBURG_FISHING_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Petalburg main story: the School Visit (VAR_PETALBURG_SCHOOL_QUEST:
+    // 0 not offered (locked before the Norman badge), 1 active,
+    // 2 showcased, 3 demo won, 4 done).
+    {
+        .name = COMPOUND_STRING("The School Visit"),
+        .stateVar = VAR_PETALBURG_SCHOOL_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Beat Norman first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Petalburg main story: the Woods Path (VAR_PETALBURG_WOODS_QUEST:
+    // 0 not offered (locked before the Norman badge), 1 active,
+    // 2 lured, 3 thief beaten, 4 done).
+    {
+        .name = COMPOUND_STRING("The Woods Path"),
+        .stateVar = VAR_PETALBURG_WOODS_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Beat Norman first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Verdanturf main story: the Windmill Dispute
+    // (VAR_VERDANTURF_WINDMILL_QUEST: 0 not offered, 1 active,
+    // 2 both sides heard, 3 Rusty beaten, 4 lever recovered,
+    // 5 verdict given, 6 done, 7 done one-sided, 8 done one-sided).
+    {
+        .name = COMPOUND_STRING("The Windmill Dispute"),
+        .stateVar = VAR_VERDANTURF_WINDMILL_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 6,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Verdanturf main story: the Contest Judge
+    // (VAR_VERDANTURF_JUDGE_QUEST: 0 not offered, 1 active,
+    // 2 met all three, 3 round 1 done, 4 round 2 done,
+    // 5 round 3 done, 6 presentations done, 7 winner picked,
+    // 8 done right pick, 9 done wrong pick).
+    {
+        .name = COMPOUND_STRING("The Contest Judge"),
+        .stateVar = VAR_VERDANTURF_JUDGE_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 8,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Fallarbor main story: the Ash Dig (VAR_FALLARBOR_DIG_QUEST:
+    // 0 not offered, 1 active, 2 first fossil dug, 3 deep spot found,
+    // 4 Numel beaten, 5 done).
+    {
+        .name = COMPOUND_STRING("The Ash Dig"),
+        .stateVar = VAR_FALLARBOR_DIG_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Fallarbor main story: the Meteor Count (VAR_FALLARBOR_METEOR_QUEST:
+    // 0 not offered, 1 active, 2 counted, 3 mismatch found, 4 done).
+    // Progress shows meteor bits found (VAR_FALLARBOR_METEOR_COUNT / 5).
+    {
+        .name = COMPOUND_STRING("The Meteor Count"),
+        .stateVar = VAR_FALLARBOR_METEOR_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_VAR,
+        .progressId = VAR_FALLARBOR_METEOR_COUNT,
+        .progressTarget = 5,
+    },
+    // Fortree main story: the Rooftop Garden (VAR_FORTREE_GARDEN_QUEST:
+    // 0 not offered, 1 planted, 2 has can, 3 watered,
+    // 4 pest out, 5 pest beaten, 6 done).
+    {
+        .name = COMPOUND_STRING("The Rooftop Garden"),
+        .stateVar = VAR_FORTREE_GARDEN_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 6,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Fortree main story: the Treehouse Hideout
+    // (VAR_FORTREE_HIDEOUT_QUEST: 0 not offered, 1 active,
+    // 2 found 1, 3 found 2, 4 done).
+    {
+        .name = COMPOUND_STRING("The Treehouse Hideout"),
+        .stateVar = VAR_FORTREE_HIDEOUT_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Fortree main story: the Treehouse Ledger
+    // (VAR_FORTREE_LEDGER_QUEST: 0 not offered (locked before the
+    // Winona badge), 1 active, 2 all three asked, 3 Pip confronted,
+    // 4 rope found, 5 done).
+    {
+        .name = COMPOUND_STRING("The Treehouse Ledger"),
+        .stateVar = VAR_FORTREE_LEDGER_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Beat Winona first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Fortree main story: the Nest Thief (VAR_FORTREE_THIEF_QUEST:
+    // 0 not offered (locked before the Winona badge), 1 fake egg
+    // planted, 2 thief beaten, 3 done).
+    {
+        .name = COMPOUND_STRING("The Nest Thief"),
+        .stateVar = VAR_FORTREE_THIEF_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 3,
+        .lockedText = COMPOUND_STRING("Beat Winona first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Lilycove main story: the Art Auction (VAR_LILYCOVE_AUCTION_QUEST:
+    // 0 not offered, 1 accepted, 2 painting verified, 3 bid won,
+    // 4 Sterling beaten, 5 done).
+    {
+        .name = COMPOUND_STRING("The Art Auction"),
+        .stateVar = VAR_LILYCOVE_AUCTION_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Lilycove main story: the Museum Donation
+    // (VAR_LILYCOVE_DONATION_QUEST: 0 not offered, 1 active, 2 done).
+    {
+        .name = COMPOUND_STRING("The Museum Donation"),
+        .stateVar = VAR_LILYCOVE_DONATION_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Mossdeep main story: the Space Centre Tour
+    // (VAR_MOSSDEEP_TOUR_QUEST: 0 not offered, 1 active,
+    // 2 one stop, 3 two stops, 4 three stops, 5 four stops,
+    // 6 guide beaten, 7 done).
+    {
+        .name = COMPOUND_STRING("The Space Centre Tour"),
+        .stateVar = VAR_MOSSDEEP_TOUR_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 7,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Mossdeep main story: the Mind Reader (VAR_MOSSDEEP_MIND_QUEST:
+    // 0 not offered, 1 active, 2 first round done, 3 done).
+    {
+        .name = COMPOUND_STRING("The Mind Reader"),
+        .stateVar = VAR_MOSSDEEP_MIND_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 3,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Mossdeep main story: the White Rock (VAR_MOSSDEEP_ROCK_QUEST:
+    // 0 not offered (locked before the Tate and Liza badge), 1 active,
+    // 2 tribute given, 3 carving seen, 4 done).
+    {
+        .name = COMPOUND_STRING("The White Rock"),
+        .stateVar = VAR_MOSSDEEP_ROCK_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Beat Tate and Liza first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Mossdeep main story: the Restricted Floor
+    // (VAR_MOSSDEEP_FLOOR_QUEST: 0 not offered (locked before the
+    // Tate and Liza badge), 1 active, 2 manifest read,
+    // 3 agent beaten, 4 reported, 5 done).
+    {
+        .name = COMPOUND_STRING("The Restricted Floor"),
+        .stateVar = VAR_MOSSDEEP_FLOOR_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Beat Tate and Liza first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Sootopolis main story: the Dive (VAR_SOOTOPOLIS_DIVE_QUEST:
+    // 0 not offered, 1 searching, 2 one spot, 3 two spots,
+    // 4 ring found, 5 done). Gated on the post-Rayquaza city state,
+    // not a badge.
+    {
+        .name = COMPOUND_STRING("The Dive"),
+        .stateVar = VAR_SOOTOPOLIS_DIVE_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Sootopolis main story: the Bake-Off (VAR_SOOTOPOLIS_BAKE_QUEST:
+    // 0 not offered, 1 gathering, 2 dish cooked, 3 Bruno beaten,
+    // 4 done). Gated on the post-Rayquaza city state, not a badge.
+    {
+        .name = COMPOUND_STRING("The Bake-Off"),
+        .stateVar = VAR_SOOTOPOLIS_BAKE_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Sootopolis main story: the Young Diver
+    // (VAR_SOOTOPOLIS_SPONSOR_QUEST: 0 not offered (locked before the
+    // Wallace badge), 1 active, 2 egg given, 3 hatched, 4 done).
+    {
+        .name = COMPOUND_STRING("The Young Diver"),
+        .stateVar = VAR_SOOTOPOLIS_SPONSOR_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 4,
+        .lockedText = COMPOUND_STRING("Beat Wallace first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Sootopolis main story: the Cave Watcher
+    // (VAR_SOOTOPOLIS_WATCHER_QUEST: 0 not offered (locked before the
+    // Wallace badge), 1 active, 2 cave asked, 3 pocket asked,
+    // 4 cracked, 5 grunt beaten, 6 done).
+    {
+        .name = COMPOUND_STRING("The Cave Watcher"),
+        .stateVar = VAR_SOOTOPOLIS_WATCHER_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 6,
+        .lockedText = COMPOUND_STRING("Beat Wallace first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Pacifidlog main story: the Drifting Bottle
+    // (VAR_PACIFIDLOG_BOTTLE_QUEST: 0 not offered, 1 reply written,
+    // 2 done).
+    {
+        .name = COMPOUND_STRING("The Drifting Bottle"),
+        .stateVar = VAR_PACIFIDLOG_BOTTLE_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Pacifidlog main story: the Beached Wailmer
+    // (VAR_PACIFIDLOG_WAILMER_QUEST: 0 not offered, 1 active,
+    // 2 coaxed, 3 done).
+    {
+        .name = COMPOUND_STRING("The Beached Wailmer"),
+        .stateVar = VAR_PACIFIDLOG_WAILMER_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 3,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Ever Grande main story: the Veteran's Trial
+    // (VAR_EVERGRANDE_TRIAL_QUEST: 0 not offered (locked before the
+    // Wallace badge), 1 active, 2 done).
+    {
+        .name = COMPOUND_STRING("The Veteran's Trial"),
+        .stateVar = VAR_EVERGRANDE_TRIAL_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Beat Wallace first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Ever Grande main story: the Guest Book
+    // (VAR_EVERGRANDE_GUESTBOOK_QUEST: 0 not offered (locked before
+    // the Wallace badge), 1 active, 2 done).
+    {
+        .name = COMPOUND_STRING("The Guest Book"),
+        .stateVar = VAR_EVERGRANDE_GUESTBOOK_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Beat Wallace first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
 };
 
 #define QUEST_LOG_COUNT (ARRAY_COUNT(sQuestLogEntries))

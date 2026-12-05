@@ -26,6 +26,13 @@ TidalCoves_MapScripts::
 TidalCoves_OnLoad::
 	setvar VAR_TEMP_3, 0
 	setvar VAR_TEMP_4, 0
+	@ Immersion scratch: VAR_TEMP_1 tracks whether the
+	@ beachgoer has been talked to once this visit
+	@ (second talk shows her follow-up line). Temp
+	@ vars are cleared on map load anyway; reset here
+	@ to match the marker vars above. (VAR_TEMP_2 is
+	@ the fisher's party slot - do not use it here.)
+	setvar VAR_TEMP_1, 0
 	end
 
 TidalCoves_OnFrame:
@@ -330,9 +337,35 @@ TidalCoves_Text_QuestNoRoom::
 TidalCoves_EventScript_Beachgoer::
 	lock
 	faceplayer
+	@ Immersion: talk to her twice in one visit and she
+	@ adds a detail - the tide brings in an empty
+	@ eggshell. A trace of the missing eggs, not a name.
+	@ Then the break-in flip (newest event), then the
+	@ boss flip, then the default. No quest logic here.
+	goto_if_eq VAR_TEMP_1, 1, TidalCoves_EventScript_BeachgoerSecond
+	setvar VAR_TEMP_1, 1
+	goto_if_set FLAG_MAY_BREAKIN_DONE, TidalCoves_EventScript_BeachgoerAfterBreakin
 	goto_if_set FLAG_COVES_BOSS_BEATEN, TidalCoves_EventScript_BeachgoerAfter
 	msgbox TidalCoves_Text_BeachgoerBefore, MSGBOX_DEFAULT
 	release
+	end
+
+TidalCoves_EventScript_BeachgoerSecond::
+	msgbox TidalCoves_Text_BeachgoerSecond, MSGBOX_DEFAULT
+	release
+	end
+
+TidalCoves_EventScript_BeachgoerAfterBreakin::
+	msgbox TidalCoves_Text_BeachgoerAfterBreakin, MSGBOX_DEFAULT
+	release
+	end
+
+@ Immersion: a bottle washed up on the south sand, with
+@ a note inside about the FEEBAS. Lore through
+@ exploration: the cove's legend, for players who look.
+@ No quest change - the fisher's quest is untouched.
+TidalCoves_EventScript_Bottle::
+	msgbox TidalCoves_Text_Bottle, MSGBOX_SIGN
 	end
 
 TidalCoves_EventScript_BeachgoerAfter::
@@ -347,6 +380,21 @@ TidalCoves_Text_BeachgoerBefore::
 TidalCoves_Text_BeachgoerAfter::
 	.string "The big GYARADOS is gone!\n"
 	.string "The cove feels calm again.$"
+
+@ --- Immersion ---
+TidalCoves_Text_BeachgoerSecond:
+	.string "The tide brings in strange things.\n"
+	.string "Bottles. Boots. Once, an eggshell.$"
+
+TidalCoves_Text_BeachgoerAfterBreakin:
+	.string "They broke into the LAB!\n"
+	.string "Took an egg from Littleroot.$"
+
+TidalCoves_Text_Bottle:
+	.string "A bottle, washed up on the sand.\n"
+	.string "Inside, a note:\p"
+	.string "'The FEEBAS is real.\n"
+	.string "Tell no one.'$"
 
 @ Aqua/Magma first-entry cutscene (Route102 pattern): plays automatically
 @ when the player steps onto (10,18) or (11,18) just inside either

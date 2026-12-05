@@ -6,6 +6,12 @@ MossdeepCity_SpaceCenter_2F_MapScripts::
 MossdeepCity_SpaceCenter_2F_OnTransition:
 	call_if_eq VAR_MOSSDEEP_CITY_STATE, 2, MossdeepCity_SpaceCenter_2F_EventScript_MoveCivilians
 	call_if_eq VAR_MOSSDEEP_SPACE_CENTER_STATE, 2, MossdeepCity_SpaceCenter_2F_EventScript_MoveDefeatedGrunts
+	goto_if_eq VAR_MOSSDEEP_FLOOR_QUEST, 3, MossdeepCity_SpaceCenter_2F_EventScript_ShowFloorAgent
+	setflag FLAG_HIDE_MOSSDEEP_FLOOR_AGENT
+	end
+
+MossdeepCity_SpaceCenter_2F_EventScript_ShowFloorAgent::
+	clearflag FLAG_HIDE_MOSSDEEP_FLOOR_AGENT
 	end
 
 MossdeepCity_SpaceCenter_2F_EventScript_MoveCivilians::
@@ -488,3 +494,88 @@ MossdeepCity_SpaceCenter_2F_Text_StevenThankYouComeSeeMeAtHome:
 	.string "after this.\p"
 	.string "Oh, yes, I don't live in RUSTBORO CITY.\n"
 	.string "I live right here on this island.$"
+
+@ ---------------------------------------------------------------------------
+@ MOSSDEEP STORY QUEST 4 - The Restricted Floor, manifest scene.
+@ Coord triggers on the roped-off crate corner (14,3), (14,4),
+@ (15,3), (15,4) fire only while VAR_MOSSDEEP_FLOOR_QUEST == 2
+@ (cleared by the guard). The state is set to 3 first so the
+@ scene can never re-fire. No name on the manifest. Only the
+@ symbol: a moon swallowing the sun.
+@ ---------------------------------------------------------------------------
+MossdeepCity_SpaceCenter_2F_EventScript_Manifest::
+	lockall
+	setvar VAR_MOSSDEEP_FLOOR_QUEST, 3
+	playse SE_PIN
+	applymovement LOCALID_PLAYER, Common_Movement_ExclamationMark
+	waitmovement 0
+	delay 20
+	msgbox MossdeepCity_SpaceCenter_2F_Text_ManifestCrates, MSGBOX_DEFAULT
+	msgbox MossdeepCity_SpaceCenter_2F_Text_ManifestList, MSGBOX_DEFAULT
+	msgbox MossdeepCity_SpaceCenter_2F_Text_ManifestSymbol, MSGBOX_DEFAULT
+	addobject LOCALID_MOSSDEEP_FLOOR_AGENT
+	playse SE_PIN
+	applymovement LOCALID_PLAYER, Common_Movement_ExclamationMark
+	waitmovement 0
+	msgbox MossdeepCity_SpaceCenter_2F_Text_ManifestFootsteps, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ Quest 4 - the buyer's agent. He appears the moment the
+@ manifest is read (addobject in the scene above, plus the
+@ OnTransition safety net). The player starts the battle by
+@ talking to him, so a plain trainerbattle_single is correct.
+@ After his defeat he slips away south and is hidden again.
+MossdeepCity_SpaceCenter_2F_EventScript_FloorAgent::
+	lock
+	faceplayer
+	trainerbattle_single TRAINER_MOSSDEEP_FLOOR_AGENT, MossdeepCity_SpaceCenter_2F_Text_AgentIntro, MossdeepCity_SpaceCenter_2F_Text_AgentDefeat
+	msgbox MossdeepCity_SpaceCenter_2F_Text_AgentFlee, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_MOSSDEEP_FLOOR_AGENT, MossdeepCity_SpaceCenter_2F_Movement_AgentFlee
+	waitmovement 0
+	removeobject LOCALID_MOSSDEEP_FLOOR_AGENT
+	setflag FLAG_HIDE_MOSSDEEP_FLOOR_AGENT
+	setvar VAR_MOSSDEEP_FLOOR_QUEST, 4
+	release
+	end
+
+MossdeepCity_SpaceCenter_2F_Movement_AgentFlee:
+	walk_down
+	step_end
+
+MossdeepCity_SpaceCenter_2F_Text_ManifestCrates:
+	.string "Crates, stacked high\n"
+	.string "behind a rope.\p"
+	.string "A manifest is pinned to\n"
+	.string "the top crate.$"
+
+MossdeepCity_SpaceCenter_2F_Text_ManifestList:
+	.string "Eggs. Shards. Tokens.\n"
+	.string "All going to one place.\p"
+	.string "Crate after crate.\n"
+	.string "No name anywhere.$"
+
+MossdeepCity_SpaceCenter_2F_Text_ManifestSymbol:
+	.string "Only a mark, stamped\n"
+	.string "on every page:\p"
+	.string "a moon swallowing\n"
+	.string "the sun.$"
+
+MossdeepCity_SpaceCenter_2F_Text_ManifestFootsteps:
+	.string "Footsteps on the stairs.\n"
+	.string "Someone is coming.$"
+
+MossdeepCity_SpaceCenter_2F_Text_AgentIntro:
+	.string "You read the manifest.\n"
+	.string "That wasn't for your eyes.\p"
+	.string "The buyer doesn't like\n"
+	.string "readers. Let's fix that.$"
+
+MossdeepCity_SpaceCenter_2F_Text_AgentDefeat:
+	.string "Fine. You win.\n"
+	.string "The buyer will hear of this.$"
+
+MossdeepCity_SpaceCenter_2F_Text_AgentFlee:
+	.string "You saw nothing. Remember\n"
+	.string "that. Nothing at all.$"

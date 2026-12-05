@@ -40,12 +40,31 @@ Route101_Movement_Unused2:
 	walk_up
 	step_end
 
+@ Egg Drop hack (immersion): the Youngster hears the town news —
+@ the LAB break-in first, then a badge once the player has one.
 Route101_EventScript_Youngster::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, Route101_EventScript_YoungsterBreakIn
+	goto_if_set FLAG_BADGE01_GET, Route101_EventScript_YoungsterBadge
 	msgbox Route101_Text_TakeTiredPokemonToPokeCenter, MSGBOX_NPC
 	end
 
+Route101_EventScript_YoungsterBreakIn::
+	msgbox Route101_Text_YoungsterBreakIn, MSGBOX_NPC
+	end
+
+Route101_EventScript_YoungsterBadge::
+	msgbox Route101_Text_YoungsterBadge, MSGBOX_NPC
+	end
+
+@ Egg Drop hack (immersion): the Boy wishes he had seen the
+@ Route 102 fight instead of standing here.
 Route101_EventScript_Boy::
+	goto_if_set FLAG_ROUTE102_GRUNTS_DONE, Route101_EventScript_BoyRoute102
 	msgbox Route101_Text_WildPokemonInTallGrass, MSGBOX_NPC
+	end
+
+Route101_EventScript_BoyRoute102::
+	msgbox Route101_Text_BoyRoute102, MSGBOX_NPC
 	end
 
 Route101_EventScript_RouteSign::
@@ -122,8 +141,15 @@ Route101_Text_RouteSign:
 
 @ A kid whose egg hatched into the wrong Pokemon. Hearsay only:
 @ no Eclipse mention, no lecture, just a small strange thing.
+@ Egg Drop hack (immersion): once the player has a badge, the
+@ kid's "wrong egg" gets a small happy sequel — his WURMPLE won.
 Route101_EventScript_WrongEggKid::
+	goto_if_set FLAG_BADGE01_GET, Route101_EventScript_WrongEggKidWon
 	msgbox Route101_Text_WrongEggKid, MSGBOX_NPC
+	end
+
+Route101_EventScript_WrongEggKidWon::
+	msgbox Route101_Text_WrongEggKidWon, MSGBOX_NPC
 	end
 
 Route101_Text_WrongEggKid:
@@ -133,6 +159,31 @@ Route101_Text_WrongEggKid:
 	.string "going to be a TAILLOW!\p"
 	.string "It came out a WURMPLE.\n"
 	.string "A WURMPLE!$"
+
+@ Egg Drop hack (immersion): reactive lines for Route 101.
+@ One idea per box, two lines per page at most.
+Route101_Text_YoungsterBreakIn:
+	.string "Heard the LAB in LITTLEROOT\n"
+	.string "got broken into.\p"
+	.string "Wild, huh? Nothing's safe,\n"
+	.string "not even here.$"
+
+Route101_Text_YoungsterBadge:
+	.string "A BADGE already? Nice!\p"
+	.string "Route 101's just the start.\n"
+	.string "Keep those EGGS hatching!$"
+
+Route101_Text_BoyRoute102:
+	.string "Heard there was a big fight\n"
+	.string "on Route 102!\p"
+	.string "I wish I'd seen it.\n"
+	.string "I was stuck here.$"
+
+Route101_Text_WrongEggKidWon:
+	.string "My WURMPLE won a battle!\n"
+	.string "All by itself!\p"
+	.string "Maybe it was the right\n"
+	.string "EGG after all…$"
 
 @ Egg Drop hack: Littleroot story quest 1 - Birch's lost field
 @ notes, at (3,3) in the tall grass. Tile verified against the

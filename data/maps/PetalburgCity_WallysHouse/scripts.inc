@@ -54,9 +54,24 @@ PetalburgCity_WallysHouse_EventScript_PlayedWithWally::
 PetalburgCity_WallysHouse_EventScript_WallysMom::
 	lock
 	faceplayer
+	goto_if_set FLAG_DEFEATED_WALLY_VICTORY_ROAD, PetalburgCity_WallysHouse_EventScript_WallyVictoryRoad
 	goto_if_set FLAG_RECEIVED_HM_SURF, PetalburgCity_WallysHouse_EventScript_ReceivedHMSurf
 	msgbox PetalburgCity_WallysHouse_Text_WallyWasReallyHappy, MSGBOX_DEFAULT
 	release
+	end
+
+@ Immersion: unlike Dad, Mom believes it at once. She already
+@ knows WALLY left VERDANTURF on his own.
+PetalburgCity_WallysHouse_EventScript_WallyVictoryRoad::
+	msgbox PetalburgCity_WallysHouse_Text_WallyVictoryRoad, MSGBOX_DEFAULT
+	release
+	end
+
+@ Immersion: readable object, the letter on the table
+@ (bg sign at 5,4). WALLY hatched his first EGG. Optional,
+@ never quest-gated. A letter stays as written, so no branches.
+PetalburgCity_WallysHouse_EventScript_WallyLetter::
+	msgbox PetalburgCity_WallysHouse_Text_WallyLetter, MSGBOX_SIGN
 	end
 
 PetalburgCity_WallysHouse_EventScript_ReceivedHMSurf::
@@ -98,6 +113,17 @@ PetalburgCity_WallysHouse_Text_WallyWasReallyHappy:
 	.string "becoming a TRAINER.\p"
 	.string "It's been ages since I've seen him\n"
 	.string "smile like that.$"
+
+PetalburgCity_WallysHouse_Text_WallyVictoryRoad:
+	.string "You met WALLY in EVER GRANDE?\p"
+	.string "Then he's really a TRAINER now.\n"
+	.string "I'm so proud.$"
+
+PetalburgCity_WallysHouse_Text_WallyLetter:
+	.string "A letter from WALLY.\p"
+	.string "“I hatched my first EGG today!\n"
+	.string "It was small and warm, and it\p"
+	.string "chose me, I think.”$"
 
 PetalburgCity_WallysHouse_Text_WallyLeftWithoutTelling:
 	.string "I want you to keep this a secret\n"

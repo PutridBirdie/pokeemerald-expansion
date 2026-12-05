@@ -17,6 +17,12 @@ SunbakedQuarry_MapScripts::
 SunbakedQuarry_OnLoad::
 	setvar VAR_TEMP_3, 0
 	setvar VAR_TEMP_4, 0
+	@ Immersion scratch: VAR_TEMP_1 tracks whether the
+	@ quarry worker has been talked to once this visit
+	@ (second talk shows his follow-up line). Temp
+	@ vars are cleared on map load anyway; reset here
+	@ to match the marker vars above.
+	setvar VAR_TEMP_1, 0
 	end
 
 SunbakedQuarry_OnFrame:
@@ -63,11 +69,30 @@ SunbakedQuarry_EventScript_DungeonSign::
 	end
 
 @ One quarry worker, hearsay only. No mechanics, no Eclipse talk.
+@ Immersion: talk to him twice in one visit and he adds
+@ a detail - the buyer leaves the tokens in a tin by
+@ the kiln, always exact change. The buyer, shown in
+@ the world, never named.
 SunbakedQuarry_EventScript_Worker::
 	lock
 	faceplayer
+	goto_if_eq VAR_TEMP_1, 1, SunbakedQuarry_EventScript_WorkerSecond
+	setvar VAR_TEMP_1, 1
 	msgbox SunbakedQuarry_Text_Worker, MSGBOX_DEFAULT
 	release
+	end
+
+SunbakedQuarry_EventScript_WorkerSecond::
+	msgbox SunbakedQuarry_Text_WorkerSecond, MSGBOX_DEFAULT
+	release
+	end
+
+@ Immersion: a scratched warning sign by the kiln path.
+@ Someone dug after dark, and someone else left a note
+@ about what they were really after. Lore through
+@ exploration: the egg trade, for players who look.
+SunbakedQuarry_EventScript_WarningSign::
+	msgbox SunbakedQuarry_Text_WarningSign, MSGBOX_SIGN
 	end
 
 @ Quest-giver (a): an old potter glazing pots with SUN SHARD dust.
@@ -138,8 +163,17 @@ SunbakedQuarry_EventScript_PotterNoRoom::
 SunbakedQuarry_EventScript_Boy::
 	lock
 	faceplayer
+	@ Immersion: after the May break-in he has heard
+	@ the lab news too. Break-in first (newest event),
+	@ then the boss flip, then the default.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, SunbakedQuarry_EventScript_BoyAfterBreakin
 	goto_if_set FLAG_QUARRY_BOSS_BEATEN, SunbakedQuarry_EventScript_BoyAfter
 	msgbox SunbakedQuarry_Text_BoyBefore, MSGBOX_DEFAULT
+	release
+	end
+
+SunbakedQuarry_EventScript_BoyAfterBreakin::
+	msgbox SunbakedQuarry_Text_BoyAfterBreakin, MSGBOX_DEFAULT
 	release
 	end
 
@@ -196,6 +230,21 @@ SunbakedQuarry_Text_BoyBefore:
 SunbakedQuarry_Text_BoyAfter:
 	.string "The TYRANITAR is gone!\n"
 	.string "The quarry is quiet now!$"
+
+@ --- Immersion ---
+SunbakedQuarry_Text_WorkerSecond:
+	.string "He leaves the tokens in a tin\n"
+	.string "by the kiln. Always exact change.$"
+
+SunbakedQuarry_Text_BoyAfterBreakin:
+	.string "The LAB was broken into!\n"
+	.string "Someone stole an egg, they say.$"
+
+SunbakedQuarry_Text_WarningSign:
+	.string "WARNING: DO NOT DIG AFTER DARK.\n"
+	.string "The ground shifts at night.\p"
+	.string "Someone scratched below:\n"
+	.string "'eggs first.'$"
 
 @ Aqua/Magma first-entry cutscene. Plays automatically when the player
 @ walks north from either entrance warp (coord triggers on y17, gated

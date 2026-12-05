@@ -19,7 +19,7 @@ enum
     MULTI_BASE_PC_WITH_REGISTRY,
     MULTI_REGISTER_MENU,
     MULTI_SSTIDAL_LILYCOVE,             // Exit only, populated by CreateLilycoveSSTidalMultichoice
-    MULTI_UNUSED_9,
+    MULTI_WATCHER_QUESTIONS,          // Sootopolis Cave Watcher interrogation (was MULTI_UNUSED_9)
     MULTI_UNUSED_10,
     MULTI_FRONTIER_PASS_INFO,
     MULTI_BIKE,
@@ -169,6 +169,11 @@ enum
     MULTI_HOF_VICTORIES_QUIT,
     MULTI_EGGS_VICTORIES_QUIT,
     MULTI_HOF_EGGS_VICTORIES_QUIT,
+    // 12-town story quests (5 Dec 2026): appended at the end of the enum
+    // so no existing multichoice value shifts.
+    MULTI_PACIFIDLOG_COAX,
+    MULTI_VERDANTURF_VERDICT,
+    MULTI_VERDANTURF_WINNER,
 };
 
 #define MULTI_NONE 255

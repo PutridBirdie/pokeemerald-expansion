@@ -638,6 +638,7 @@ gSpecials::
 	def_special CheckAddCoins
 	def_special GetLocalDayCount
 	def_special CountPartyEggs
+	def_special CountPartyDistinctTypes
 	def_special RemoveSelectedPartyMon
 	def_special AddFountainFriendship
 	def_special GetSelectedMonEvolutionStage

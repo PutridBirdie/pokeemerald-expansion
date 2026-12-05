@@ -1837,6 +1837,34 @@ static void CountSlayerTaskProgress(enum Species species)
         VarSet(VAR_SLAYER_TASK_COUNT, count + 1);
 }
 
+// Mauville Game Corner Bet: resolve a wager on the next trainer battle.
+// VAR_MAUVILLE_WAGER_QUEST == 1 means a bet is live. Called from
+// Cmd_checkteamslost, right after the outcome bits are set — getexp runs
+// BEFORE checkteamslost, so hooking there would read the previous
+// battle's outcome. Trainer battles only; Safari, roamer, frontier,
+// link and recorded battles never resolve a bet.
+//   Won with no mon fainted (playerFaintCounter == 0) -> var 2 (won clean).
+//   Anything else (lost, or won with a faint) -> var 3 (lost bet).
+// NOTE: running from the bet battle sets B_OUTCOME_RAN in battle_util.c
+// and bypasses checkteamslost entirely, so the bet stays live (var 1)
+// until the next trainer battle ends. That matches the quest text
+// ("the next trainer battle"), but flag it if it ever feels wrong.
+static void ResolveMauvilleWager(void)
+{
+    if (VarGet(VAR_MAUVILLE_WAGER_QUEST) != 1)
+        return;
+    if (!IsTrainerBattle())
+        return;
+    if (HasAnyBattleFlags(BATTLE_TYPE_SAFARI | BATTLE_TYPE_ROAMER | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED))
+        return;
+    if ((gBattleOutcome & (B_OUTCOME_WON | B_OUTCOME_LOST)) == 0)
+        return;
+    if (gBattleOutcome == B_OUTCOME_WON && gBattleResults.playerFaintCounter == 0)
+        VarSet(VAR_MAUVILLE_WAGER_QUEST, 2);
+    else
+        VarSet(VAR_MAUVILLE_WAGER_QUEST, 3);
+}
+
 static void Cmd_getexp(void)
 {
     CMD_ARGS(u8 battler);
@@ -2321,6 +2349,10 @@ static void Cmd_checkteamslost(void)
         gBattleOutcome |= B_OUTCOME_LOST;
     if (NoAliveMonsForOpponent())
         gBattleOutcome |= B_OUTCOME_WON;
+
+    // Mauville Game Corner Bet: resolve a live wager now that the
+    // outcome bits are set (see ResolveMauvilleWager above).
+    ResolveMauvilleWager();
 
     // Fair switching - everyone has to switch in most at the same time, without knowing which Pokémon the other trainer selected.
     // In vanilla Emerald this was only used for link battles, in expansion it's also used for regular trainer battles.

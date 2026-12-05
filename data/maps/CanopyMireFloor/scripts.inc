@@ -971,7 +971,32 @@ CanopyMireFloor_EventScript_StairsBlocked::
 
 CanopyMireFloor_EventScript_Sign::
 	buffernumberstring STR_VAR_1, VAR_MIRE_FLOOR
+	@ Immersion: the sign reads differently as the
+	@ player descends - one short flavour page per
+	@ trainer band (1-5, 6-10, 11-15, 16-20, 21-25).
+	@ The floor number stays on the first page.
+	@ No mechanic change: same sign, same script slot.
+	goto_if_lt VAR_MIRE_FLOOR, 6, CanopyMireFloor_EventScript_SignBand1
+	goto_if_lt VAR_MIRE_FLOOR, 11, CanopyMireFloor_EventScript_SignBand2
+	goto_if_lt VAR_MIRE_FLOOR, 16, CanopyMireFloor_EventScript_SignBand3
+	goto_if_lt VAR_MIRE_FLOOR, 21, CanopyMireFloor_EventScript_SignBand4
+	msgbox CanopyMireFloor_Text_SignBand5, MSGBOX_SIGN
+	end
+
+CanopyMireFloor_EventScript_SignBand1::
 	msgbox CanopyMireFloor_Text_Sign, MSGBOX_SIGN
+	end
+
+CanopyMireFloor_EventScript_SignBand2::
+	msgbox CanopyMireFloor_Text_SignBand2, MSGBOX_SIGN
+	end
+
+CanopyMireFloor_EventScript_SignBand3::
+	msgbox CanopyMireFloor_Text_SignBand3, MSGBOX_SIGN
+	end
+
+CanopyMireFloor_EventScript_SignBand4::
+	msgbox CanopyMireFloor_Text_SignBand4, MSGBOX_SIGN
 	end
 
 CanopyMireFloor_Text_HealOffer:
@@ -1005,7 +1030,30 @@ CanopyMireFloor_Text_StairsBlocked:
 CanopyMireFloor_Text_Top:
 	.string "You reached the top\nof the mire dungeon!$"
 CanopyMireFloor_Text_Sign:
-	.string "CANOPY MIRE - FLOOR {STR_VAR_1} / 25$"
+	.string "CANOPY MIRE - FLOOR {STR_VAR_1} / 25\p"
+	.string "The canopy drips.\n"
+	.string "Something rustles above.$"
+
+@ --- Immersion: deeper-floor sign pages ---
+CanopyMireFloor_Text_SignBand2:
+	.string "CANOPY MIRE - FLOOR {STR_VAR_1} / 25\p"
+	.string "The mud is deeper here.\n"
+	.string "Footsteps vanish behind you.$"
+
+CanopyMireFloor_Text_SignBand3:
+	.string "CANOPY MIRE - FLOOR {STR_VAR_1} / 25\p"
+	.string "The air smells of rain\n"
+	.string "and old leaves.$"
+
+CanopyMireFloor_Text_SignBand4:
+	.string "CANOPY MIRE - FLOOR {STR_VAR_1} / 25\p"
+	.string "Roots crowd the walls.\n"
+	.string "The mire is closing in.$"
+
+CanopyMireFloor_Text_SignBand5:
+	.string "CANOPY MIRE - FLOOR {STR_VAR_1} / 25\p"
+	.string "It is quiet. Too quiet.\n"
+	.string "Even the SHROOMISH are still.$"
 CanopyMireFloor_Text_Trainer01Intro:
 	.string "The mire is crawling!\nLet's battle!$"
 CanopyMireFloor_Text_Trainer01Defeated:

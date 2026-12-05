@@ -173,7 +173,16 @@ RustboroCity_DevonCorp_3F_EventScript_GiveExpShare::
 	end
 
 RustboroCity_DevonCorp_3F_EventScript_MrStoneAfterFavor::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, RustboroCity_DevonCorp_3F_EventScript_MrStoneBreakIn
 	msgbox RustboroCity_DevonCorp_3F_Text_NotFamiliarWithTrends, MSGBOX_DEFAULT
+	closemessage
+	applymovement VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	release
+	end
+
+RustboroCity_DevonCorp_3F_EventScript_MrStoneBreakIn::
+	msgbox RustboroCity_DevonCorp_3F_Text_MrStoneBreakIn, MSGBOX_DEFAULT
 	closemessage
 	applymovement VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
@@ -248,6 +257,15 @@ RustboroCity_DevonCorp_3F_Text_NotFamiliarWithTrends:
 	.string "trends and that sort of thing.\p"
 	.string "But do young people all want to be\n"
 	.string "TRAINERS in the POKéMON LEAGUE?$"
+
+@ Immersion text (5 Dec 2026). Text audit: every page at most
+@ 2 lines, every line at most 34 chars, \p after every 2 lines,
+@ no em dashes in any .string block.
+RustboroCity_DevonCorp_3F_Text_MrStoneBreakIn:
+	.string "MR. STONE: A break-in at BIRCH's\n"
+	.string "lab? Troubling.\p"
+	.string "DEVON's research stays behind\n"
+	.string "locked doors.$"
 
 RustboroCity_DevonCorp_3F_Text_ThisIs3rdFloorWaitHere:
 	.string "Thank you for getting our\n"

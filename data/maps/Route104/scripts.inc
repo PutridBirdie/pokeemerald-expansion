@@ -63,11 +63,23 @@ Route104_EventScript_ReceivedWhiteHerb::
 	end
 
 Route104_EventScript_Girl1::
+	goto_if_set FLAG_DELIVERED_STEVEN_LETTER, Route104_EventScript_Girl1Sailed
 	msgbox Route104_Text_BrineyLivesInSeasideCottage, MSGBOX_NPC
 	end
 
+@ Immersion: the route notices once BRINEY has sailed with you.
+Route104_EventScript_Girl1Sailed::
+	msgbox Route104_Text_Girl1Sailed, MSGBOX_NPC
+	end
+
 Route104_EventScript_BugCatcher::
+	goto_if_set FLAG_DELIVERED_STEVEN_LETTER, Route104_EventScript_BugCatcherSailed
 	msgbox Route104_Text_WhatsItLikeAtBottomOfSea, MSGBOX_SIGN
+	end
+
+@ Immersion: the fisherman notices once you have sailed.
+Route104_EventScript_BugCatcherSailed::
+	msgbox Route104_Text_BugCatcherSailed, MSGBOX_NPC
 	end
 
 Route104_EventScript_BrineysCottageSign::
@@ -91,11 +103,24 @@ Route104_EventScript_TrainerTipsDoubleBattles::
 	end
 
 Route104_EventScript_Boy1::
+	goto_if_set FLAG_DEFEATED_PETALBURG_GYM, Route104_EventScript_Boy1PostBadge
 	msgbox Route104_Text_ThrowBallAtWeakenedPokemon, MSGBOX_NPC
 	end
 
+@ Immersion: the route kid hears about the GYM upset.
+Route104_EventScript_Boy1PostBadge::
+	msgbox Route104_Text_Boy1PostBadge, MSGBOX_NPC
+	end
+
 Route104_EventScript_Woman::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, Route104_EventScript_WomanBreakin
 	msgbox Route104_Text_OnlyThrowBallAtWildPokemon, MSGBOX_NPC
+	end
+
+@ Immersion: break-in gossip reaches the route, still as
+@ hearsay. Nobody connects it to BIRCH's kid.
+Route104_EventScript_WomanBreakin::
+	msgbox Route104_Text_WomanBreakin, MSGBOX_NPC
 	end
 
 Route104_EventScript_Boy2::
@@ -117,7 +142,20 @@ Route104_EventScript_ReceivedBulletSeed::
 	end
 
 Route104_EventScript_Girl2::
+	goto_if_set FLAG_DEFEATED_PETALBURG_GYM, Route104_EventScript_Girl2PostBadge
 	msgbox Route104_Text_ImNotATrainer, MSGBOX_NPC
+	end
+
+@ Immersion: even the non-TRAINER on the route hears it.
+Route104_EventScript_Girl2PostBadge::
+	msgbox Route104_Text_Girl2PostBadge, MSGBOX_NPC
+	end
+
+@ Immersion: readable lore object on the south beach
+@ (bg sign at 20,66). Eggs washing up after storms, the sea
+@ giving back what it takes. Optional, never quest-gated.
+Route104_EventScript_BeachSign::
+	msgbox Route104_Text_BeachSign, MSGBOX_SIGN
 	end
 
 Route104_EventScript_SailToDewford::
@@ -777,6 +815,38 @@ Route104_Text_BrineyLivesInSeasideCottage:
 	.string "MR. BRINEY lives.\p"
 	.string "He was once a mighty sailor who never\n"
 	.string "feared the sea, however stormy.$"
+
+Route104_Text_Girl1Sailed:
+	.string "MR. BRINEY sailed off with\n"
+	.string "a TRAINER the other day.\p"
+	.string "I hope the sea stays calm\n"
+	.string "for them.$"
+
+Route104_Text_BugCatcherSailed:
+	.string "You sailed with MR. BRINEY?\p"
+	.string "His boat's the fastest on\n"
+	.string "this coast.$"
+
+Route104_Text_Boy1PostBadge:
+	.string "You beat NORMAN?!\p"
+	.string "My big brother says NORMAN\n"
+	.string "never loses at home.$"
+
+Route104_Text_WomanBreakin:
+	.string "Someone broke into a lab\n"
+	.string "up in LITTLEROOT.\p"
+	.string "Stole an EGG, they say.\n"
+	.string "Who steals an EGG?$"
+
+Route104_Text_Girl2PostBadge:
+	.string "You beat the PETALBURG GYM?\p"
+	.string "Everyone on this route is\n"
+	.string "talking about it.$"
+
+Route104_Text_BeachSign:
+	.string "A weathered board, half-buried.\p"
+	.string "After storms, EGGS wash up here.\n"
+	.string "The sea gives back what it takes.$"
 
 Route104_Text_WhatsItLikeAtBottomOfSea:
 	.string "The sea, huh?\p"

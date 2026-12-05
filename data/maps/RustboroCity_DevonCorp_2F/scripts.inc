@@ -29,7 +29,13 @@ RustboroCity_DevonCorp_2F_EventScript_TalkToPokemonScientist::
 	lock
 	faceplayer
 	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
+	goto_if_set FLAG_BADGE01_GET, RustboroCity_DevonCorp_2F_EventScript_TalkToPokemonScientistBadge
 	msgbox RustboroCity_DevonCorp_2F_Text_DeviceForTalkingToPokemon, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_TalkToPokemonScientistBadge::
+	msgbox RustboroCity_DevonCorp_2F_Text_TalkToPokemonBadge, MSGBOX_DEFAULT
 	release
 	end
 
@@ -65,7 +71,13 @@ RustboroCity_DevonCorp_2F_EventScript_PokemonDreamsScientist::
 	lock
 	faceplayer
 	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
+	goto_if_set FLAG_MAY_BREAKIN_DONE, RustboroCity_DevonCorp_2F_EventScript_DreamsScientistBreakIn
 	msgbox RustboroCity_DevonCorp_2F_Text_DeviceToVisualizePokemonDreams, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_DreamsScientistBreakIn::
+	msgbox RustboroCity_DevonCorp_2F_Text_DreamsScientistBreakIn, MSGBOX_DEFAULT
 	release
 	end
 
@@ -416,6 +428,15 @@ RustboroCity_DevonCorp_2F_EventScript_CrateEmpty::
 	msgbox RustboroCity_DevonCorp_2F_Text_CrateEmpty, MSGBOX_SIGN
 	end
 
+@ Immersion: shipping manifest on a desk tile at (6,4),
+@ read from (6,3). One entry is torn away - a quiet plant
+@ that something on this floor is being hidden, without
+@ naming the eggs or the buyer. The night-shift quest still
+@ does the actual revealing.
+RustboroCity_DevonCorp_2F_EventScript_ShippingManifest::
+	msgbox RustboroCity_DevonCorp_2F_Text_ShippingManifest, MSGBOX_SIGN
+	end
+
 RustboroCity_DevonCorp_2F_EventScript_EggCrateExamine::
 	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 1, RustboroCity_DevonCorp_2F_EventScript_EggCrateScene
 	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 2, RustboroCity_DevonCorp_2F_EventScript_EggCrateFound
@@ -650,4 +671,23 @@ RustboroCity_DevonCorp_2F_Text_GuardSceneReact:
 	.string "Eggs...\p"
 	.string "Say nothing yet.\n"
 	.string "Come and see me.$"
+
+@ Immersion texts (5 Dec 2026). Text audit: every page at most
+@ 2 lines, every line at most 34 chars, \p after every 2 lines,
+@ no em dashes in any .string block.
+RustboroCity_DevonCorp_2F_Text_TalkToPokemonBadge:
+	.string "The POKéMON won't talk to the\n"
+	.string "device.\p"
+	.string "Maybe they only talk to\n"
+	.string "TRAINERS.$"
+
+RustboroCity_DevonCorp_2F_Text_DreamsScientistBreakIn:
+	.string "My dream machine picked up\n"
+	.string "something odd last night.\p"
+	.string "EGGS. Hundreds of them, all\n"
+	.string "hatching at once.$"
+
+RustboroCity_DevonCorp_2F_Text_ShippingManifest:
+	.string "SHIPPING MANIFEST\p"
+	.string "Crate 7: contents torn away.$"
 

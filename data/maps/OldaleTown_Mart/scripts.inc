@@ -64,9 +64,23 @@ OldaleTown_Mart_Pokemart_Expanded:
 OldaleTown_Mart_EventScript_Woman::
 	lock
 	faceplayer
+	goto_if_set FLAG_MAY_BREAKIN_DONE, OldaleTown_Mart_EventScript_WomanBreakin
 	goto_if_set FLAG_ADVENTURE_STARTED, OldaleTown_Mart_EventScript_PokeBallsInStock
 	msgbox OldaleTown_Mart_Text_PokeBallsAreSoldOut, MSGBOX_DEFAULT
 	release
+	end
+
+OldaleTown_Mart_EventScript_WomanBreakin::
+	msgbox OldaleTown_Mart_Text_WomanBreakin, MSGBOX_DEFAULT
+	release
+	end
+
+@ Wall poster by the counter (bg sign at (9,1), facing north).
+@ Pure flavour text: a dry joke that lampshades the MART
+@ still selling BALLS that do not work, and the one-line
+@ lore (BALLS don't work) as a joke, not a lecture.
+OldaleTown_Mart_EventScript_Poster::
+	msgbox OldaleTown_Mart_Text_Poster, MSGBOX_SIGN
 	end
 
 OldaleTown_Mart_EventScript_PokeBallsInStock::
@@ -81,6 +95,16 @@ OldaleTown_Mart_EventScript_Boy::
 OldaleTown_Mart_Text_PokeBallsAreSoldOut:
 	.string "The egg I wanted is sold out.\n"
 	.string "I'll have to come back tomorrow.$"
+
+OldaleTown_Mart_Text_WomanBreakin:
+	.string "EGGS cost more since the trouble\n"
+	.string "at the lab. Still buying one!$"
+
+OldaleTown_Mart_Text_Poster:
+	.string "POSTER: POKé BALLS!\n"
+	.string "They don't work anymore. Sorry.\p"
+	.string "ASK THE CLERK WHY.\n"
+	.string "(He doesn't know either.)$"
 
 OldaleTown_Mart_Text_ImGoingToBuyPokeBalls:
 	.string "I'm going to buy an EGG\n"

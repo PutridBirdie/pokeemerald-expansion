@@ -1,5 +1,18 @@
 PetalburgWoods_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, PetalburgWoods_OnTransition
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, PetalburgWoods_OnFrame
 	.byte 0
+
+@ Reset the quest-marker gate on map entry. VAR_TEMP_3 is the
+@ one-shot gate for the woods quest-marker script (same pattern
+@ as OldaleTown). No other Woods script uses VAR_TEMP_3.
+PetalburgWoods_OnTransition:
+	setvar VAR_TEMP_3, 0
+	end
+
+PetalburgWoods_OnFrame:
+	map_script_2 VAR_TEMP_3, 0, PetalburgWoods_EventScript_QuestMarker
+	.2byte 0
 
 PetalburgWoods_EventScript_DevonResearcherLeft::
 	lockall
@@ -487,3 +500,392 @@ PetalburgWoods_EventScript_MireOldMan::
 PetalburgWoods_Text_MireOldMan::
 	.string "The mire's gone quiet\n"
 	.string "lately. Too quiet.$"
+
+@ ===========================================================================
+@ QUEST 4 - THE WOODS PATH (LOCKED, after NORMAN)
+@ Giver: BRAM, a woodcutter at the edge of the woods (12,7), just
+@ west of the north entrance.
+@ Hook: a wild SHROOMISH is blocking the path through the woods
+@ and won't move; lure it away with food.
+@ Beats: (1) the lure - an ORAN BERRY (BRAM gives you one if you
+@ don't have one); the SHROOMISH hops away and reveals an empty
+@ nest behind it; (2) the trail - two track signs lead east to a
+@ clearing, where the thief who took the eggs steps out and
+@ battles you; (3) report back to BRAM.
+@ Eclipse (SUBTLE): the nest is empty - "Someone took the eggs."
+@ The thief, beaten, lets slip one word: "the buyer". He never
+@ says who the buyer is. The word recurs from the School Visit
+@ ("a generous buyer") - the thread, not the answer.
+@ States: 0 not offered (locked before the NORMAN badge), 1 active
+@ (SHROOMISH not yet lured), 2 lured (nest found, trail pending),
+@ 3 thief beaten (ready to hand in), 4 done.
+@ Reward: 2 UNCOMMON TOKENS.
+@ The thief battle is NOT player-initiated (he steps out of the
+@ trees via a coord trigger), so it uses BOTH setvar
+@ VAR_LAST_TALKED, LOCALID_PETALBURG_WOODS_THIEF AND
+@ trainerbattle_object - never trainerbattle_single.
+@ The SHROOMISH uses OBJ_EVENT_GFX_SPECIES(SHROOMISH) (the same
+@ species-sprite form the dungeon bosses use). The nest reuses
+@ OBJ_EVENT_GFX_QUEST_NEST (the Oldale quest-item sprite).
+@
+@ NPCs (coordinator: add these defines to map_event_ids.h - Woods
+@ objects are numbered 1-based by map.json order, 14 objects at
+@ present, so the four appended quest objects are 15-18):
+@   LOCALID_PETALBURG_WOODS_WOODCUTTER 15 - BRAM, HIKER gfx,
+@     at (12,7), facing east. Always present.
+@   LOCALID_PETALBURG_WOODS_SHROOMISH  16 - SHROOMISH at (24,8),
+@     on the east-west path. Hidden by
+@     FLAG_HIDE_PETALBURG_WOODS_SHROOMISH until the quest is
+@     accepted (cleared in the accept script), hidden again in
+@     the lure script once it hops away.
+@   LOCALID_PETALBURG_WOODS_NEST       17 - empty nest at (24,7),
+@     just north of where the SHROOMISH sat. Hidden by
+@     FLAG_HIDE_PETALBURG_WOODS_NEST until the lure reveals it.
+@   LOCALID_PETALBURG_WOODS_THIEF      18 - shady man (MAN_5 gfx,
+@     the same "shady man" sprite the Rustboro fossil suspect
+@     uses) at (42,12), facing west. Hidden by
+@     FLAG_HIDE_PETALBURG_WOODS_THIEF until the trail trigger
+@     fires, hidden again once he flees.
+@ (Coordinator: add all three hide flags to flags.h, replacing
+@ FLAG_UNUSED_* - verified unused by grep. All three must be SET
+@ at New Game in new_game.inc, the same way FLAG_HIDE_LAB_MAY is.)
+@
+@ Marker: one OnFrame script (VAR_TEMP_3 gate, reset in
+@ OnTransition above). "!" while unoffered AND FLAG_BADGE05_GET
+@ is set, "?" when the thief is beaten and the quest is ready to
+@ hand in (var 3). Nothing before the NORMAN badge. The woodcutter
+@ has hide flag 0, so addobject cannot wrongly reveal anyone.
+@ ===========================================================================
+
+PetalburgWoods_EventScript_QuestMarker::
+	setvar VAR_TEMP_3, 1
+	addobject LOCALID_PETALBURG_WOODS_WOODCUTTER
+	goto_if_eq VAR_PETALBURG_WOODS_QUEST, 3, PetalburgWoods_EventScript_QuestMarkerQuestion
+	goto_if_eq VAR_PETALBURG_WOODS_QUEST, 0, PetalburgWoods_EventScript_QuestMarkerCheckBadge
+	goto PetalburgWoods_EventScript_QuestMarkerEnd
+
+PetalburgWoods_EventScript_QuestMarkerCheckBadge::
+	goto_if_unset FLAG_BADGE05_GET, PetalburgWoods_EventScript_QuestMarkerEnd
+	applymovement LOCALID_PETALBURG_WOODS_WOODCUTTER, Common_Movement_ExclamationMark
+	end
+
+PetalburgWoods_EventScript_QuestMarkerQuestion::
+	applymovement LOCALID_PETALBURG_WOODS_WOODCUTTER, Common_Movement_QuestionMark
+	end
+
+PetalburgWoods_EventScript_QuestMarkerEnd::
+	end
+
+PetalburgWoods_EventScript_Woodcutter::
+	lock
+	faceplayer
+	goto_if_eq VAR_PETALBURG_WOODS_QUEST, 4, PetalburgWoods_EventScript_WoodsDone
+	goto_if_eq VAR_PETALBURG_WOODS_QUEST, 3, PetalburgWoods_EventScript_WoodsHandIn
+	goto_if_eq VAR_PETALBURG_WOODS_QUEST, 2, PetalburgWoods_EventScript_WoodsTrail
+	goto_if_eq VAR_PETALBURG_WOODS_QUEST, 1, PetalburgWoods_EventScript_WoodsReminder
+	goto_if_unset FLAG_BADGE05_GET, PetalburgWoods_EventScript_WoodsLocked
+	msgbox PetalburgWoods_Text_WoodsOffer, MSGBOX_DEFAULT
+	closemessage
+	msgbox PetalburgWoods_Text_WoodsOfferAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, PetalburgWoods_EventScript_WoodsDecline
+	checkitem ITEM_ORAN_BERRY
+	goto_if_eq VAR_RESULT, TRUE, PetalburgWoods_EventScript_WoodsHasBerry
+	checkitemspace ITEM_ORAN_BERRY
+	goto_if_eq VAR_RESULT, FALSE, PetalburgWoods_EventScript_WoodsNoRoom
+	msgbox PetalburgWoods_Text_WoodsGiveBerry, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_ORAN_BERRY
+	goto PetalburgWoods_EventScript_WoodsAccepted
+	end
+
+PetalburgWoods_EventScript_WoodsLocked::
+	msgbox PetalburgWoods_Text_WoodsLocked, MSGBOX_DEFAULT
+	release
+	end
+
+PetalburgWoods_EventScript_WoodsDecline::
+	msgbox PetalburgWoods_Text_WoodsDecline, MSGBOX_DEFAULT
+	release
+	end
+
+PetalburgWoods_EventScript_WoodsHasBerry::
+	msgbox PetalburgWoods_Text_WoodsHasBerry, MSGBOX_DEFAULT
+	closemessage
+	goto PetalburgWoods_EventScript_WoodsAccepted
+	end
+
+PetalburgWoods_EventScript_WoodsAccepted::
+	setvar VAR_PETALBURG_WOODS_QUEST, 1
+	clearflag FLAG_HIDE_PETALBURG_WOODS_SHROOMISH
+	addobject LOCALID_PETALBURG_WOODS_SHROOMISH
+	release
+	end
+
+PetalburgWoods_EventScript_WoodsNoRoom::
+	msgbox PetalburgWoods_Text_WoodsNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+PetalburgWoods_EventScript_WoodsReminder::
+	msgbox PetalburgWoods_Text_WoodsReminder, MSGBOX_DEFAULT
+	release
+	end
+
+PetalburgWoods_EventScript_WoodsTrail::
+	msgbox PetalburgWoods_Text_WoodsTrail, MSGBOX_DEFAULT
+	release
+	end
+
+PetalburgWoods_EventScript_WoodsHandIn::
+	msgbox PetalburgWoods_Text_WoodsHandIn, MSGBOX_DEFAULT
+	closemessage
+	checkitemspace ITEM_UNCOMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, PetalburgWoods_EventScript_WoodsNoRoomReward
+	msgbox PetalburgWoods_Text_WoodsReward, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_UNCOMMON_TOKEN, 2
+	applymovement LOCALID_PETALBURG_WOODS_WOODCUTTER, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	setvar VAR_PETALBURG_WOODS_QUEST, 4
+	release
+	end
+
+PetalburgWoods_EventScript_WoodsNoRoomReward::
+	msgbox PetalburgWoods_Text_WoodsNoRoomReward, MSGBOX_DEFAULT
+	release
+	end
+
+PetalburgWoods_EventScript_WoodsDone::
+	msgbox PetalburgWoods_Text_WoodsDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ The lure. The berry is taken before the dialogue (take-aways
+@ stay before the dialogue). The SHROOMISH hops east, away from
+@ the nest tile, and the empty nest is revealed behind it.
+PetalburgWoods_EventScript_Shroomish::
+	lock
+	faceplayer
+	goto_if_eq VAR_PETALBURG_WOODS_QUEST, 1, PetalburgWoods_EventScript_ShroomishLure
+	msgbox PetalburgWoods_Text_ShroomishIdle, MSGBOX_DEFAULT
+	release
+	end
+
+PetalburgWoods_EventScript_ShroomishLure::
+	checkitem ITEM_ORAN_BERRY
+	goto_if_eq VAR_RESULT, FALSE, PetalburgWoods_EventScript_ShroomishNoBerry
+	removeitem ITEM_ORAN_BERRY, 1
+	msgbox PetalburgWoods_Text_ShroomishOffer, MSGBOX_DEFAULT
+	closemessage
+	playse SE_PIN
+	applymovement LOCALID_PETALBURG_WOODS_SHROOMISH, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_PETALBURG_WOODS_SHROOMISH, Common_Movement_Delay48
+	waitmovement 0
+	applymovement LOCALID_PETALBURG_WOODS_SHROOMISH, PetalburgWoods_Movement_ShroomishHopAway
+	waitmovement 0
+	removeobject LOCALID_PETALBURG_WOODS_SHROOMISH
+	setflag FLAG_HIDE_PETALBURG_WOODS_SHROOMISH
+	clearflag FLAG_HIDE_PETALBURG_WOODS_NEST
+	addobject LOCALID_PETALBURG_WOODS_NEST
+	msgbox PetalburgWoods_Text_ShroomishGone, MSGBOX_DEFAULT
+	setvar VAR_PETALBURG_WOODS_QUEST, 2
+	release
+	end
+
+PetalburgWoods_EventScript_ShroomishNoBerry::
+	msgbox PetalburgWoods_Text_ShroomishNoBerry, MSGBOX_DEFAULT
+	release
+	end
+
+PetalburgWoods_EventScript_Nest::
+	msgbox PetalburgWoods_Text_WoodsNest, MSGBOX_SIGN
+	end
+
+PetalburgWoods_EventScript_WoodsTrack1::
+	goto_if_eq VAR_PETALBURG_WOODS_QUEST, 2, PetalburgWoods_EventScript_WoodsTrack1Active
+	msgbox PetalburgWoods_Text_WoodsTrack1Idle, MSGBOX_SIGN
+	end
+
+PetalburgWoods_EventScript_WoodsTrack1Active::
+	msgbox PetalburgWoods_Text_WoodsTrack1, MSGBOX_SIGN
+	end
+
+PetalburgWoods_EventScript_WoodsTrack2::
+	goto_if_eq VAR_PETALBURG_WOODS_QUEST, 2, PetalburgWoods_EventScript_WoodsTrack2Active
+	msgbox PetalburgWoods_Text_WoodsTrack2Idle, MSGBOX_SIGN
+	end
+
+PetalburgWoods_EventScript_WoodsTrack2Active::
+	msgbox PetalburgWoods_Text_WoodsTrack2, MSGBOX_SIGN
+	end
+
+@ The thief steps out at the end of the trail. Fires on the
+@ (40,12) coord trigger while the quest is at 2. If the player
+@ loses, the quest stays at 2 and the trigger re-fires on the
+@ next visit (the thief's hide flag was cleared, so he stands at
+@ his home tile and can also be talked to directly - his talk
+@ script runs the same scene).
+PetalburgWoods_EventScript_ThiefAmbush::
+	lockall
+	clearflag FLAG_HIDE_PETALBURG_WOODS_THIEF
+	addobject LOCALID_PETALBURG_WOODS_THIEF
+	applymovement LOCALID_PETALBURG_WOODS_THIEF, PetalburgWoods_Movement_ThiefApproach
+	waitmovement 0
+	playse SE_PIN
+	applymovement LOCALID_PETALBURG_WOODS_THIEF, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_PETALBURG_WOODS_THIEF, Common_Movement_Delay48
+	waitmovement 0
+	msgbox PetalburgWoods_Text_ThiefIntro, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_LAST_TALKED, LOCALID_PETALBURG_WOODS_THIEF
+	trainerbattle_object LOCALID_PETALBURG_WOODS_THIEF, TRAINER_PETALBURG_THIEF, PetalburgWoods_Text_ThiefBattleIntro, PetalburgWoods_Text_ThiefDefeat
+	msgbox PetalburgWoods_Text_ThiefFlee, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_PETALBURG_WOODS_THIEF, PetalburgWoods_Movement_ThiefFlee
+	waitmovement 0
+	removeobject LOCALID_PETALBURG_WOODS_THIEF
+	setflag FLAG_HIDE_PETALBURG_WOODS_THIEF
+	setvar VAR_PETALBURG_WOODS_QUEST, 3
+	releaseall
+	end
+
+PetalburgWoods_EventScript_Thief::
+	lock
+	faceplayer
+	goto_if_eq VAR_PETALBURG_WOODS_QUEST, 2, PetalburgWoods_EventScript_ThiefAmbush
+	msgbox PetalburgWoods_Text_ThiefIdle, MSGBOX_DEFAULT
+	release
+	end
+
+PetalburgWoods_Movement_ShroomishHopAway:
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	step_end
+
+PetalburgWoods_Movement_ThiefApproach:
+	walk_left
+	face_player
+	step_end
+
+PetalburgWoods_Movement_ThiefFlee:
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	step_end
+
+PetalburgWoods_Text_WoodsLocked:
+	.string "A wild POKéMON's blocking my\n"
+	.string "path through the woods.\p"
+	.string "Come back with a GYM BADGE, and\n"
+	.string "I'll know you're up to it.$"
+
+PetalburgWoods_Text_WoodsOffer:
+	.string "I'm BRAM. I cut wood in these\n"
+	.string "woods. Or I did, until today.\p"
+	.string "A SHROOMISH is sitting on my path\n"
+	.string "and it won't move.$"
+
+PetalburgWoods_Text_WoodsOfferAsk:
+	.string "Lure it off with food, will you?$"
+
+PetalburgWoods_Text_WoodsDecline:
+	.string "Suit yourself. The path stays\n"
+	.string "blocked, and so does my work.$"
+
+PetalburgWoods_Text_WoodsHasBerry:
+	.string "You've got a berry already. Good.\n"
+	.string "It likes those.$"
+
+PetalburgWoods_Text_WoodsGiveBerry:
+	.string "Take this berry. It's the only\n"
+	.string "thing that works on it.$"
+
+PetalburgWoods_Text_WoodsNoRoom:
+	.string "Your bag's full. Come back when\n"
+	.string "you've got room for a berry.$"
+
+PetalburgWoods_Text_WoodsReminder:
+	.string "The SHROOMISH is on the path east\n"
+	.string "of here. Give it a berry.$"
+
+PetalburgWoods_Text_WoodsTrail:
+	.string "The nest is empty, you say…\n"
+	.string "Follow the tracks east.$"
+
+PetalburgWoods_Text_WoodsHandIn:
+	.string "You chased him off? Good.\n"
+	.string "The woods are safe again.\p"
+	.string "Someone took the eggs.\n"
+	.string "That's all I know.$"
+
+PetalburgWoods_Text_WoodsReward:
+	.string "Take these. The woods owes you.$"
+
+PetalburgWoods_Text_WoodsNoRoomReward:
+	.string "Your bag's full! Come back\n"
+	.string "when you've got room.$"
+
+PetalburgWoods_Text_WoodsDone:
+	.string "Path's clear. Work's good.\n"
+	.string "Thanks again.$"
+
+PetalburgWoods_Text_ShroomishIdle:
+	.string "The SHROOMISH watches you.\n"
+	.string "It isn't moving.$"
+
+PetalburgWoods_Text_ShroomishNoBerry:
+	.string "The SHROOMISH sniffs the air.\n"
+	.string "It wants food.$"
+
+PetalburgWoods_Text_ShroomishOffer:
+	.string "You hold out the berry…$"
+
+PetalburgWoods_Text_ShroomishGone:
+	.string "The SHROOMISH hops away!\n"
+	.string "Behind it: an empty nest.$"
+
+PetalburgWoods_Text_WoodsNest:
+	.string "An empty nest. The eggs are gone.\p"
+	.string "Something dragged a crate through\n"
+	.string "here. The trail leads east.$"
+
+PetalburgWoods_Text_WoodsTrack1:
+	.string "Fresh footprints, heading east.$"
+
+PetalburgWoods_Text_WoodsTrack1Idle:
+	.string "Tall grass rustles.\n"
+	.string "The woods are quiet.$"
+
+PetalburgWoods_Text_WoodsTrack2:
+	.string "Drag marks in the dirt.\n"
+	.string "Something heavy went east.$"
+
+PetalburgWoods_Text_WoodsTrack2Idle:
+	.string "Mushrooms grow here.\n"
+	.string "The woods are quiet.$"
+
+PetalburgWoods_Text_ThiefIntro:
+	.string "Hey! You followed the tracks,\n"
+	.string "didn't you?\p"
+	.string "This crate's mine. All of it.\n"
+	.string "Beat it, or battle me!$"
+
+PetalburgWoods_Text_ThiefBattleIntro:
+	.string "You want the crate? Come\n"
+	.string "and take it!$"
+
+PetalburgWoods_Text_ThiefDefeat:
+	.string "Fine! Take the crate.\n"
+	.string "It's empty anyway!$"
+
+PetalburgWoods_Text_ThiefFlee:
+	.string "Heh. The buyer won't like this.\n"
+	.string "But I ain't dying for a crate.$"
+
+PetalburgWoods_Text_ThiefIdle:
+	.string "…\n"
+	.string "What are you looking at?$"

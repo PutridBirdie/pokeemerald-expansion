@@ -12,12 +12,29 @@ FortreeCity_DecorationShop_EventScript_Girl::
 FortreeCity_DecorationShop_EventScript_ClerkDesks::
 	lock
 	faceplayer
+	@ Egg Drop hack, Rooftop Garden quest: while the gardener's
+	@ berry is planted and waiting for water (state 1), the
+	@ clerk lends her watering can instead of opening the shop.
+	@ Any other state runs the vanilla desk shop untouched.
+	goto_if_eq VAR_FORTREE_GARDEN_QUEST, 1, FortreeCity_DecorationShop_EventScript_LendWateringCan
 	message gText_HowMayIServeYou
 	waitmessage
 	pokemartdecoration FortreeCity_DecorationShop_PokemartDecor_Desks
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
+
+FortreeCity_DecorationShop_EventScript_LendWateringCan::
+	msgbox FortreeCity_DecorationShop_Text_LendWateringCan, MSGBOX_DEFAULT
+	setvar VAR_FORTREE_GARDEN_QUEST, 2
+	release
+	end
+
+FortreeCity_DecorationShop_Text_LendWateringCan:
+	.string "The gardener's can broke\n"
+	.string "again?\p"
+	.string "That man and his garden...\p"
+	.string "Take mine. I've got spares.$"
 
 	.align 2
 FortreeCity_DecorationShop_PokemartDecor_Desks:

@@ -229,6 +229,22 @@
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
       "script": "Common_EventScript_ShowPokemartSign"
+    },
+    {
+      "type": "sign",
+      "x": 2,
+      "y": 12,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "OldaleTown_EventScript_NoticeBoard"
+    },
+    {
+      "type": "hidden_item",
+      "x": 5,
+      "y": 17,
+      "elevation": 3,
+      "item": "ITEM_FIRE_SHARD",
+      "flag": "FLAG_HIDDEN_ITEM_OLDALE_TOWN_FIRE_SHARD"
     }
   ]
 }

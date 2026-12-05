@@ -27,7 +27,14 @@ PetalburgCity_PokemonCenter_1F_EventScript_Youngster::
 PetalburgCity_PokemonCenter_1F_EventScript_Woman::
 	lock
 	faceplayer
+	goto_if_set FLAG_DEFEATED_PETALBURG_GYM, PetalburgCity_PokemonCenter_1F_EventScript_WomanPostBadge
 	msgbox PetalburgCity_PokemonCenter_1F_Text_ManyTypesOfPokemon, MSGBOX_DEFAULT
+	release
+	end
+
+@ Immersion: the CENTER hears the GYM news too.
+PetalburgCity_PokemonCenter_1F_EventScript_WomanPostBadge::
+	msgbox PetalburgCity_PokemonCenter_1F_Text_WomanPostBadge, MSGBOX_DEFAULT
 	release
 	end
 
@@ -44,5 +51,9 @@ PetalburgCity_PokemonCenter_1F_Text_OranBerryRegainedHP:
 PetalburgCity_PokemonCenter_1F_Text_ManyTypesOfPokemon:
 	.string "Fire beats GRASS, but WATER\n"
 	.string "beats FIRE. Mind the matchups!$"
+
+PetalburgCity_PokemonCenter_1F_Text_WomanPostBadge:
+	.string "You beat NORMAN? This town\n"
+	.string "will be talking for weeks!$"
 
 

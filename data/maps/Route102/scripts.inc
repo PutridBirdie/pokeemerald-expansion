@@ -28,7 +28,18 @@ Route102_EventScript_HubGuide::
 	end
 
 Route102_EventScript_HubGuideAgain::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, Route102_EventScript_HubGuideBreakin
 	msgbox Route102_Text_HubGuideAgain, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route102_EventScript_HubGuideDecline
+	closemessage
+	warp MAP_CENTRAL_HUB, 10, 16
+	release
+	end
+
+@ Post-break-in variant: the news rides in the warp
+@ question itself, so the offer is unchanged.
+Route102_EventScript_HubGuideBreakin::
+	msgbox Route102_Text_HubGuideBreakin, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Route102_EventScript_HubGuideDecline
 	closemessage
 	warp MAP_CENTRAL_HUB, 10, 16
@@ -41,7 +52,17 @@ Route102_EventScript_HubGuideDecline::
 	end
 
 Route102_EventScript_LittleBoy::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, Route102_EventScript_LittleBoyBreakin
+	goto_if_set FLAG_ROUTE102_GRUNTS_DONE, Route102_EventScript_LittleBoyAfterGrunts
 	msgbox Route102_Text_ImNotVeryTall, MSGBOX_NPC
+	end
+
+Route102_EventScript_LittleBoyAfterGrunts::
+	msgbox Route102_Text_LittleBoyAfterGrunts, MSGBOX_NPC
+	end
+
+Route102_EventScript_LittleBoyBreakin::
+	msgbox Route102_Text_LittleBoyBreakin, MSGBOX_NPC
 	end
 
 Route102_EventScript_RouteSignOldale::
@@ -56,8 +77,31 @@ Route102_EventScript_HubPortalSign::
 	msgbox Route102_Text_HubPortalSign, MSGBOX_SIGN
 	end
 
+@ A torn note by the grunt spot (bg sign at (39,10)).
+@ Pure flavour text, readable from the start: the buyer
+@ thread as a physical trace, dropped where the grunts
+@ stood. Smoke for MAGMA, salt for AQUA.
+Route102_EventScript_DroppedNote::
+	msgbox Route102_Text_DroppedNote, MSGBOX_SIGN
+	end
+
 Route102_EventScript_Boy::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, Route102_EventScript_BoyBreakin
+	goto_if_set FLAG_BADGE01_GET, Route102_EventScript_BoyBadge
+	goto_if_set FLAG_ROUTE102_GRUNTS_DONE, Route102_EventScript_BoyAfterGrunts
 	msgbox Route102_Text_CatchWholeBunchOfPokemon, MSGBOX_NPC
+	end
+
+Route102_EventScript_BoyAfterGrunts::
+	msgbox Route102_Text_BoyAfterGrunts, MSGBOX_NPC
+	end
+
+Route102_EventScript_BoyBadge::
+	msgbox Route102_Text_BoyBadge, MSGBOX_NPC
+	end
+
+Route102_EventScript_BoyBreakin::
+	msgbox Route102_Text_BoyBreakin, MSGBOX_NPC
 	end
 
 Route102_EventScript_Calvin::
@@ -123,9 +167,29 @@ Route102_Text_ImNotVeryTall:
 	.string "Fwafwafwafwafwa…\p"
 	.string "Fwatchoo!$"
 
+Route102_Text_LittleBoyAfterGrunts:
+	.string "I saw the fight on the road!\n"
+	.string "Those grunts were SO loud!$"
+
+Route102_Text_LittleBoyBreakin:
+	.string "Did you hear? The PROF's lab\n"
+	.string "was broken into! Scary!$"
+
 Route102_Text_CatchWholeBunchOfPokemon:
 	.string "I'm going to beat loads of\n"
 	.string "POKéMON and get their EGGS!$"
+
+Route102_Text_BoyAfterGrunts:
+	.string "I saw those grunts get beat!\n"
+	.string "I want to battle like that!$"
+
+Route102_Text_BoyBadge:
+	.string "You beat the RUSTBORO GYM?\n"
+	.string "Teach me to battle like that!$"
+
+Route102_Text_BoyBreakin:
+	.string "The PROF's lab was broken into?\n"
+	.string "Scary... Stay safe out there!$"
 
 Route102_Text_RouteSignOldale:
 	.string "ROUTE 102\n"
@@ -138,6 +202,12 @@ Route102_Text_RouteSignPetalburg:
 Route102_Text_HubPortalSign:
 	.string "Something hums in the air here.\n"
 	.string "A way back to the CENTRAL HUB.$"
+
+Route102_Text_DroppedNote:
+	.string "A torn note, trampled flat.\n"
+	.string "It smells of smoke and salt.\p"
+	.string "RARE EGGS ONLY. PAY IN TOKENS.\n"
+	.string "NO QUESTIONS. - THE BUYER$"
 
 @ Cutscene version: plays automatically when the player walks into the
 @ grunts from Oldale (coord triggers in map.json), or when the player
@@ -237,6 +307,10 @@ Route102_Text_HubGuideIntro:
 Route102_Text_HubGuideAgain:
 	.string "Want to head back to\n"
 	.string "the CENTRAL HUB?$"
+
+Route102_Text_HubGuideBreakin:
+	.string "Word is the PROF's lab was\n"
+	.string "broken into! Still want the HUB?$"
 
 Route102_Text_HubGuideDecline:
 	.string "No worries! I'll be right\n"

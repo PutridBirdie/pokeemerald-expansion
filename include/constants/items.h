@@ -1075,6 +1075,12 @@ enum __attribute__((packed)) Item
     ITEM_RARE_TOKEN = 882,
     ITEM_ULTRA_RARE_TOKEN = 883,
 
+    // Egg Drop hack: Lavaridge Coal Buyer trade chain (added 5 Dec 2026).
+    // Key Items, price 0, importance 1 — cannot be tossed or sold.
+    ITEM_COAL = 884,
+    ITEM_FLINT = 885,
+    ITEM_CHARM = 886,
+
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,
 };

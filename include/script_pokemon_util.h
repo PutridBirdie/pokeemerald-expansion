@@ -4,6 +4,7 @@
 u32 ScriptGiveMon(enum Species species, u8 level, enum Item item);
 u8 ScriptGiveEgg(enum Species species);
 u32 CountPartyEggs(void);
+u32 CountPartyDistinctTypes(void);
 void RemoveSelectedPartyMon(void);
 void RemovePartyMonBySpecies(void);
 u32 AddFountainFriendship(void);

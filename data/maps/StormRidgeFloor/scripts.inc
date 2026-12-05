@@ -998,7 +998,32 @@ StormRidgeFloor_EventScript_StairsBlocked::
 
 StormRidgeFloor_EventScript_Sign::
 	buffernumberstring STR_VAR_1, VAR_RIDGE_FLOOR
+	@ Immersion: the sign reads differently as the
+	@ player descends - one short flavour page per
+	@ trainer band (1-5, 6-10, 11-15, 16-20, 21-25).
+	@ The floor number stays on the first page.
+	@ No mechanic change: same sign, same script slot.
+	goto_if_lt VAR_RIDGE_FLOOR, 6, StormRidgeFloor_EventScript_SignBand1
+	goto_if_lt VAR_RIDGE_FLOOR, 11, StormRidgeFloor_EventScript_SignBand2
+	goto_if_lt VAR_RIDGE_FLOOR, 16, StormRidgeFloor_EventScript_SignBand3
+	goto_if_lt VAR_RIDGE_FLOOR, 21, StormRidgeFloor_EventScript_SignBand4
+	msgbox StormRidgeFloor_Text_SignBand5, MSGBOX_SIGN
+	end
+
+StormRidgeFloor_EventScript_SignBand1::
 	msgbox StormRidgeFloor_Text_Sign, MSGBOX_SIGN
+	end
+
+StormRidgeFloor_EventScript_SignBand2::
+	msgbox StormRidgeFloor_Text_SignBand2, MSGBOX_SIGN
+	end
+
+StormRidgeFloor_EventScript_SignBand3::
+	msgbox StormRidgeFloor_Text_SignBand3, MSGBOX_SIGN
+	end
+
+StormRidgeFloor_EventScript_SignBand4::
+	msgbox StormRidgeFloor_Text_SignBand4, MSGBOX_SIGN
 	end
 
 StormRidgeFloor_Text_HealOffer:
@@ -1034,7 +1059,28 @@ StormRidgeFloor_Text_StairsBlocked:
 StormRidgeFloor_Text_Top:
 	.string "You reached the top\nof the ridge dungeon!$"
 StormRidgeFloor_Text_Sign:
-	.string "STORM RIDGE - FLOOR {STR_VAR_1} / 25$"
+	.string "STORM RIDGE - FLOOR {STR_VAR_1} / 25\p"
+	.string "Thunder mutters through the rock.$"
+
+@ --- Immersion: deeper-floor sign pages ---
+StormRidgeFloor_Text_SignBand2:
+	.string "STORM RIDGE - FLOOR {STR_VAR_1} / 25\p"
+	.string "Your hair stands up.\n"
+	.string "The air tastes of lightning.$"
+
+StormRidgeFloor_Text_SignBand3:
+	.string "STORM RIDGE - FLOOR {STR_VAR_1} / 25\p"
+	.string "Sparks crawl along the walls.$"
+
+StormRidgeFloor_Text_SignBand4:
+	.string "STORM RIDGE - FLOOR {STR_VAR_1} / 25\p"
+	.string "The storm is inside now.\n"
+	.string "It never leaves.$"
+
+StormRidgeFloor_Text_SignBand5:
+	.string "STORM RIDGE - FLOOR {STR_VAR_1} / 25\p"
+	.string "Lightning splits the dark below.\n"
+	.string "The top is close.$"
 StormRidgeFloor_Text_Trainer01Intro:
 	.string "My legs are fast"
 	.string "as lightning! Race me!$"

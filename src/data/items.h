@@ -2709,6 +2709,61 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_BottleCap,
     },
 
+    // Egg Drop hack: Lavaridge Coal Buyer trade chain (added 5 Dec 2026).
+    // Key Items so they cannot be tossed or sold. Icons are vanilla
+    // reuses: Charcoal for coal, a yellow shard for flint, the Amulet
+    // Coin for the charm.
+    [ITEM_COAL] =
+    {
+        .name = ITEM_NAME("Coal"),
+        .price = 0,
+        .importance = 1,
+        .description = COMPOUND_STRING(
+            "Coal from the LAVARIDGE\n"
+            "volcano. It is warm\n"
+            "to the touch."),
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_Charcoal,
+        .iconPalette = gItemIconPalette_Charcoal,
+    },
+
+    [ITEM_FLINT] =
+    {
+        .name = ITEM_NAME("Flint"),
+        .price = 0,
+        .importance = 1,
+        .description = COMPOUND_STRING(
+            "A sharp piece of flint.\n"
+            "It throws sparks when\n"
+            "struck on steel."),
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_Shard,
+        .iconPalette = gItemIconPalette_YellowShard,
+    },
+
+    [ITEM_CHARM] =
+    {
+        .name = ITEM_NAME("Charm"),
+        .price = 0,
+        .importance = 1,
+        .description = COMPOUND_STRING(
+            "A handmade charm.\n"
+            "Someone in LAVARIDGE\n"
+            "wants it very badly."),
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 30,
+        .iconPic = gItemIcon_AmuletCoin,
+        .iconPalette = gItemIconPalette_AmuletCoin,
+    },
+
     // Egg Drop hack: evolution-crafting shards. Icon is the vanilla
     // shard icon, recoloured per shard. Price 0 so they can't be sold.
     [ITEM_FIRE_SHARD] =

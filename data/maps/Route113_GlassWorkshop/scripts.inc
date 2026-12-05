@@ -23,6 +23,11 @@ Route113_GlassWorkshop_EventScript_ReenterWorkshopAfterSootSack::
 Route113_GlassWorkshop_EventScript_GlassWorker::
 	lock
 	faceplayer
+	@ Meteor-count witness branch (quest logic only; the vanilla
+	@ soot-sack shop below is untouched). When the kid's count
+	@ has come up short, the glassworker is the one witness who
+	@ watches the road all day.
+	goto_if_eq VAR_FALLARBOR_METEOR_QUEST, 2, Route113_GlassWorkshop_EventScript_MeteorWitness
 	goto_if_ge VAR_GLASS_WORKSHOP_STATE, 10, Route113_GlassWorkshop_EventScript_GiveItemAfterNoRoom
 	goto_if_eq VAR_GLASS_WORKSHOP_STATE, 2, Route113_GlassWorkshop_EventScript_CheckCollectedAsh
 	goto_if_eq VAR_GLASS_WORKSHOP_STATE, 1, Route113_GlassWorkshop_EventScript_ExplainSootSack
@@ -377,4 +382,31 @@ Route113_GlassWorkshop_Text_FunToBlowGlassFlute:
 	.string "It's fun to blow a glass flute while\n"
 	.string "my boss is talking.\p"
 	.string "Huff-huff! Puff-puff!$"
+
+@ Meteor-count witness: the glassworker watches the road all
+@ day from the workshop door. He saw the dark-coated man take
+@ the sixth bit. Advances VAR_FALLARBOR_METEOR_QUEST 2 -> 3.
+@ His half of the whisper is only what he saw; the kid draws
+@ the conclusion back in Fallarbor, so neither NPC lectures.
+Route113_GlassWorkshop_EventScript_MeteorWitness::
+	msgbox Route113_GlassWorkshop_Text_MeteorWitness, MSGBOX_DEFAULT
+	closemessage
+	msgbox Route113_GlassWorkshop_Text_MeteorWitnessEast, MSGBOX_DEFAULT
+	closemessage
+	msgbox Route113_GlassWorkshop_Text_MeteorWitnessGlance, MSGBOX_DEFAULT
+	setvar VAR_FALLARBOR_METEOR_QUEST, 3
+	release
+	end
+
+Route113_GlassWorkshop_Text_MeteorWitness:
+	.string "A dark coat? Aye, I saw him.\n"
+	.string "From the door, plain as day.$"
+
+Route113_GlassWorkshop_Text_MeteorWitnessEast:
+	.string "Carried something wrapped\n"
+	.string "in cloth. Heading east.$"
+
+Route113_GlassWorkshop_Text_MeteorWitnessGlance:
+	.string "Didn't spare the other bits\n"
+	.string "a single glance.$"
 

@@ -102,6 +102,13 @@ Route104_MrBrineysHouse_EventScript_Peeko::
 	release
 	end
 
+@ Immersion: readable object, the chart on the north wall
+@ (bg sign at 8,1). Plants the no-lights boat the player will
+@ hear about again later. Optional, never quest-gated.
+Route104_MrBrineysHouse_EventScript_SeaChart::
+	msgbox Route104_MrBrineysHouse_Text_SeaChart, MSGBOX_SIGN
+	end
+
 Route104_MrBrineysHouse_Text_WaitUpPeeko:
 	.string "MR. BRINEY: Hold on, lass!\n"
 	.string "Wait up, PEEKO!$"
@@ -136,6 +143,12 @@ Route104_MrBrineysHouse_Text_TellMeWheneverYouWantToSail:
 
 Route104_MrBrineysHouse_Text_Peeko:
 	.string "PEEKO: Pii piihyoro!$"
+
+Route104_MrBrineysHouse_Text_SeaChart:
+	.string "BRINEY's sea chart.\p"
+	.string "A pencilled note reads:\n"
+	.string "Boat, no lights, off ROUTE 104.\n"
+	.string "Steer clear.$"
 
 Route104_MrBrineysHouse_Text_BrineyNotYet:
 	.string "MR. BRINEY: Ahoy!\p"

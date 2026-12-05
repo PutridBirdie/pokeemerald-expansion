@@ -2,6 +2,18 @@ LilycoveCity_LilycoveMuseum_1F_MapScripts::
 	.byte 0
 
 LilycoveCity_LilycoveMuseum_1F_EventScript_Greeter::
+	goto_if_eq VAR_LILYCOVE_AUCTION_QUEST, 4, LilycoveCity_LilycoveMuseum_1F_EventScript_GreeterClue
+	goto LilycoveCity_LilycoveMuseum_1F_EventScript_GreeterVanilla
+
+@ Auction investigation clue 1 (flag-0 NPC, always present).
+@ Falls back to the vanilla greeting once the clue is heard.
+LilycoveCity_LilycoveMuseum_1F_EventScript_GreeterClue::
+	goto_if_set FLAG_LILYCOVE_AUCTION_CLUE_1, LilycoveCity_LilycoveMuseum_1F_EventScript_GreeterVanilla
+	msgbox LilycoveCity_LilycoveMuseum_1F_Text_GreeterClue, MSGBOX_SIGN
+	setflag FLAG_LILYCOVE_AUCTION_CLUE_1
+	end
+
+LilycoveCity_LilycoveMuseum_1F_EventScript_GreeterVanilla::
 	msgbox LilycoveCity_LilycoveMuseum_1F_Text_WelcomeToLilycoveMuseum, MSGBOX_SIGN
 	end
 
@@ -85,7 +97,15 @@ LilycoveCity_LilycoveMuseum_1F_Movement_FollowCuratorNorth:
 	step_end
 
 LilycoveCity_LilycoveMuseum_1F_EventScript_OldPainting::
+	goto_if_eq VAR_LILYCOVE_AUCTION_QUEST, 1, LilycoveCity_LilycoveMuseum_1F_EventScript_OldPaintingQuest
 	msgbox LilycoveCity_LilycoveMuseum_1F_Text_VeryOldPainting, MSGBOX_SIGN
+	end
+
+@ Auction step: verify the painting. The dark-sun mark in the
+@ corner proves it is the lot the auctioneer described.
+LilycoveCity_LilycoveMuseum_1F_EventScript_OldPaintingQuest::
+	msgbox LilycoveCity_LilycoveMuseum_1F_Text_OldPaintingQuest, MSGBOX_SIGN
+	setvar VAR_LILYCOVE_AUCTION_QUEST, 2
 	end
 
 LilycoveCity_LilycoveMuseum_1F_EventScript_FantasyPainting::
@@ -121,10 +141,32 @@ LilycoveCity_LilycoveMuseum_1F_EventScript_StoneTablet::
 	end
 
 LilycoveCity_LilycoveMuseum_1F_EventScript_SchoolKidM::
+	goto_if_eq VAR_LILYCOVE_AUCTION_QUEST, 4, LilycoveCity_LilycoveMuseum_1F_EventScript_SchoolKidMClue
+	goto LilycoveCity_LilycoveMuseum_1F_EventScript_SchoolKidMVanilla
+
+@ Auction investigation clue 3 (flag-0 NPC, always present).
+LilycoveCity_LilycoveMuseum_1F_EventScript_SchoolKidMClue::
+	goto_if_set FLAG_LILYCOVE_AUCTION_CLUE_3, LilycoveCity_LilycoveMuseum_1F_EventScript_SchoolKidMVanilla
+	msgbox LilycoveCity_LilycoveMuseum_1F_Text_SchoolKidMClue, MSGBOX_NPC
+	setflag FLAG_LILYCOVE_AUCTION_CLUE_3
+	end
+
+LilycoveCity_LilycoveMuseum_1F_EventScript_SchoolKidMVanilla::
 	msgbox LilycoveCity_LilycoveMuseum_1F_Text_MustntForgetLoveForFineArts, MSGBOX_NPC
 	end
 
 LilycoveCity_LilycoveMuseum_1F_EventScript_Artist1::
+	goto_if_eq VAR_LILYCOVE_AUCTION_QUEST, 4, LilycoveCity_LilycoveMuseum_1F_EventScript_Artist1Clue
+	goto LilycoveCity_LilycoveMuseum_1F_EventScript_Artist1Vanilla
+
+@ Auction investigation clue 2 (flag-0 NPC, always present).
+LilycoveCity_LilycoveMuseum_1F_EventScript_Artist1Clue::
+	goto_if_set FLAG_LILYCOVE_AUCTION_CLUE_2, LilycoveCity_LilycoveMuseum_1F_EventScript_Artist1Vanilla
+	msgbox LilycoveCity_LilycoveMuseum_1F_Text_Artist1Clue, MSGBOX_NPC
+	setflag FLAG_LILYCOVE_AUCTION_CLUE_2
+	end
+
+LilycoveCity_LilycoveMuseum_1F_EventScript_Artist1Vanilla::
 	msgbox LilycoveCity_LilycoveMuseum_1F_Text_ThisMuseumIsInspiration, MSGBOX_NPC
 	end
 
@@ -191,6 +233,26 @@ LilycoveCity_LilycoveMuseum_1F_Text_ExcellentCanYouComeWithMe:
 	.string "Ah, excellent!\n"
 	.string "You do like paintings!\p"
 	.string "Then, may I ask you to come with me?$"
+
+@ Auction quest texts (1F): the verification mark and the three
+@ investigation clues.
+LilycoveCity_LilycoveMuseum_1F_Text_OldPaintingQuest:
+	.string "An old painting. In the corner,\n"
+	.string "a small dark sun is painted.\p"
+	.string "Someone painted over it.\n"
+	.string "The mark is still there.$"
+
+LilycoveCity_LilycoveMuseum_1F_Text_GreeterClue:
+	.string "A man in a dark coat asked\n"
+	.string "for the old painting. By name.$"
+
+LilycoveCity_LilycoveMuseum_1F_Text_Artist1Clue:
+	.string "Triple price, cash, no name.\n"
+	.string "That is not a collector.$"
+
+LilycoveCity_LilycoveMuseum_1F_Text_SchoolKidMClue:
+	.string "I heard him say 'dark sun'!\n"
+	.string "Like a secret word!$"
 
 LilycoveCity_LilycoveMuseum_1F_Text_VeryOldPainting:
 	.string "It's a very old painting.\n"

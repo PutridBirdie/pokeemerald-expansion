@@ -31,6 +31,34 @@
       "dest_warp_id": "0"
     }
   ],
-  "coord_events": [],
+  "coord_events": [
+    {
+      "type": "trigger",
+      "x": 6,
+      "y": 7,
+      "elevation": 3,
+      "var": "VAR_SOOTOPOLIS_DIVE_QUEST",
+      "var_value": "1",
+      "script": "Underwater_SootopolisCity_EventScript_DiveSpotPearl"
+    },
+    {
+      "type": "trigger",
+      "x": 13,
+      "y": 7,
+      "elevation": 3,
+      "var": "VAR_SOOTOPOLIS_DIVE_QUEST",
+      "var_value": "2",
+      "script": "Underwater_SootopolisCity_EventScript_DiveSpotShard"
+    },
+    {
+      "type": "trigger",
+      "x": 11,
+      "y": 5,
+      "elevation": 3,
+      "var": "VAR_SOOTOPOLIS_DIVE_QUEST",
+      "var_value": "3",
+      "script": "Underwater_SootopolisCity_EventScript_DiveSpotRing"
+    }
+  ],
   "bg_events": []
 }

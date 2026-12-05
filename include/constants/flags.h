@@ -89,16 +89,16 @@
 #define FLAG_HIDE_LAB_MAY 0x43 // Hide May in Birch's lab until the break-in scene
 #define FLAG_MAY_SUMMONS_DONE 0x44 // May break-in: the Rustboro scientist has delivered the summons
 #define FLAG_HIDE_RUSTBORO_MAY_SCIENTIST 0x45 // Hide the summons scientist in Rustboro City
-#define FLAG_UNUSED_0x046    0x46 // Unused Flag
-#define FLAG_UNUSED_0x047    0x47 // Unused Flag
-#define FLAG_UNUSED_0x048    0x48 // Unused Flag
-#define FLAG_UNUSED_0x049    0x49 // Unused Flag
-#define FLAG_UNUSED_0x04A    0x4A // Unused Flag
-#define FLAG_UNUSED_0x04B    0x4B // Unused Flag
-#define FLAG_UNUSED_0x04C    0x4C // Unused Flag
-#define FLAG_UNUSED_0x04D    0x4D // Unused Flag
-#define FLAG_UNUSED_0x04E    0x4E // Unused Flag
-#define FLAG_UNUSED_0x04F    0x4F // Unused Flag
+#define FLAG_FALLARBOR_DIG_SPOT 0x46 // 12-town story quest flag
+#define FLAG_FALLARBOR_DIG_SPOT_DEEP 0x47 // 12-town story quest flag
+#define FLAG_FALLARBOR_METEOR_1 0x48 // 12-town story quest flag
+#define FLAG_FALLARBOR_METEOR_2 0x49 // 12-town story quest flag
+#define FLAG_FALLARBOR_METEOR_3 0x4A // 12-town story quest flag
+#define FLAG_FALLARBOR_METEOR_4 0x4B // 12-town story quest flag
+#define FLAG_FALLARBOR_METEOR_5 0x4C // 12-town story quest flag
+#define FLAG_HIDE_PACIFIDLOG_BOTTLE 0x4D // 12-town story quest flag
+#define FLAG_HIDE_PACIFIDLOG_WAILMER 0x4E // 12-town story quest flag
+#define FLAG_HIDE_MAUVILLE_GAME_CORNER_FITTER_JO 0x4F // 12-town story quest flag
 
 // Scripts
 #define FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL  0x50
@@ -106,8 +106,8 @@
 #define FLAG_RESCUED_BIRCH                       0x52
 #define FLAG_LEGENDARIES_IN_SOOTOPOLIS           0x53
 
-#define FLAG_UNUSED_0x054                    0x54  // Unused Flag
-#define FLAG_UNUSED_0x055                    0x55  // Unused Flag
+#define FLAG_HIDE_MAUVILLE_GAME_CORNER_FITTER_PAT 0x54  // 12-town story quest flag
+#define FLAG_MAUVILLE_SUBSTATION_A 0x55  // 12-town story quest flag
 
 #define FLAG_HIDE_CONTEST_POKE_BALL          0x56  // Always set after new game, object it hides is added directly
 #define FLAG_MET_RIVAL_MOM                   0x57
@@ -128,7 +128,7 @@
 #define FLAG_MOSSDEEP_GYM_SWITCH_3           0x66 //
 #define FLAG_MOSSDEEP_GYM_SWITCH_4           0x67 //
 
-#define FLAG_UNUSED_0x068                    0x68  // Unused Flag
+#define FLAG_MAUVILLE_SUBSTATION_B 0x68  // 12-town story quest flag
 
 #define FLAG_OCEANIC_MUSEUM_MET_REPORTER     0x69
 #define FLAG_RECEIVED_HM_STRENGTH            0x6A
@@ -263,7 +263,7 @@
 #define FLAG_RECEIVED_TM_ROAR                0xE7
 #define FLAG_RECEIVED_TM_GIGA_DRAIN          0xE8
 
-#define FLAG_UNUSED_0x0E9                    0xE9 // Unused Flag
+#define FLAG_MAUVILLE_SUBSTATION_C 0xE9 // 12-town story quest flag
 
 #define FLAG_RECEIVED_TM_REST                0xEA
 #define FLAG_RECEIVED_TM_ATTRACT             0xEB
@@ -468,8 +468,8 @@
 #define FLAG_REGISTERED_DRAKE                (TRAINER_REGISTERED_FLAGS_START + REMATCH_DRAKE)
 #define FLAG_REGISTERED_WALLACE              (TRAINER_REGISTERED_FLAGS_START + REMATCH_WALLACE)
 
-#define FLAG_UNUSED_0x1AA                    0x1AA // Unused Flag
-#define FLAG_UNUSED_0x1AB                    0x1AB // Unused Flag
+#define FLAG_MAUVILLE_SUBSTATION_D 0x1AA // 12-town story quest flag
+#define FLAG_LAVARIDGE_BUYER_FIGURE 0x1AB // 12-town story quest flag
 
 #define FLAG_DEFEATED_DEOXYS                 0x1AC
 #define FLAG_BATTLED_DEOXYS                  0x1AD
@@ -518,18 +518,18 @@
 #define FLAG_ENABLE_TATE_AND_LIZA_MATCH_CALL 0x1D8
 #define FLAG_ENABLE_JUAN_MATCH_CALL          0x1D9
 
-#define FLAG_UNUSED_0x1DA                    0x1DA // Unused Flag
+#define FLAG_LAVARIDGE_CAMERUPT_BEATEN 0x1DA // 12-town story quest flag
 
 #define FLAG_SHOWN_MYSTIC_TICKET             0x1DB
 #define FLAG_DEFEATED_HO_OH                  0x1DC
 #define FLAG_DEFEATED_LUGIA                  0x1DD
 
-#define FLAG_UNUSED_0x1DE                    0x1DE // Unused Flag
-#define FLAG_UNUSED_0x1DF                    0x1DF // Unused Flag
-#define FLAG_UNUSED_0x1E0                    0x1E0 // Unused Flag
-#define FLAG_UNUSED_0x1E1                    0x1E1 // Unused Flag
-#define FLAG_UNUSED_0x1E2                    0x1E2 // Unused Flag
-#define FLAG_UNUSED_0x1E3                    0x1E3 // Unused Flag
+#define FLAG_LAVARIDGE_HOUNDOOM_BEATEN 0x1DE // 12-town story quest flag
+#define FLAG_LAVARIDGE_SLUGMA_HEALED 0x1DF // 12-town story quest flag
+#define FLAG_LAVARIDGE_TORKOAL_BEATEN 0x1E0 // 12-town story quest flag
+#define FLAG_HIDE_PETALBURG_ESCORT_KID 0x1E1 // 12-town story quest flag
+#define FLAG_HIDE_PETALBURG_WOODS_NEST 0x1E2 // 12-town story quest flag
+#define FLAG_HIDE_PETALBURG_WOODS_SHROOMISH 0x1E3 // 12-town story quest flag
 
 // Mystery Gift Flags (Unknown)
 #define FLAG_MYSTERY_GIFT_DONE               0x1E4
@@ -663,6 +663,17 @@
 #define FLAG_HIDDEN_ITEM_NAVEL_ROCK_TOP_SACRED_ASH           (FLAG_HIDDEN_ITEMS_START + 0x6D)
 #define FLAG_HIDDEN_ITEM_ROUTE_123_RARE_CANDY                (FLAG_HIDDEN_ITEMS_START + 0x6E)
 #define FLAG_HIDDEN_ITEM_ROUTE_105_BIG_PEARL                 (FLAG_HIDDEN_ITEMS_START + 0x6F)
+// 0x70 is deliberately skipped: FLAG_HIDDEN_ITEMS_START + 0x70
+// is 0x264, already FLAG_HIDE_RUSTBORO_CITY_FOSSIL_STRANGER.
+// These three map to 0x265-0x267, verified free (FLAG_UNUSED).
+#define FLAG_HIDDEN_ITEM_OLDALE_TOWN_FIRE_SHARD              (FLAG_HIDDEN_ITEMS_START + 0x71)
+#define FLAG_HIDDEN_ITEM_ROUTE_102_ANTIDOTE                  (FLAG_HIDDEN_ITEMS_START + 0x72)
+#define FLAG_HIDDEN_ITEM_ROUTE_102_WATER_SHARD               (FLAG_HIDDEN_ITEMS_START + 0x73)
+#define FLAG_HIDDEN_ITEM_LITTLEROOT_TOWN_POTION               (FLAG_HIDDEN_ITEMS_START + 0x74)
+#define FLAG_HIDDEN_ITEM_ROUTE_101_LEAF_SHARD                  (FLAG_HIDDEN_ITEMS_START + 0x75)
+#define FLAG_HIDDEN_ITEM_PETALBURG_CITY_TINY_MUSHROOM         (FLAG_HIDDEN_ITEMS_START + 0x76)
+#define FLAG_HIDDEN_ITEM_ROUTE_104_STARDUST                    (FLAG_HIDDEN_ITEMS_START + 0x77)
+#define FLAG_HIDDEN_ITEM_ROUTE_104_PEARL                       (FLAG_HIDDEN_ITEMS_START + 0x78)
 
 #define FLAG_HIDE_RUSTBORO_CITY_FOSSIL_STRANGER 0x264 // Rustboro quest: fossil thief's stranger hidden except during the alley scene
 #define FLAG_UNUSED_0x265  0x265 // Unused Flag
@@ -673,36 +684,36 @@
 #define FLAG_UNUSED_0x26A  0x26A // Unused Flag
 #define FLAG_UNUSED_0x26B  0x26B // Unused Flag
 #define FLAG_UNUSED_0x26C  0x26C // Unused Flag
-#define FLAG_UNUSED_0x26D  0x26D // Unused Flag
-#define FLAG_UNUSED_0x26E  0x26E // Unused Flag
-#define FLAG_UNUSED_0x26F  0x26F // Unused Flag
-#define FLAG_UNUSED_0x270  0x270 // Unused Flag
-#define FLAG_UNUSED_0x271  0x271 // Unused Flag
-#define FLAG_UNUSED_0x272  0x272 // Unused Flag
-#define FLAG_UNUSED_0x273  0x273 // Unused Flag
-#define FLAG_UNUSED_0x274  0x274 // Unused Flag
-#define FLAG_UNUSED_0x275  0x275 // Unused Flag
-#define FLAG_UNUSED_0x276  0x276 // Unused Flag
-#define FLAG_UNUSED_0x277  0x277 // Unused Flag
-#define FLAG_UNUSED_0x278  0x278 // Unused Flag
-#define FLAG_UNUSED_0x279  0x279 // Unused Flag
-#define FLAG_UNUSED_0x27A  0x27A // Unused Flag
-#define FLAG_UNUSED_0x27B  0x27B // Unused Flag
-#define FLAG_UNUSED_0x27C  0x27C // Unused Flag
-#define FLAG_UNUSED_0x27D  0x27D // Unused Flag
-#define FLAG_UNUSED_0x27E  0x27E // Unused Flag
-#define FLAG_UNUSED_0x27F  0x27F // Unused Flag
-#define FLAG_UNUSED_0x280  0x280 // Unused Flag
-#define FLAG_UNUSED_0x281  0x281 // Unused Flag
-#define FLAG_UNUSED_0x282  0x282 // Unused Flag
-#define FLAG_UNUSED_0x283  0x283 // Unused Flag
-#define FLAG_UNUSED_0x284  0x284 // Unused Flag
-#define FLAG_UNUSED_0x285  0x285 // Unused Flag
-#define FLAG_UNUSED_0x286  0x286 // Unused Flag
-#define FLAG_UNUSED_0x287  0x287 // Unused Flag
-#define FLAG_UNUSED_0x288  0x288 // Unused Flag
-#define FLAG_UNUSED_0x289  0x289 // Unused Flag
-#define FLAG_UNUSED_0x28A  0x28A // Unused Flag
+#define FLAG_HIDE_SLATEPORT_MUSEUM_CURATOR 0x26D // 12-town story quest flag
+#define FLAG_HIDE_SLATEPORT_MUSEUM_FEATHER 0x26E // 12-town story quest flag
+#define FLAG_SLATEPORT_HAGGLE_WITNESS_SAILOR 0x26F // 12-town story quest flag
+#define FLAG_SLATEPORT_HAGGLE_WITNESS_SHOPPER 0x270 // 12-town story quest flag
+#define FLAG_SLATEPORT_HAGGLE_WITNESS_TRADER 0x271 // 12-town story quest flag
+#define FLAG_LILYCOVE_AUCTION_CLUE_1 0x272 // 12-town story quest flag
+#define FLAG_LILYCOVE_AUCTION_CLUE_2 0x273 // 12-town story quest flag
+#define FLAG_LILYCOVE_AUCTION_CLUE_3 0x274 // 12-town story quest flag
+#define FLAG_LILYCOVE_AUCTION_OVERPAID 0x275 // 12-town story quest flag
+#define FLAG_HIDE_FORTREE_FAKE_EGG 0x276 // 12-town story quest flag
+#define FLAG_HIDE_FORTREE_NEST_THIEF 0x277 // 12-town story quest flag
+#define FLAG_FORTREE_LEDGER_ASKED_MARO 0x278 // 12-town story quest flag
+#define FLAG_FORTREE_LEDGER_ASKED_LENA 0x279 // 12-town story quest flag
+#define FLAG_FORTREE_LEDGER_ASKED_PIP 0x27A // 12-town story quest flag
+#define FLAG_HIDE_FORTREE_ROPE 0x27B // 12-town story quest flag
+#define FLAG_HIDE_FORTREE_PEST_KID 0x27C // 12-town story quest flag
+#define FLAG_HIDE_SOOTOPOLIS_CITY_CAVE_GRUNT 0x27D // 12-town story quest flag
+#define FLAG_HIDE_SOOTOPOLIS_CITY_CAVE_OFFICER 0x27E // 12-town story quest flag
+#define FLAG_HIDE_SOOTOPOLIS_CITY_CAVE_WATCHER 0x27F // 12-town story quest flag
+#define FLAG_HIDE_SOOTOPOLIS_CITY_RIVAL_COOK 0x280 // 12-town story quest flag
+#define FLAG_HIDE_SOOTOPOLIS_CITY_YOUNG_DIVER 0x281 // 12-town story quest flag
+#define FLAG_HIDE_PETALBURG_WOODS_THIEF 0x282 // 12-town story quest flag
+#define FLAG_MOSSDEEP_TOUR_CENTER 0x283 // 12-town story quest flag
+#define FLAG_MOSSDEEP_TOUR_CITY 0x284 // 12-town story quest flag
+#define FLAG_MOSSDEEP_TOUR_GYM 0x285 // 12-town story quest flag
+#define FLAG_MOSSDEEP_TOUR_ROCK 0x286 // 12-town story quest flag
+#define FLAG_MOSSDEEP_TOUR_ROCKET 0x287 // 12-town story quest flag
+#define FLAG_MOSSDEEP_ROCK_ASKED_POKEFAN 0x288 // 12-town story quest flag
+#define FLAG_MOSSDEEP_ROCK_ASKED_SAILOR 0x289 // 12-town story quest flag
+#define FLAG_HIDE_MOSSDEEP_FLOOR_AGENT 0x28A // 12-town story quest flag
 #define FLAG_UNUSED_0x28B  0x28B // Unused Flag
 #define FLAG_UNUSED_0x28C  0x28C // Unused Flag
 #define FLAG_UNUSED_0x28D  0x28D // Unused Flag
@@ -1178,7 +1189,7 @@
 #define FLAG_ITEM_OLD_MAGMA_HIDEOUT_B1F_MASTER_BALL                 0x465 // Unused Flag, leftover from the Ruby Magma hideout
 #define FLAG_ITEM_OLD_MAGMA_HIDEOUT_B1F_MAX_ELIXIR                  0x466 // Unused Flag, leftover from the Ruby Magma hideout
 #define FLAG_ITEM_OLD_MAGMA_HIDEOUT_B2F_NEST_BALL                   0x467 // Unused Flag, leftover from the Ruby Magma hideout
-#define FLAG_UNUSED_0x468                                           0x468 // Unused Flag
+#define FLAG_ITEM_DEWFORD_TOWN_WATER_SHARD                            0x468 // Immersion: hidden Water Shard washed up on Dewford beach
 #define FLAG_ITEM_MT_PYRE_2F_ULTRA_BALL                             0x469
 #define FLAG_ITEM_MT_PYRE_4F_SEA_INCENSE                            0x46A
 #define FLAG_ITEM_SAFARI_ZONE_SOUTH_WEST_MAX_REVIVE                 0x46B
@@ -1186,7 +1197,7 @@
 #define FLAG_ITEM_MOSSDEEP_STEVENS_HOUSE_HM08                       0x46D // Unused Flag, leftover from R/S. HM08 is given to the player directly in Emerald
 #define FLAG_ITEM_ROUTE_119_NUGGET                                  0x46E
 #define FLAG_ITEM_ROUTE_104_POTION                                  0x46F
-#define FLAG_UNUSED_0x470                                           0x470 // Unused Flag
+#define FLAG_ITEM_PETALBURG_CITY_REVIVE                                0x470 // Immersion: visible Revive ball west of Wally's house (4,6)
 #define FLAG_ITEM_ROUTE_103_PP_UP                                   0x471
 #define FLAG_UNUSED_0x472                                           0x472 // Unused Flag
 #define FLAG_ITEM_ROUTE_108_STAR_PIECE                              0x473
@@ -1222,16 +1233,16 @@
 #define FLAG_ITEM_SAFARI_ZONE_NORTH_EAST_NUGGET                     0x491
 #define FLAG_ITEM_SAFARI_ZONE_SOUTH_EAST_BIG_PEARL                  0x492
 
-#define FLAG_UNUSED_0x493                                           0x493 // Unused Flag
-#define FLAG_UNUSED_0x494                                           0x494 // Unused Flag
-#define FLAG_UNUSED_0x495                                           0x495 // Unused Flag
-#define FLAG_UNUSED_0x496                                           0x496 // Unused Flag
-#define FLAG_UNUSED_0x497                                           0x497 // Unused Flag
-#define FLAG_UNUSED_0x498                                           0x498 // Unused Flag
-#define FLAG_UNUSED_0x499                                           0x499 // Unused Flag
-#define FLAG_UNUSED_0x49A                                           0x49A // Unused Flag
-#define FLAG_UNUSED_0x49B                                           0x49B // Unused Flag
-#define FLAG_UNUSED_0x49C                                           0x49C // Unused Flag
+#define FLAG_ITEM_RUSTBORO_CITY_LEAF_SHARD                         0x493 // Rustboro immersion: hidden Leaf Shard ball in the NW corner (1,2)
+#define FLAG_ITEM_CENTRAL_HUB_RARE_CANDY                            0x494 // Hub immersion: hidden Rare Candy ball at the west edge (2,10)
+#define FLAG_ITEM_CANOPY_MIRE_SUPER_POTION                          0x495 // Mire immersion: hidden Super Potion ball in the NW corner (2,2)
+#define FLAG_ITEM_SUNBAKED_QUARRY_ESCAPE_ROPE                       0x496 // Quarry immersion: hidden Escape Rope ball on the east edge (17,15)
+#define FLAG_ITEM_TIDAL_COVES_PEARL                                 0x497 // Coves immersion: hidden Pearl ball on the south sand (16,16)
+#define FLAG_ITEM_STORM_RIDGE_ELIXIR                                0x498 // Ridge immersion: hidden Elixir ball in the NE corner (17,4)
+#define FLAG_ITEM_CANOPY_MIRE_FLOOR_REVIVE                          0x499 // Mire floor immersion: hidden Revive ball in the SW corner (2,17)
+#define FLAG_ITEM_SUNBAKED_QUARRY_FLOOR_HYPER_POTION                0x49A // Quarry floor immersion: hidden Hyper Potion ball in the SE (16,16)
+#define FLAG_ITEM_TIDAL_COVES_FLOOR_NUGGET                          0x49B // Coves floor immersion: hidden Nugget ball on the west sand (2,15)
+#define FLAG_ITEM_STORM_RIDGE_FLOOR_RARE_CANDY                      0x49C // Ridge floor immersion: hidden Rare Candy ball on the west edge (2,5)
 #define FLAG_UNUSED_0x49D                                           0x49D // Unused Flag
 #define FLAG_UNUSED_0x49E                                           0x49E // Unused Flag
 #define FLAG_UNUSED_0x49F                                           0x49F // Unused Flag
@@ -1590,7 +1601,7 @@
 #define FLAG_DAILY_FLOWER_SHOP_RECEIVED_BERRY       (DAILY_FLAGS_START + 0x10)
 #define FLAG_DAILY_BERRY_MASTERS_WIFE               (DAILY_FLAGS_START + 0x11)
 #define FLAG_DAILY_SOOTOPOLIS_RECEIVED_BERRY        (DAILY_FLAGS_START + 0x12)
-#define FLAG_UNUSED_0x933                           (DAILY_FLAGS_START + 0x13) // Unused Flag
+#define FLAG_DAILY_SOOTOPOLIS_SPONSOR_GIVEN (DAILY_FLAGS_START + 0x13) // 12-town story quest flag
 #define FLAG_DAILY_APPRENTICE_LEAVES                (DAILY_FLAGS_START + 0x14)
 
 #define FLAG_UNUSED_0x935                           (DAILY_FLAGS_START + 0x15) // Unused Flag

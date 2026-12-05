@@ -111,7 +111,24 @@ PetalburgCity_Gym_EventScript_NormanPostBattle::
 	goto_if_eq VAR_RESULT, TRUE, PetalburgCity_Gym_EventScript_GiveEnigmaBerry
 	goto_if_unset FLAG_RECEIVED_TM_FACADE, PetalburgCity_Gym_EventScript_GiveFacade2
 	goto_if_set FLAG_SYS_GAME_CLEAR, PetalburgCity_Gym_EventScript_NoAmountOfTrainingIsEnough
+	goto_if_set FLAG_TEMP_1, PetalburgCity_Gym_EventScript_NormanBreakin
+	goto_if_set FLAG_MAY_BREAKIN_DONE, PetalburgCity_Gym_EventScript_NormanBreakinFirst
 	msgbox PetalburgCity_Gym_Text_DadGoingToKeepTraining, MSGBOX_DEFAULT
+	release
+	end
+
+@ Immersion: NORMAN heard about the lab break-in. First talk
+@ after the FACADE hand-out keeps his training line and sets
+@ FLAG_TEMP_1; later talks in the same visit show the break-in
+@ line, so neither line is lost. FLAG_TEMP_1 resets on map exit.
+PetalburgCity_Gym_EventScript_NormanBreakinFirst::
+	msgbox PetalburgCity_Gym_Text_DadGoingToKeepTraining, MSGBOX_DEFAULT
+	setflag FLAG_TEMP_1
+	release
+	end
+
+PetalburgCity_Gym_EventScript_NormanBreakin::
+	msgbox PetalburgCity_Gym_Text_NormanBreakin, MSGBOX_DEFAULT
 	release
 	end
 
@@ -793,7 +810,15 @@ PetalburgCity_Gym_EventScript_GymGuide::
 	lock
 	faceplayer
 	goto_if_set FLAG_DEFEATED_PETALBURG_GYM, PetalburgCity_Gym_EventScript_GymGuidePostVictory
+	goto_if_set FLAG_MAY_BREAKIN_DONE, PetalburgCity_Gym_EventScript_GymGuideBreakin
 	msgbox PetalburgCity_Gym_Text_GymGuideAdvice, MSGBOX_DEFAULT
+	release
+	end
+
+@ Immersion: the guide hears the break-in gossip too. Checked
+@ after the post-victory line so beating NORMAN still shows it.
+PetalburgCity_Gym_EventScript_GymGuideBreakin::
+	msgbox PetalburgCity_Gym_Text_GymGuideBreakin, MSGBOX_DEFAULT
 	release
 	end
 
@@ -934,6 +959,17 @@ PetalburgCity_Gym_Text_GymGuidePostVictory:
 	.string "your own father!\p"
 	.string "Like, whoa!\n"
 	.string "What a stunning turn of events!$"
+
+PetalburgCity_Gym_Text_GymGuideBreakin:
+	.string "Did you hear? Someone broke\n"
+	.string "into a lab in LITTLEROOT.\p"
+	.string "An EGG got stolen. Wild, right?$"
+
+PetalburgCity_Gym_Text_NormanBreakin:
+	.string "DAD: Word is, someone broke\n"
+	.string "into BIRCH's lab.\p"
+	.string "He'll want your help, I expect.\n"
+	.string "Go see him when you can.$"
 
 PetalburgCity_Gym_Text_RandallIntro:
 	.string "The ability to attack before the\n"

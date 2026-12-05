@@ -165,10 +165,16 @@ RustboroCity_DevonCorp_1F_EventScript_GotRobbed::
 RustboroCity_DevonCorp_1F_EventScript_Greeter::
 	lock
 	faceplayer
+	goto_if_set FLAG_MAY_BREAKIN_DONE, RustboroCity_DevonCorp_1F_EventScript_GreeterBreakIn
 	goto_if_set FLAG_RETURNED_DEVON_GOODS, RustboroCity_DevonCorp_1F_EventScript_WelcomeToDevonCorp
 	goto_if_set FLAG_RECOVERED_DEVON_GOODS, RustboroCity_DevonCorp_1F_EventScript_StaffGotRobbed
 	goto_if_set FLAG_DEVON_GOODS_STOLEN, RustboroCity_DevonCorp_1F_EventScript_StaffGotRobbed
 	msgbox RustboroCity_DevonCorp_1F_Text_WelcomeToDevonCorp, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_DevonCorp_1F_EventScript_GreeterBreakIn::
+	msgbox RustboroCity_DevonCorp_1F_Text_GreeterBreakIn, MSGBOX_DEFAULT
 	release
 	end
 
@@ -281,6 +287,13 @@ RustboroCity_DevonCorp_1F_EventScript_RocksMetalDisplay::
 
 RustboroCity_DevonCorp_1F_EventScript_ProductsDisplay::
 	msgbox RustboroCity_DevonCorp_1F_Text_ProductDisplay, MSGBOX_SIGN
+	end
+
+@ Immersion: EGG WARMER poster on the east wall (bg event at
+@ (16,4), read from (15,4)). DEVON's egg-economy identity -
+@ the company that makes the things eggs hatch in.
+RustboroCity_DevonCorp_1F_EventScript_EggWarmerPoster::
+	msgbox RustboroCity_DevonCorp_1F_Text_EggWarmerPoster, MSGBOX_SIGN
 	end
 
 RustboroCity_DevonCorp_1F_Text_WelcomeToDevonCorp:
@@ -410,3 +423,17 @@ RustboroCity_DevonCorp_1F_Text_GearFound:
 
 RustboroCity_DevonCorp_1F_Text_NothingByStairs:
 	.string "Just the floor by the stairs.$"
+
+@ Immersion texts (5 Dec 2026). Text audit: every page at most
+@ 2 lines, every line at most 34 chars, \p after every 2 lines,
+@ no em dashes in any .string block.
+RustboroCity_DevonCorp_1F_Text_GreeterBreakIn:
+	.string "A break-in at a lab? Everyone's\n"
+	.string "talking about it.\p"
+	.string "DEVON's doors stay locked at\n"
+	.string "night.$"
+
+RustboroCity_DevonCorp_1F_Text_EggWarmerPoster:
+	.string "DEVON EGG WARMER!\p"
+	.string "Keeps your EGG warm and safe\n"
+	.string "while it hatches.$"

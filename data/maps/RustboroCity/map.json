@@ -300,6 +300,19 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "RustboroCity_EventScript_MayScientistTalk",
       "flag": "FLAG_HIDE_RUSTBORO_MAY_SCIENTIST"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_ITEM_BALL",
+      "x": 1,
+      "y": 2,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "ITEM_LEAF_SHARD",
+      "script": "Common_EventScript_FindItem",
+      "flag": "FLAG_ITEM_RUSTBORO_CITY_LEAF_SHARD"
     }
   ],
   "warp_events": [
@@ -712,6 +725,14 @@
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
       "script": "RustboroCity_EventScript_FossilDisplay"
+    },
+    {
+      "type": "sign",
+      "x": 17,
+      "y": 15,
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "RustboroCity_EventScript_NoticeBoard"
     }
   ]
 }

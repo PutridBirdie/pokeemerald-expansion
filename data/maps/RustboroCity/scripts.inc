@@ -143,8 +143,14 @@ RustboroCity_Movement_ScientistLeave:
 RustboroCity_EventScript_FatMan::
 	lock
 	faceplayer
+	goto_if_set FLAG_MAY_BREAKIN_DONE, RustboroCity_EventScript_FatManBreakIn
 	goto_if_set FLAG_DEVON_GOODS_STOLEN, RustboroCity_EventScript_FatManSawGrunt
 	msgbox RustboroCity_Text_WeShortenItToDevon, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_FatManBreakIn::
+	msgbox RustboroCity_Text_FatManBreakIn, MSGBOX_DEFAULT
 	release
 	end
 
@@ -156,12 +162,33 @@ RustboroCity_EventScript_FatManSawGrunt::
 RustboroCity_EventScript_DevonEmployee2::
 	lock
 	faceplayer
+	goto_if_set FLAG_MAY_BREAKIN_DONE, RustboroCity_EventScript_DevonEmployee2BreakIn
+	goto_if_set FLAG_BADGE01_GET, RustboroCity_EventScript_DevonEmployee2Badge
 	msgbox RustboroCity_Text_YoureNewAroundHere, MSGBOX_DEFAULT
 	release
 	end
 
+RustboroCity_EventScript_DevonEmployee2BreakIn::
+	msgbox RustboroCity_Text_DevonEmployee2BreakIn, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_DevonEmployee2Badge::
+	msgbox RustboroCity_Text_DevonEmployee2Badge, MSGBOX_DEFAULT
+	release
+	end
+
 RustboroCity_EventScript_Woman::
-	msgbox RustboroCity_Text_GymLeaderIsntEasyWithFire, MSGBOX_NPC
+	lock
+	faceplayer
+	goto_if_set FLAG_BADGE01_GET, RustboroCity_EventScript_WomanBadge
+	msgbox RustboroCity_Text_GymLeaderIsntEasyWithFire, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_WomanBadge::
+	msgbox RustboroCity_Text_WomanBadge, MSGBOX_DEFAULT
+	release
 	end
 
 RustboroCity_EventScript_Man1::
@@ -191,11 +218,35 @@ RustboroCity_EventScript_Boy2BrineyLeftTunnel::
 	end
 
 RustboroCity_EventScript_Twin::
-	msgbox RustboroCity_Text_WowYouHavePokemon, MSGBOX_NPC
+	lock
+	faceplayer
+	checkplayergender
+	goto_if_eq VAR_RESULT, MALE, RustboroCity_EventScript_TwinMay
+	goto_if_eq VAR_RESULT, FEMALE, RustboroCity_EventScript_TwinBrendan
+	end
+
+RustboroCity_EventScript_TwinMay::
+	msgbox RustboroCity_Text_TwinMay, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_TwinBrendan::
+	msgbox RustboroCity_Text_TwinBrendan, MSGBOX_DEFAULT
+	release
 	end
 
 RustboroCity_EventScript_NinjaBoy::
-	msgbox RustboroCity_Text_CatchRarePokemonIfIGoToSchool, MSGBOX_SIGN
+	lock
+	faceplayer
+	goto_if_set FLAG_TEMP_1, RustboroCity_EventScript_NinjaBoyAgain
+	setflag FLAG_TEMP_1
+	msgbox RustboroCity_Text_CatchRarePokemonIfIGoToSchool, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_NinjaBoyAgain::
+	msgbox RustboroCity_Text_NinjaBoyAgain, MSGBOX_DEFAULT
+	release
 	end
 
 RustboroCity_EventScript_TunnelSign::
@@ -225,6 +276,14 @@ RustboroCity_EventScript_TrainersSchoolSign::
 
 RustboroCity_EventScript_CuttersHouseSign::
 	msgbox RustboroCity_Text_CuttersHouse, MSGBOX_SIGN
+	end
+
+@ Immersion: DEVON notice board on the east end of the DEVON
+@ wall (bg event at (17,15), read from (16,15) or (18,15)). A
+@ public trace of the missing-eggs thread - it says eggs are
+@ vanishing, nothing about who takes them or why.
+RustboroCity_EventScript_NoticeBoard::
+	msgbox RustboroCity_Text_NoticeBoard, MSGBOX_SIGN
 	end
 
 RustboroCity_EventScript_LittleBoy::
@@ -1084,6 +1143,49 @@ RustboroCity_Text_CatchRarePokemonIfIGoToSchool:
 	.string "POKéMON TRAINER'S SCHOOL!\p"
 	.string "If I go to this school, will I\n"
 	.string "find rare POKéMON easily?$"
+
+@ Immersion texts (5 Dec 2026). Text audit: every page at most
+@ 2 lines, every line at most 34 chars, \p after every 2 lines,
+@ no em dashes in any .string block. Rival naming is gender
+@ branched (May for boy players, Brendan for girl players).
+RustboroCity_Text_FatManBreakIn:
+	.string "Did you hear? Someone broke into\n"
+	.string "PROF. BIRCH's lab!\p"
+	.string "Everyone in town is talking.$"
+
+RustboroCity_Text_DevonEmployee2BreakIn:
+	.string "Heard about the lab break-in?\p"
+	.string "DEVON's doubling the night guard.$"
+
+RustboroCity_Text_DevonEmployee2Badge:
+	.string "You beat ROXANNE? DEVON's hiring\n"
+	.string "TRAINERS like you.\p"
+	.string "Ask at the front desk.$"
+
+RustboroCity_Text_WomanBadge:
+	.string "ROXANNE lost? The whole town's\n"
+	.string "talking!\p"
+	.string "They say the winner came from\n"
+	.string "LITTLEROOT.$"
+
+RustboroCity_Text_TwinMay:
+	.string "My brother saw MAY battle once!\p"
+	.string "She won with just one POKéMON!$"
+
+RustboroCity_Text_TwinBrendan:
+	.string "My brother saw BRENDAN battle!\p"
+	.string "He won with just one POKéMON!$"
+
+RustboroCity_Text_NinjaBoyAgain:
+	.string "Wait. If POKé BALLS don't work...\p"
+	.string "How do you get POKéMON? Oh. EGGS!$"
+
+RustboroCity_Text_NoticeBoard:
+	.string "DEVON NOTICE\p"
+	.string "Rare EGGS are going missing\n"
+	.string "across HOENN.\p"
+	.string "Report anything strange to\n"
+	.string "DEVON.$"
 
 RustboroCity_Text_PokemonCanChangeLookFromExp:
 	.string "A POKéMON can change\n"

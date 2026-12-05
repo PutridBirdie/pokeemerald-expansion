@@ -137,6 +137,8 @@ DewfordTown_Gym_EventScript_Brawly::
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, DewfordTown_Gym_EventScript_BrawlyRematch
 	goto_if_unset FLAG_RECEIVED_TM_BULK_UP, DewfordTown_Gym_EventScript_GiveBulkUp2
+	@ Immersion: after the break-in, BRAWLY has heard the news.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, DewfordTown_Gym_EventScript_BrawlyBreakIn
 	msgbox DewfordTown_Gym_Text_BrawlyPostBattle, MSGBOX_DEFAULT
 	release
 	end
@@ -209,6 +211,8 @@ DewfordTown_Gym_EventScript_JocelynBrightenRoom::
 
 DewfordTown_Gym_EventScript_Laura::
 	trainerbattle_single TRAINER_LAURA, DewfordTown_Gym_Text_LauraIntro, DewfordTown_Gym_Text_LauraDefeat, DewfordTown_Gym_EventScript_LauraBrightenRoom
+	@ Immersion: once the gym is bright, LAURA finally sees him.
+	goto_if_set FLAG_BADGE02_GET, DewfordTown_Gym_EventScript_LauraPostBadge
 	msgbox DewfordTown_Gym_Text_LauraPostBattle, MSGBOX_AUTOCLOSE
 	end
 
@@ -219,6 +223,8 @@ DewfordTown_Gym_EventScript_LauraBrightenRoom::
 
 DewfordTown_Gym_EventScript_Brenden::
 	trainerbattle_single TRAINER_BRENDEN, DewfordTown_Gym_Text_BrendenIntro, DewfordTown_Gym_Text_BrendenDefeat, DewfordTown_Gym_EventScript_BrendenBrightenRoom
+	@ Immersion: once the gym is bright, BRENDEN can see BRAWLY.
+	goto_if_set FLAG_BADGE02_GET, DewfordTown_Gym_EventScript_BrendenPostBadge
 	msgbox DewfordTown_Gym_Text_BrendenPostBattle, MSGBOX_AUTOCLOSE
 	end
 
@@ -457,3 +463,43 @@ DewfordTown_Gym_Text_BrawlyRematchNeedTwoMons:
 	.string "that can battle.\p"
 	.string "I'm sorry, but I'd like you to come back\n"
 	.string "with at least two POKéMON.$"
+
+@ =====================================================================
+@ DEWFORD GYM IMMERSION (flavour only - no quest logic touched)
+@ New branches above jump here. Every new line follows the
+@ Organic Dialogue Guide: 1 idea per box, 1-2 sentences,
+@ max 2 lines per page (\p after every 2 lines), no em dashes.
+@ =====================================================================
+
+@ --- BRAWLY: the ferry brought him the break-in news ---
+DewfordTown_Gym_EventScript_BrawlyBreakIn::
+	msgbox DewfordTown_Gym_Text_BrawlyBreakIn, MSGBOX_DEFAULT
+	release
+	end
+
+@ --- BRENDEN / LAURA: the lights are on now, so the old joke lands ---
+DewfordTown_Gym_EventScript_BrendenPostBadge::
+	msgbox DewfordTown_Gym_Text_BrendenPostBadge, MSGBOX_AUTOCLOSE
+	end
+
+DewfordTown_Gym_EventScript_LauraPostBadge::
+	msgbox DewfordTown_Gym_Text_LauraPostBadge, MSGBOX_AUTOCLOSE
+	end
+
+@ =====================================================================
+@ DEWFORD GYM IMMERSION TEXTS
+@ =====================================================================
+
+DewfordTown_Gym_Text_BrawlyBreakIn:
+	.string "Heard about the lab break-in?\n"
+	.string "The ferry brought the news.\p"
+	.string "If someone's stealing eggs,\n"
+	.string "they'll answer to the sea.$"
+
+DewfordTown_Gym_Text_BrendenPostBadge:
+	.string "The gym's bright now!\n"
+	.string "I can finally see BRAWLY's face!$"
+
+DewfordTown_Gym_Text_LauraPostBadge:
+	.string "I finally saw BRAWLY's face!\n"
+	.string "He looks... tired. All that dark.$"

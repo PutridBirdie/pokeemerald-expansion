@@ -1122,6 +1122,36 @@ static const struct MenuAction sMultichoiceList_HOF_Eggs_Victories_Quit[] = {
     {gText_ShopQuit}
 };
 
+// 12-town story quests (5 Dec 2026).
+static const struct MenuAction MultichoiceList_WatcherQuestions[] =
+{
+    {COMPOUND_STRING("Why watch the cave?")},
+    {COMPOUND_STRING("What's in your pocket?")},
+    {COMPOUND_STRING("Who pays you?")},
+    {COMPOUND_STRING("Leave him alone.")},
+};
+
+static const struct MenuAction MultichoiceList_PacifidlogCoax[] =
+{
+    {COMPOUND_STRING("Speak softly")},
+    {COMPOUND_STRING("Splash water")},
+    {COMPOUND_STRING("Push it along")},
+};
+
+static const struct MenuAction MultichoiceList_VerdanturfVerdict[] =
+{
+    {COMPOUND_STRING("Mornings only")},
+    {COMPOUND_STRING("Keep it turning")},
+    {COMPOUND_STRING("Keep it still")},
+};
+
+static const struct MenuAction MultichoiceList_VerdanturfWinner[] =
+{
+    {COMPOUND_STRING("BART and SLUGMA")},
+    {COMPOUND_STRING("ROSA and GEODUDE")},
+    {COMPOUND_STRING("PIP and MARILL")},
+};
+
 static const struct MenuAction MultichoiceList_Exit[] =
 {
     {gText_Exit},
@@ -1144,7 +1174,7 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_BASE_PC_WITH_REGISTRY]      = MULTICHOICE(MultichoiceList_BasePCWithRegistry),
     [MULTI_REGISTER_MENU]              = MULTICHOICE(MultichoiceList_RegisterMenu),
     [MULTI_SSTIDAL_LILYCOVE]           = MULTICHOICE(MultichoiceList_Exit),
-    [MULTI_UNUSED_9]                   = MULTICHOICE(MultichoiceList_Exit),
+    [MULTI_WATCHER_QUESTIONS]          = MULTICHOICE(MultichoiceList_WatcherQuestions),
     [MULTI_UNUSED_10]                  = MULTICHOICE(MultichoiceList_Exit),
     [MULTI_FRONTIER_PASS_INFO]         = MULTICHOICE(MultichoiceList_FrontierPassInfo),
     [MULTI_BIKE]                       = MULTICHOICE(MultichoiceList_Bike),
@@ -1294,6 +1324,10 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_HOF_VICTORIES_QUIT]                         = MULTICHOICE(sMultichoiceList_HOF_Victories_Quit),
     [MULTI_EGGS_VICTORIES_QUIT]                        = MULTICHOICE(sMultichoiceList_Eggs_Victories_Quit),
     [MULTI_HOF_EGGS_VICTORIES_QUIT]                    = MULTICHOICE(sMultichoiceList_HOF_Eggs_Victories_Quit),
+    // 12-town story quests (5 Dec 2026).
+    [MULTI_PACIFIDLOG_COAX]                            = MULTICHOICE(MultichoiceList_PacifidlogCoax),
+    [MULTI_VERDANTURF_VERDICT]                         = MULTICHOICE(MultichoiceList_VerdanturfVerdict),
+    [MULTI_VERDANTURF_WINNER]                          = MULTICHOICE(MultichoiceList_VerdanturfWinner),
 };
 
 const u8 *const gStdStrings[] =

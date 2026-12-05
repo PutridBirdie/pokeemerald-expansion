@@ -291,6 +291,28 @@ EventScript_ResetAllMapFlags::
 	setvar VAR_LITTLEROOT_RIVAL_STATE, 4
 	setvar VAR_LITTLEROOT_HOUSES_STATE_MAY, 2
 	setvar VAR_LITTLEROOT_HOUSES_STATE_BRENDAN, 2
+	@ 12-town story quests (5 Dec 2026): hide the quest objects that
+	@ must start hidden. Each map also has an OnTransition safety net
+	@ for existing saves. The Petalburg escort kid is NOT set here —
+	@ he is hidden only in the hand-in script.
+	setflag FLAG_HIDE_SLATEPORT_MUSEUM_CURATOR
+	setflag FLAG_HIDE_SLATEPORT_MUSEUM_FEATHER
+	setflag FLAG_HIDE_MAUVILLE_GAME_CORNER_FITTER_JO
+	setflag FLAG_HIDE_MAUVILLE_GAME_CORNER_FITTER_PAT
+	setflag FLAG_LAVARIDGE_BUYER_FIGURE
+	setflag FLAG_HIDE_PETALBURG_WOODS_SHROOMISH
+	setflag FLAG_HIDE_PETALBURG_WOODS_NEST
+	setflag FLAG_HIDE_PETALBURG_WOODS_THIEF
+	setflag FLAG_HIDE_FORTREE_FAKE_EGG
+	setflag FLAG_HIDE_FORTREE_NEST_THIEF
+	setflag FLAG_HIDE_FORTREE_ROPE
+	setflag FLAG_HIDE_FORTREE_PEST_KID
+	setflag FLAG_HIDE_MOSSDEEP_FLOOR_AGENT
+	setflag FLAG_HIDE_SOOTOPOLIS_CITY_CAVE_GRUNT
+	setflag FLAG_HIDE_SOOTOPOLIS_CITY_CAVE_OFFICER
+	setflag FLAG_HIDE_SOOTOPOLIS_CITY_CAVE_WATCHER
+	setflag FLAG_HIDE_SOOTOPOLIS_CITY_RIVAL_COOK
+	setflag FLAG_HIDE_SOOTOPOLIS_CITY_YOUNG_DIVER
 	call EventScript_ResetAllBerries
 	end
 

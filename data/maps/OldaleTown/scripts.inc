@@ -47,12 +47,52 @@ OldaleTown_EventScript_TownSign::
 	msgbox OldaleTown_Text_TownSign, MSGBOX_SIGN
 	end
 
+@ The notice board by the west road (bg sign at (2,12)).
+@ Pure flavour text, no quest state: pinned notes from
+@ travellers. The egg trade is the town's whole economy, the
+@ LOST note points at the old woman's nest, and the WANTED
+@ note is the buyer thread in writing, found by looking.
+OldaleTown_EventScript_NoticeBoard::
+	msgbox OldaleTown_Text_NoticeBoard, MSGBOX_SIGN
+	end
+
 OldaleTown_EventScript_Girl::
 	goto_if_eq VAR_VANISHED_EGG_QUEST, 2, OldaleTown_EventScript_GirlWitness
+	goto_if_eq VAR_TEMP_4, 1, OldaleTown_EventScript_GirlSecond
+	setvar VAR_TEMP_4, 1
+	goto_if_set FLAG_MAY_BREAKIN_DONE, OldaleTown_EventScript_GirlBreakin
+	goto_if_set FLAG_ROUTE102_GRUNTS_DONE, OldaleTown_EventScript_GirlAfterGrunts
 	checkplayergender
 	call_if_eq VAR_RESULT, MALE, OldaleTown_EventScript_GirlMay
 	call_if_eq VAR_RESULT, FEMALE, OldaleTown_EventScript_GirlBrendan
 	end
+
+@ Second talk on the same visit (VAR_TEMP_4 is reset on map
+@ entry): she leans in with something else she saw. No rival
+@ name here, so no gender branch is needed.
+OldaleTown_EventScript_GirlSecond::
+	msgbox OldaleTown_Text_GirlSecond, MSGBOX_NPC
+	end
+
+OldaleTown_EventScript_GirlAfterGrunts::
+	msgbox OldaleTown_Text_GirlAfterGrunts, MSGBOX_NPC
+	end
+
+@ Post-break-in gossip. The rival is named, so both gender
+@ variants branch on checkplayergender like the default gossip.
+OldaleTown_EventScript_GirlBreakin::
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, OldaleTown_EventScript_GirlBreakinMay
+	call_if_eq VAR_RESULT, FEMALE, OldaleTown_EventScript_GirlBreakinBrendan
+	end
+
+OldaleTown_EventScript_GirlBreakinMay::
+	msgbox OldaleTown_Text_GirlBreakinMay, MSGBOX_NPC
+	return
+
+OldaleTown_EventScript_GirlBreakinBrendan::
+	msgbox OldaleTown_Text_GirlBreakinBrendan, MSGBOX_NPC
+	return
 
 OldaleTown_EventScript_GirlMay::
 	msgbox OldaleTown_Text_MayGossip1, MSGBOX_NPC
@@ -129,7 +169,7 @@ OldaleTown_EventScript_WestWatcherWitnessBoth::
 OldaleTown_EventScript_MartEmployee::
 	lock
 	faceplayer
-	goto_if_set FLAG_RECEIVED_POTION_OLDALE, OldaleTown_EventScript_ExplainPotion
+	goto_if_set FLAG_RECEIVED_POTION_OLDALE, OldaleTown_EventScript_MartEmployeeAfterPotion
 	goto_if_set FLAG_TEMP_1, OldaleTown_EventScript_ExplainPotion
 	setflag FLAG_TEMP_1
 	playbgm MUS_FOLLOW_ME, FALSE
@@ -177,6 +217,16 @@ OldaleTown_EventScript_ExplainPokemonMart::
 	msgbox OldaleTown_Text_PotionExplanation, MSGBOX_DEFAULT
 	setflag FLAG_RECEIVED_POTION_OLDALE
 	fadedefaultbgm
+	release
+	end
+
+OldaleTown_EventScript_MartEmployeeAfterPotion::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, OldaleTown_EventScript_MartEmployeeBreakin
+	goto OldaleTown_EventScript_ExplainPotion
+	end
+
+OldaleTown_EventScript_MartEmployeeBreakin::
+	msgbox OldaleTown_Text_MartEmployeeBreakin, MSGBOX_DEFAULT
 	release
 	end
 
@@ -312,7 +362,19 @@ OldaleTown_EventScript_BlockedPath::
 	end
 
 OldaleTown_EventScript_NotBlockingPath::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, OldaleTown_EventScript_FootprintsBreakin
+	goto_if_set FLAG_ROUTE102_GRUNTS_DONE, OldaleTown_EventScript_FootprintsAfterGrunts
 	msgbox OldaleTown_Text_FinishedSketchingFootprints, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_FootprintsAfterGrunts::
+	msgbox OldaleTown_Text_FootprintsAfterGrunts, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_FootprintsBreakin::
+	msgbox OldaleTown_Text_FootprintsBreakin, MSGBOX_DEFAULT
 	release
 	end
 
@@ -351,6 +413,10 @@ OldaleTown_Text_ThisIsAPokemonMart:
 	.string "Here, I'd like you to have this as\n"
 	.string "a promotional item.$"
 
+OldaleTown_Text_MartEmployeeBreakin:
+	.string "EGGS are flying off the shelves\n"
+	.string "since the lab trouble, you know.$"
+
 OldaleTown_Text_PotionExplanation:
 	.string "A POTION can be used anytime.\p"
 	.string "Handy out on the road.$"
@@ -369,6 +435,16 @@ OldaleTown_Text_DiscoveredFootprints:
 	.string "Wait until I finish sketching\n"
 	.string "them, okay?$"
 
+OldaleTown_Text_FootprintsAfterGrunts:
+	.string "I sketched the prints from\n"
+	.string "that fight. Two kinds of boots!$"
+
+OldaleTown_Text_FootprintsBreakin:
+	.string "Word from LITTLEROOT: the PROF's\n"
+	.string "lab was broken into last night.\p"
+	.string "I checked the west road. Nothing.\n"
+	.string "Whoever it was, they're quick.$"
+
 OldaleTown_Text_FinishedSketchingFootprints:
 	.string "I finished sketching\n"
 	.string "those rare footprints.\p"
@@ -378,6 +454,14 @@ OldaleTown_Text_FinishedSketchingFootprints:
 OldaleTown_Text_TownSign:
 	.string "OLDALE TOWN\n"
 	.string "“Where things start off scarce.”$"
+
+OldaleTown_Text_NoticeBoard:
+	.string "EGG FOR TRADE: one LOTAD EGG.\n"
+	.string "Wanted: anything but LOTAD.\p"
+	.string "LOST: one rare EGG. Reward!\n"
+	.string "Ask at the nest, west road.\p"
+	.string "WANTED: rare EGGS. Pays TOKENS.\n"
+	.string "No questions. Leave a note.$"
 
 @ Common Gacha — 1 COMMON TOKEN per pull,
 @ 24 level-5 hatched Pokemon (givemon, hatches straight away).
@@ -512,7 +596,13 @@ OldaleTown_EventScript_QuestGiver::
 	goto_if_eq VAR_DELIVERY_QUEST_STATE, 3, OldaleTown_EventScript_QuestCheck2
 	goto_if_eq VAR_DELIVERY_QUEST_STATE, 4, OldaleTown_EventScript_QuestOffer3
 	goto_if_eq VAR_DELIVERY_QUEST_STATE, 5, OldaleTown_EventScript_QuestCheck3
+	goto_if_set FLAG_MAY_BREAKIN_DONE, OldaleTown_EventScript_QuestGiverBreakin
 	msgbox OldaleTown_Text_QuestAllDone, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_QuestGiverBreakin::
+	msgbox OldaleTown_Text_QuestGiverBreakin, MSGBOX_DEFAULT
 	release
 	end
 
@@ -777,6 +867,10 @@ OldaleTown_Text_QuestAllDone:
 	.string "Thanks again for everything,\n"
 	.string "lad. That's all I need for now.$"
 
+OldaleTown_Text_QuestGiverBreakin:
+	.string "Heard about the lab, lad.\n"
+	.string "Keep your EGGS close tonight.$"
+
 @ QUEST 3 — "The vanished egg" (main story, one-time).
 @ Giver: the old woman at (3,14). She asks the player to look
 @ into her rare egg vanishing from its nest overnight.
@@ -799,7 +893,13 @@ OldaleTown_EventScript_OldWoman::
 	goto_if_eq VAR_VANISHED_EGG_QUEST, 1, OldaleTown_EventScript_VanishedEggReminderNest
 	goto_if_eq VAR_VANISHED_EGG_QUEST, 2, OldaleTown_EventScript_VanishedEggReminderAsk
 	goto_if_eq VAR_VANISHED_EGG_QUEST, 3, OldaleTown_EventScript_VanishedEggHandIn
+	goto_if_set FLAG_MAY_BREAKIN_DONE, OldaleTown_EventScript_OldWomanBreakin
 	msgbox OldaleTown_Text_VanishedEggDone, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_OldWomanBreakin::
+	msgbox OldaleTown_Text_OldWomanBreakin, MSGBOX_DEFAULT
 	release
 	end
 
@@ -987,6 +1087,10 @@ OldaleTown_Text_VanishedEggDone:
 	.string "Thank you, dear.\n"
 	.string "I sleep easier now.$"
 
+OldaleTown_Text_OldWomanBreakin:
+	.string "Poor PROFESSOR BIRCH, dear.\n"
+	.string "His lab, broken into!$"
+
 OldaleTown_Text_NestBefore:
 	.string "An empty nest, lined\n"
 	.string "with soft down. Nothing in it.$"
@@ -1032,6 +1136,26 @@ OldaleTown_Text_MayGossip1:
 OldaleTown_Text_BrendanGossip1:
 	.string "My cousin said Brendan battled him\n"
 	.string "and took all his money to buy eggs.$"
+
+OldaleTown_Text_GirlAfterGrunts:
+	.string "Did you hear the fight out west?\n"
+	.string "It was on ROUTE 102!$"
+
+OldaleTown_Text_GirlBreakinMay:
+	.string "Word is, someone broke into\n"
+	.string "the PROF's lab last night.\p"
+	.string "Folks say it was MAY herself!\n"
+	.string "Wild, huh?$"
+
+OldaleTown_Text_GirlBreakinBrendan:
+	.string "Word is, someone broke into\n"
+	.string "the PROF's lab last night.\p"
+	.string "Folks say it was BRENDAN!\n"
+	.string "Wild, huh?$"
+
+OldaleTown_Text_GirlSecond:
+	.string "Oh! And I saw the egg man\n"
+	.string "counting TOKENS late last night.$"
 
 OldaleTown_Text_WestWatcherBefore:
 	.string "I watch this road, day\n"
@@ -1300,7 +1424,13 @@ OldaleTown_EventScript_MerchantNoRoom::
 	end
 
 OldaleTown_EventScript_MerchantDone::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, OldaleTown_EventScript_MerchantDoneBreakin
 	msgbox OldaleTown_Text_MerchantDone, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_EventScript_MerchantDoneBreakin::
+	msgbox OldaleTown_Text_MerchantDoneBreakin, MSGBOX_DEFAULT
 	release
 	end
 
@@ -1361,3 +1491,7 @@ OldaleTown_Text_MerchantRefuse2:
 OldaleTown_Text_MerchantDone:
 	.string "Pleasure doing business,\n"
 	.string "friend. That's all for now.$"
+
+OldaleTown_Text_MerchantDoneBreakin:
+	.string "My buyer missed our meeting,\n"
+	.string "friend. First time ever.$"

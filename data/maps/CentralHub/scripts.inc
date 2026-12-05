@@ -121,8 +121,46 @@ CentralHub_EventScript_SlayerAbandon::
 	end
 
 CentralHub_EventScript_SlayerNewTask::
+	@ Immersion: the greeting changes as the player
+	@ progresses. Break-in first (newest event), then
+	@ all four dungeon bosses, then slayer veteran
+	@ (7+ tasks done), then the default. Every branch
+	@ asks the same YESNO and falls into the same
+	@ tier logic below, so the task flow is untouched.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, CentralHub_EventScript_SlayerNewTaskBreakin
+	goto_if_unset FLAG_MIRE_BOSS_BEATEN, CentralHub_EventScript_SlayerNewTaskCheckVeteran
+	goto_if_unset FLAG_QUARRY_BOSS_BEATEN, CentralHub_EventScript_SlayerNewTaskCheckVeteran
+	goto_if_unset FLAG_COVES_BOSS_BEATEN, CentralHub_EventScript_SlayerNewTaskCheckVeteran
+	goto_if_unset FLAG_RIDGE_BOSS_BEATEN, CentralHub_EventScript_SlayerNewTaskCheckVeteran
+	goto CentralHub_EventScript_SlayerNewTaskAllBosses
+	end
+
+CentralHub_EventScript_SlayerNewTaskCheckVeteran::
+	goto_if_ge VAR_SLAYER_TASK_COMPLETED, 7, CentralHub_EventScript_SlayerNewTaskVeteran
 	msgbox CentralHub_Text_SlayerIntro, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_SlayerDecline
+	goto CentralHub_EventScript_SlayerNewTaskTiers
+	end
+
+CentralHub_EventScript_SlayerNewTaskBreakin::
+	msgbox CentralHub_Text_SlayerIntroBreakin, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_SlayerDecline
+	goto CentralHub_EventScript_SlayerNewTaskTiers
+	end
+
+CentralHub_EventScript_SlayerNewTaskAllBosses::
+	msgbox CentralHub_Text_SlayerIntroAllBosses, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_SlayerDecline
+	goto CentralHub_EventScript_SlayerNewTaskTiers
+	end
+
+CentralHub_EventScript_SlayerNewTaskVeteran::
+	msgbox CentralHub_Text_SlayerIntroVeteran, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CentralHub_EventScript_SlayerDecline
+	goto CentralHub_EventScript_SlayerNewTaskTiers
+	end
+
+CentralHub_EventScript_SlayerNewTaskTiers::
 	goto_if_ge VAR_SLAYER_TASK_COMPLETED, 7, CentralHub_EventScript_SlayerAssignTier3
 	goto_if_ge VAR_SLAYER_TASK_COMPLETED, 3, CentralHub_EventScript_SlayerAssignTier2
 	setvar VAR_TEMP_0, 25
@@ -301,6 +339,26 @@ CentralHub_EventScript_SlayerNoRoom::
 CentralHub_EventScript_Crafter::
 	lock
 	faceplayer
+	@ Immersion: the greeting changes as the player
+	@ progresses. Break-in first, then all four
+	@ dungeon bosses, then the default. Every branch
+	@ lands on the same stone list, so crafting is
+	@ untouched.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, CentralHub_EventScript_CrafterBreakin
+	goto_if_unset FLAG_MIRE_BOSS_BEATEN, CentralHub_EventScript_CrafterDefault
+	goto_if_unset FLAG_QUARRY_BOSS_BEATEN, CentralHub_EventScript_CrafterDefault
+	goto_if_unset FLAG_COVES_BOSS_BEATEN, CentralHub_EventScript_CrafterDefault
+	goto_if_unset FLAG_RIDGE_BOSS_BEATEN, CentralHub_EventScript_CrafterDefault
+	msgbox CentralHub_Text_CrafterIntroAllBosses, MSGBOX_DEFAULT
+	goto CentralHub_EventScript_CrafterStoneList
+	end
+
+CentralHub_EventScript_CrafterBreakin::
+	msgbox CentralHub_Text_CrafterIntroBreakin, MSGBOX_DEFAULT
+	goto CentralHub_EventScript_CrafterStoneList
+	end
+
+CentralHub_EventScript_CrafterDefault::
 	msgbox CentralHub_Text_CrafterIntro, MSGBOX_DEFAULT
 	goto CentralHub_EventScript_CrafterStoneList
 	end
@@ -1050,6 +1108,42 @@ CentralHub_EventScript_HubSign::
 	msgbox CentralHub_Text_HubSign, MSGBOX_SIGN
 	end
 
+@ Immersion: notice board by the south path. Two notices
+@ about the world as it is now: a lost egg (eggs keep
+@ vanishing) and the buyer who pays best prices at the
+@ MART. After the May break-in the lost-egg notice is
+@ replaced by the lab closure - the world noticed.
+@ No quest, no mechanics, just reading.
+CentralHub_EventScript_NoticeBoard::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, CentralHub_EventScript_NoticeBoardBreakin
+	msgbox CentralHub_Text_NoticeBoard, MSGBOX_SIGN
+	end
+
+CentralHub_EventScript_NoticeBoardBreakin::
+	msgbox CentralHub_Text_NoticeBoardBreakin, MSGBOX_SIGN
+	end
+
+@ Immersion: a faded poster on the meeting-place wall.
+@ The rival as the town sees them: the trainer who
+@ finds the rare eggs, and someone's suspicion, crossed
+@ out underneath, that they take them instead. A plant
+@ for the reveal, not a claim. Gender-branched like the
+@ Oldale gossip lines (checkplayergender, MALE=May,
+@ FEMALE=Brendan) - never hardcode the rival's name.
+CentralHub_EventScript_RivalPoster::
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, CentralHub_EventScript_RivalPosterMay
+	call_if_eq VAR_RESULT, FEMALE, CentralHub_EventScript_RivalPosterBrendan
+	end
+
+CentralHub_EventScript_RivalPosterMay::
+	msgbox CentralHub_Text_RivalPosterMay, MSGBOX_SIGN
+	return
+
+CentralHub_EventScript_RivalPosterBrendan::
+	msgbox CentralHub_Text_RivalPosterBrendan, MSGBOX_SIGN
+	return
+
 @ Fountain — press A on the fountain in the middle of the hub.
 @ +30 friendship for every hatched Pokemon in the party, once per RTC day
 @ (VAR_FOUNTAIN_LAST_DAY). Friendship evolutions stay as friendship
@@ -1434,3 +1528,60 @@ CentralHub_Text_FountainNoMons:
 CentralHub_Text_HubSign:
 	.string "CENTRAL HUB\n"
 	.string "A hidden meeting place.$"
+
+@ --- Immersion: progress-aware greetings ---
+CentralHub_Text_SlayerIntroBreakin:
+	.string "Heard about the LAB?\n"
+	.string "Someone broke in last night.\p"
+	.string "Want a task all the same?$"
+
+CentralHub_Text_SlayerIntroAllBosses:
+	.string "All four bosses beaten?\n"
+	.string "Mire, quarry, coves, ridge.\p"
+	.string "You're no rookie now.\n"
+	.string "Want another task?$"
+
+CentralHub_Text_SlayerIntroVeteran:
+	.string "You've done more tasks\n"
+	.string "than I can count.\p"
+	.string "Want another one?$"
+
+CentralHub_Text_CrafterIntroBreakin:
+	.string "Shards into stones, same as ever.\p"
+	.string "Heard the LAB was broken into.\n"
+	.string "Birch won't say what they took.$"
+
+CentralHub_Text_CrafterIntroAllBosses:
+	.string "Four bosses down!\n"
+	.string "Your bag must be full of shards.\p"
+	.string "What are we making today?$"
+
+@ --- Immersion: notice board ---
+CentralHub_Text_NoticeBoard:
+	.string "NOTICE BOARD\p"
+	.string "LOST: one SHROOMISH egg.\n"
+	.string "Reward: 2 COMMON TOKENS.\p"
+	.string "WANTED: rare eggs.\n"
+	.string "Best prices paid. Ask at the MART.$"
+
+CentralHub_Text_NoticeBoardBreakin:
+	.string "NOTICE BOARD\p"
+	.string "LAB CLOSED. No visitors\n"
+	.string "until further notice.\p"
+	.string "WANTED: rare eggs.\n"
+	.string "Best prices paid. Ask at the MART.$"
+
+@ --- Immersion: rival poster (gender variants) ---
+CentralHub_Text_RivalPosterMay:
+	.string "A faded poster:\p"
+	.string "'MISSING EGGS? Ask MAY.\n"
+	.string "She finds the rare ones.'\p"
+	.string "Someone crossed out MAY\n"
+	.string "and wrote: 'SHE TAKES THEM.'$"
+
+CentralHub_Text_RivalPosterBrendan:
+	.string "A faded poster:\p"
+	.string "'MISSING EGGS? Ask BRENDAN.\n"
+	.string "He finds the rare ones.'\p"
+	.string "Someone crossed out BRENDAN\n"
+	.string "and wrote: 'HE TAKES THEM.'$"

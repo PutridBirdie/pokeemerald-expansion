@@ -41,17 +41,32 @@ RustboroCity_Gym_EventScript_RoxanneRematch::
 
 RustboroCity_Gym_EventScript_Josh::
 	trainerbattle_single TRAINER_JOSH, RustboroCity_Gym_Text_JoshIntro, RustboroCity_Gym_Text_JoshDefeat
+	goto_if_set FLAG_BADGE01_GET, RustboroCity_Gym_EventScript_JoshPostBadge
 	msgbox RustboroCity_Gym_Text_JoshPostBattle, MSGBOX_AUTOCLOSE
+	end
+
+RustboroCity_Gym_EventScript_JoshPostBadge::
+	msgbox RustboroCity_Gym_Text_JoshPostBadge, MSGBOX_AUTOCLOSE
 	end
 
 RustboroCity_Gym_EventScript_Tommy::
 	trainerbattle_single TRAINER_TOMMY, RustboroCity_Gym_Text_TommyIntro, RustboroCity_Gym_Text_TommyDefeat
+	goto_if_set FLAG_BADGE01_GET, RustboroCity_Gym_EventScript_TommyPostBadge
 	msgbox RustboroCity_Gym_Text_TommyPostBattle, MSGBOX_AUTOCLOSE
+	end
+
+RustboroCity_Gym_EventScript_TommyPostBadge::
+	msgbox RustboroCity_Gym_Text_TommyPostBadge, MSGBOX_AUTOCLOSE
 	end
 
 RustboroCity_Gym_EventScript_Marc::
 	trainerbattle_single TRAINER_MARC, RustboroCity_Gym_Text_MarcIntro, RustboroCity_Gym_Text_MarcDefeat
+	goto_if_set FLAG_BADGE01_GET, RustboroCity_Gym_EventScript_MarcPostBadge
 	msgbox RustboroCity_Gym_Text_MarcPostBattle, MSGBOX_AUTOCLOSE
+	end
+
+RustboroCity_Gym_EventScript_MarcPostBadge::
+	msgbox RustboroCity_Gym_Text_MarcPostBadge, MSGBOX_AUTOCLOSE
 	end
 
 RustboroCity_Gym_EventScript_GymGuide::
@@ -159,6 +174,26 @@ RustboroCity_Gym_Text_MarcPostBattle:
 	.string "I have to hand it to our LEADER.\p"
 	.string "It took smarts and sense for her to\n"
 	.string "pick the ROCK type at her young age.$"
+
+@ Immersion texts (5 Dec 2026). Text audit: every page at most
+@ 2 lines, every line at most 34 chars, \p after every 2 lines,
+@ no em dashes in any .string block.
+RustboroCity_Gym_Text_JoshPostBadge:
+	.string "You beat ROXANNE? I knew you had\n"
+	.string "it in you!\p"
+	.string "ROCK types are tough, but so\n"
+	.string "are you.$"
+
+RustboroCity_Gym_Text_TommyPostBadge:
+	.string "You really beat her! I watched\n"
+	.string "the whole thing!\p"
+	.string "One day, I'll be that strong.$"
+
+RustboroCity_Gym_Text_MarcPostBadge:
+	.string "ROXANNE lost, but she'll be back\n"
+	.string "stronger.\p"
+	.string "That's what ROCK types do. We\n"
+	.string "endure.$"
 
 RustboroCity_Gym_Text_RoxanneIntro:
 	.string "Hello, I am ROXANNE, the RUSTBORO\n"

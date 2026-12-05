@@ -114,6 +114,11 @@ RivalsHouse_1F_EventScript_RivalMom::
 	faceplayer
 	goto_if_set FLAG_DEFEATED_RIVAL_ROUTE103, RivalsHouse_1F_EventScript_GoHomeEverySoOften
 	goto_if_eq VAR_LITTLEROOT_RIVAL_STATE, 3, RivalsHouse_1F_EventScript_RivalTooBusy
+	@ Egg Drop hack (immersion): after the break-in, the rival's
+	@ mom noticed her child come home late and tired — a trace
+	@ of the rival, in her own words. Gender-neutral on purpose:
+	@ "my child" covers May and Brendan alike.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, RivalsHouse_1F_EventScript_RivalMomBreakIn
 	special GetRivalSonDaughterString
 	@ Egg Drop hack: this script is shared by BOTH houses'
 	@ RivalMom (BrendansHouse_1F uses the same label), so it
@@ -122,6 +127,11 @@ RivalsHouse_1F_EventScript_RivalMom::
 	checkplayergender
 	goto_if_eq VAR_RESULT, FEMALE, RivalsHouse_1F_EventScript_RivalMomBrendan
 	msgbox RivalsHouse_1F_Text_LikeChildLikeFather, MSGBOX_DEFAULT
+	release
+	end
+
+RivalsHouse_1F_EventScript_RivalMomBreakIn::
+	msgbox RivalsHouse_1F_Text_RivalMomBreakIn, MSGBOX_DEFAULT
 	release
 	end
 
@@ -148,8 +158,24 @@ RivalsHouse_1F_EventScript_GoHomeEverySoOften::
 RivalsHouse_1F_EventScript_RivalSibling::
 	lock
 	faceplayer
+	@ Egg Drop hack (immersion): the little sibling heard the
+	@ rival come home late the night of the break-in — a second
+	@ witness, and the stairs creaking. {RIVAL} is gender-safe:
+	@ it expands to May or Brendan as appropriate.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, RivalsHouse_1F_EventScript_RivalSiblingBreakIn
+	goto_if_set FLAG_ADVENTURE_STARTED, RivalsHouse_1F_EventScript_RivalSiblingStarted
 	special GetPlayerBigGuyGirlString
 	msgbox RivalsHouse_1F_Text_DoYouHavePokemon, MSGBOX_DEFAULT
+	release
+	end
+
+RivalsHouse_1F_EventScript_RivalSiblingBreakIn::
+	msgbox RivalsHouse_1F_Text_RivalSiblingBreakIn, MSGBOX_DEFAULT
+	release
+	end
+
+RivalsHouse_1F_EventScript_RivalSiblingStarted::
+	msgbox RivalsHouse_1F_Text_RivalSiblingStarted, MSGBOX_DEFAULT
 	release
 	end
 
@@ -225,3 +251,23 @@ RivalsHouse_1F_Text_DoYouHavePokemon:
 	.string "Hi, neighbor!\p"
 	.string "Do you already have your\n"
 	.string "own POKéMON?$"
+
+@ Egg Drop hack (immersion): the rival's family after the
+@ break-in. One idea per box, two lines per page at most.
+RivalsHouse_1F_Text_RivalMomBreakIn:
+	.string "My child came home so late\n"
+	.string "last night.\p"
+	.string "Wouldn't say where they'd\n"
+	.string "been. Just… tired.$"
+
+RivalsHouse_1F_Text_RivalSiblingBreakIn:
+	.string "I heard {RIVAL} come home\n"
+	.string "late last night.\p"
+	.string "The stairs creaked and\n"
+	.string "creaked. I counted.$"
+
+RivalsHouse_1F_Text_RivalSiblingStarted:
+	.string "So you've got a POKéMON now.\n"
+	.string "Cool!\p"
+	.string "{RIVAL}'s got one too.\n"
+	.string "Bet it's strong.$"

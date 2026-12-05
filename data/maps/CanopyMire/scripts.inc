@@ -19,6 +19,12 @@ CanopyMire_MapScripts::
 CanopyMire_OnLoad::
 	setvar VAR_TEMP_3, 0
 	setvar VAR_TEMP_4, 0
+	@ Immersion scratch: VAR_TEMP_1 tracks whether the
+	@ woodcutter has been talked to once this visit
+	@ (second talk shows his follow-up line). Temp
+	@ vars are cleared on map load anyway; reset here
+	@ to match the marker vars above.
+	setvar VAR_TEMP_1, 0
 	end
 
 CanopyMire_OnFrame:
@@ -77,11 +83,29 @@ CanopyMire_EventScript_DungeonSign::
 	end
 
 @ Woodcutter NPC: one hearsay line only. No mechanics, no Eclipse.
+@ Immersion: talk to him twice in one visit and he adds
+@ a detail - boot prints by the old nest. A trace of
+@ whoever takes the eggs, not a name.
 CanopyMire_EventScript_Woodcutter::
 	lock
 	faceplayer
+	goto_if_eq VAR_TEMP_1, 1, CanopyMire_EventScript_WoodcutterSecond
+	setvar VAR_TEMP_1, 1
 	msgbox CanopyMire_Text_Woodcutter, MSGBOX_DEFAULT
 	release
+	end
+
+CanopyMire_EventScript_WoodcutterSecond::
+	msgbox CanopyMire_Text_WoodcutterSecond, MSGBOX_DEFAULT
+	release
+	end
+
+@ Immersion: a waterlogged notebook left in the mire.
+@ Someone was counting eggs, page after page - and the
+@ last page is torn out. Lore through exploration: the
+@ egg trade and the missing eggs, for players who look.
+CanopyMire_EventScript_Notebook::
+	msgbox CanopyMire_Text_Notebook, MSGBOX_SIGN
 	end
 
 @ Herbalist NPC: two quests. (1) One-time hatch quest, tracked by
@@ -189,8 +213,18 @@ CanopyMire_EventScript_HerbalistNoRoom::
 CanopyMire_EventScript_MireWatcher::
 	lock
 	faceplayer
+	@ Immersion: after the May break-in she has heard
+	@ the lab news too - the world reacts to the story,
+	@ not just to the boss. Break-in first (newest
+	@ event), then the boss flip, then the default.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, CanopyMire_EventScript_MireWatcherAfterBreakin
 	goto_if_set FLAG_MIRE_BOSS_BEATEN, CanopyMire_EventScript_MireWatcherAfter
 	msgbox CanopyMire_Text_MireWatcherBefore, MSGBOX_DEFAULT
+	release
+	end
+
+CanopyMire_EventScript_MireWatcherAfterBreakin::
+	msgbox CanopyMire_Text_MireWatcherAfterBreakin, MSGBOX_DEFAULT
 	release
 	end
 
@@ -273,6 +307,20 @@ CanopyMire_Text_MireWatcherBefore:
 CanopyMire_Text_MireWatcherAfter:
 	.string "The big BRELOOM is gone!\n"
 	.string "You beat it? The mire feels calm.$"
+
+@ --- Immersion ---
+CanopyMire_Text_WoodcutterSecond:
+	.string "Saw boot prints by the old nest.\n"
+	.string "Big ones. Not mine.$"
+
+CanopyMire_Text_MireWatcherAfterBreakin:
+	.string "Folks say the LAB was broken into.\n"
+	.string "An egg, gone. Just like here.$"
+
+CanopyMire_Text_Notebook:
+	.string "A waterlogged notebook.\n"
+	.string "Page after page of egg counts.\p"
+	.string "The last page is torn out.$"
 
 @ Aqua/Magma first-entry cutscene. Plays automatically when the player
 @ steps north from either warp (coord triggers in map.json), or when

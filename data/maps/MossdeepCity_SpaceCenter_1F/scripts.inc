@@ -1,7 +1,53 @@
 MossdeepCity_SpaceCenter_1F_MapScripts::
 	map_script MAP_SCRIPT_ON_LOAD, MossdeepCity_SpaceCenter_1F_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, MossdeepCity_SpaceCenter_1F_OnTransition
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, MossdeepCity_SpaceCenter_1F_OnFrame
 	.byte 0
+
+MossdeepCity_SpaceCenter_1F_OnFrame:
+	map_script_2 VAR_TEMP_3, 0, MossdeepCity_SpaceCenter_1F_EventScript_QuestMarker
+	.2byte 0
+
+@ Quest marker - one OnFrame script for the two Space Centre
+@ 1F givers (tour guide, stair guard). One-shot per entry:
+@ sets VAR_TEMP_3 to 1 on its first run so the entry stops
+@ matching (an OnFrame entry matching every frame eats ALL
+@ player input). "!" when a quest is available, "?" when a
+@ quest is ready to hand in, nothing otherwise - in
+@ particular nothing for the locked floor quest before the
+@ Tate and Liza badge (FLAG_BADGE07_GET).
+MossdeepCity_SpaceCenter_1F_EventScript_QuestMarker::
+	setvar VAR_TEMP_3, 1
+	addobject LOCALID_SPACE_CENTER_1F_TOUR_GUIDE
+	addobject LOCALID_SPACE_CENTER_1F_GUARD
+	goto_if_eq VAR_MOSSDEEP_TOUR_QUEST, 0, MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerTourExclaim
+	goto_if_eq VAR_MOSSDEEP_TOUR_QUEST, 6, MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerTourQuestion
+	goto MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerGuard
+
+MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerTourExclaim::
+	applymovement LOCALID_SPACE_CENTER_1F_TOUR_GUIDE, Common_Movement_ExclamationMark
+	goto MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerGuard
+
+MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerTourQuestion::
+	applymovement LOCALID_SPACE_CENTER_1F_TOUR_GUIDE, Common_Movement_QuestionMark
+	goto MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerGuard
+
+MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerGuard::
+	goto_if_eq VAR_MOSSDEEP_FLOOR_QUEST, 4, MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerGuardQuestion
+	goto_if_eq VAR_MOSSDEEP_FLOOR_QUEST, 0, MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerGuardCheckBadge
+	goto MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerEnd
+
+MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerGuardCheckBadge::
+	goto_if_unset FLAG_BADGE07_GET, MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerEnd
+	applymovement LOCALID_SPACE_CENTER_1F_GUARD, Common_Movement_ExclamationMark
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerGuardQuestion::
+	applymovement LOCALID_SPACE_CENTER_1F_GUARD, Common_Movement_QuestionMark
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_QuestMarkerEnd::
+	end
 
 MossdeepCity_SpaceCenter_1F_OnTransition:
 	goto_if_eq VAR_MOSSDEEP_CITY_STATE, 2, MossdeepCity_SpaceCenter_1F_EventScript_MoveObjectsForTeamMagma
@@ -36,6 +82,7 @@ MossdeepCity_SpaceCenter_1F_EventScript_MoveStairGuardRight::
 	end
 
 MossdeepCity_SpaceCenter_1F_OnLoad:
+	setvar VAR_TEMP_3, 0
 	goto_if_le VAR_MOSSDEEP_CITY_STATE, 2, MossdeepCity_SpaceCenter_1F_EventScript_SetMagmaNote
 	end
 
@@ -422,3 +469,281 @@ MossdeepCity_SpaceCenter_1F_Text_MagmaIntentToStealNotice:
 	.string "We will take the fuel no matter what.\p"
 	.string "“Let there be more land!\n"
 	.string "                                          TEAM MAGMA”$"
+
+@ ---------------------------------------------------------------------------
+@ MOSSDEEP STORY QUEST 1 - The Space Centre Tour
+@ (VAR_MOSSDEEP_TOUR_QUEST: 0 not offered, 1 active (0 stops
+@ noted), 2 one stop noted, 3 two stops noted, 4 three stops
+@ noted, 5 four stops noted, 6 all five noted (ready to
+@ report - the guide battles the player as a final test),
+@ 7 done). The five stops are the GYM sign, the SPACE CENTER
+@ sign, the white rock, the town sign and the rocket, each
+@ hooked into its sign script in MossdeepCity
+@ (FLAG_MOSSDEEP_TOUR_GYM / _CENTER / _ROCK / _CITY /
+@ _ROCKET).
+@ ---------------------------------------------------------------------------
+MossdeepCity_SpaceCenter_1F_EventScript_TourGuide::
+	lock
+	faceplayer
+	goto_if_eq VAR_MOSSDEEP_TOUR_QUEST, 7, MossdeepCity_SpaceCenter_1F_EventScript_TourGuideDone
+	goto_if_eq VAR_MOSSDEEP_TOUR_QUEST, 6, MossdeepCity_SpaceCenter_1F_EventScript_TourGuideReport
+	goto_if_eq VAR_MOSSDEEP_TOUR_QUEST, 1, MossdeepCity_SpaceCenter_1F_EventScript_TourGuideReminder
+	goto_if_eq VAR_MOSSDEEP_TOUR_QUEST, 2, MossdeepCity_SpaceCenter_1F_EventScript_TourGuideReminder
+	goto_if_eq VAR_MOSSDEEP_TOUR_QUEST, 3, MossdeepCity_SpaceCenter_1F_EventScript_TourGuideReminder
+	goto_if_eq VAR_MOSSDEEP_TOUR_QUEST, 4, MossdeepCity_SpaceCenter_1F_EventScript_TourGuideReminder
+	goto_if_eq VAR_MOSSDEEP_TOUR_QUEST, 5, MossdeepCity_SpaceCenter_1F_EventScript_TourGuideReminder
+	goto MossdeepCity_SpaceCenter_1F_EventScript_TourGuideOffer
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_TourGuideOffer::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_TourOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, MossdeepCity_SpaceCenter_1F_EventScript_TourGuideDecline
+	playse SE_PIN
+	applymovement LOCALID_SPACE_CENTER_1F_TOUR_GUIDE, Common_Movement_ExclamationMark
+	waitmovement 0
+	msgbox MossdeepCity_SpaceCenter_1F_Text_TourAccepted, MSGBOX_DEFAULT
+	setvar VAR_MOSSDEEP_TOUR_QUEST, 1
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_TourGuideDecline::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_TourDecline, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_TourGuideReminder::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_TourReminder, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_TourGuideReport::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_TourReport, MSGBOX_DEFAULT
+	msgbox MossdeepCity_SpaceCenter_1F_Text_TourBattleChallenge, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_MOSSDEEP_TOUR_GUIDE, MossdeepCity_SpaceCenter_1F_Text_TourGuideIntro, MossdeepCity_SpaceCenter_1F_Text_TourGuideDefeat
+	msgbox MossdeepCity_SpaceCenter_1F_Text_TourReportDone, MSGBOX_DEFAULT
+	closemessage
+	checkitemspace ITEM_COMMON_TOKEN, 3
+	goto_if_eq VAR_RESULT, FALSE, MossdeepCity_SpaceCenter_1F_EventScript_TourGuideNoRoom
+	msgbox MossdeepCity_SpaceCenter_1F_Text_TourReward, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_COMMON_TOKEN, 3
+	setvar VAR_MOSSDEEP_TOUR_QUEST, 7
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_TourGuideNoRoom::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_TourNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_TourGuideDone::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_TourDone, MSGBOX_DEFAULT
+	release
+	end
+
+@ ---------------------------------------------------------------------------
+@ MOSSDEEP STORY QUEST 4 - The Restricted Floor
+@ (VAR_MOSSDEEP_FLOOR_QUEST: 0 not offered/locked before the
+@ Tate and Liza badge, 1 active (needs a MOON SHARD shown),
+@ 2 cleared (needs the manifest read on 2F), 3 manifest read
+@ (the buyer's agent is waiting on 2F), 4 agent beaten
+@ (ready to report), 5 done). The shard is only SHOWN, never
+@ taken. The manifest itself is a coord trigger on 2F.
+@ ---------------------------------------------------------------------------
+MossdeepCity_SpaceCenter_1F_EventScript_Guard::
+	lock
+	faceplayer
+	goto_if_eq VAR_MOSSDEEP_FLOOR_QUEST, 5, MossdeepCity_SpaceCenter_1F_EventScript_GuardDone
+	goto_if_eq VAR_MOSSDEEP_FLOOR_QUEST, 4, MossdeepCity_SpaceCenter_1F_EventScript_GuardReport
+	goto_if_eq VAR_MOSSDEEP_FLOOR_QUEST, 3, MossdeepCity_SpaceCenter_1F_EventScript_GuardAgentHint
+	goto_if_eq VAR_MOSSDEEP_FLOOR_QUEST, 2, MossdeepCity_SpaceCenter_1F_EventScript_GuardCleared
+	goto_if_eq VAR_MOSSDEEP_FLOOR_QUEST, 1, MossdeepCity_SpaceCenter_1F_EventScript_GuardShowShard
+	goto MossdeepCity_SpaceCenter_1F_EventScript_GuardOfferCheck
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_GuardOfferCheck::
+	goto_if_unset FLAG_BADGE07_GET, MossdeepCity_SpaceCenter_1F_EventScript_GuardLocked
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, MossdeepCity_SpaceCenter_1F_EventScript_GuardDecline
+	setvar VAR_MOSSDEEP_FLOOR_QUEST, 1
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardAccepted, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_GuardLocked::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardLocked, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_GuardDecline::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardDecline, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_GuardShowShard::
+	checkitem ITEM_MOON_SHARD
+	goto_if_eq VAR_RESULT, FALSE, MossdeepCity_SpaceCenter_1F_EventScript_GuardReminder
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardShardSeen, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_SPACE_CENTER_1F_GUARD, MossdeepCity_SpaceCenter_1F_Movement_GuardStepsAside
+	waitmovement 0
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardCleared, MSGBOX_DEFAULT
+	setvar VAR_MOSSDEEP_FLOOR_QUEST, 2
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_Movement_GuardStepsAside:
+	walk_left
+	face_right
+	step_end
+
+MossdeepCity_SpaceCenter_1F_EventScript_GuardReminder::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardReminder, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_GuardCleared::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardClearedReminder, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_GuardAgentHint::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardAgentHint, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_GuardReport::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardReport, MSGBOX_DEFAULT
+	closemessage
+	checkitemspace ITEM_UNCOMMON_TOKEN, 2
+	goto_if_eq VAR_RESULT, FALSE, MossdeepCity_SpaceCenter_1F_EventScript_GuardNoRoom
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardReward, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_UNCOMMON_TOKEN, 2
+	setvar VAR_MOSSDEEP_FLOOR_QUEST, 5
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_GuardNoRoom::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_EventScript_GuardDone::
+	msgbox MossdeepCity_SpaceCenter_1F_Text_GuardDone, MSGBOX_DEFAULT
+	release
+	end
+
+MossdeepCity_SpaceCenter_1F_Text_TourOffer:
+	.string "I'm the tour guide here.\n"
+	.string "Our route needs fresh eyes.\p"
+	.string "Five stops: the GYM, the\n"
+	.string "CENTRE sign, the white rock.\p"
+	.string "The town sign, and the\n"
+	.string "rocket on the roof.\p"
+	.string "Walk it, note each one,\n"
+	.string "and report back to me.$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourAccepted:
+	.string "Good! Start at the GYM sign.\n"
+	.string "I'll be here when you're done.$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourDecline:
+	.string "No rush. The rockets aren't\n"
+	.string "going anywhere. Yet.$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourReminder:
+	.string "Five stops: GYM, CENTRE, rock,\n"
+	.string "town sign, and the rocket.$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourReport:
+	.string "All five? Let me see.\n"
+	.string "Yes... that's our route.$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourBattleChallenge:
+	.string "One last test, guide.\n"
+	.string "Battle me, here and now.$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourGuideIntro:
+	.string "Show me what the town\n"
+	.string "taught you!$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourGuideDefeat:
+	.string "Ha! You know MOSSDEEP\n"
+	.string "better than I do.$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourReportDone:
+	.string "You know this town.\n"
+	.string "Every stop, every story.$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourReward:
+	.string "Here - take these TOKENS.\n"
+	.string "You earned them, guide.$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourNoRoom:
+	.string "Your Bag is full!\n"
+	.string "Make some room first.$"
+
+MossdeepCity_SpaceCenter_1F_Text_TourDone:
+	.string "The route's in good hands now.\n"
+	.string "Thanks to you.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardLocked:
+	.string "Upstairs is restricted.\n"
+	.string "Come back after the GYM.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardOffer:
+	.string "Upstairs is restricted.\n"
+	.string "I need to see one thing.\p"
+	.string "A MOON SHARD. Staff carry\n"
+	.string "them. Show me one.\p"
+	.string "That's the rule. Then\n"
+	.string "you're cleared.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardAccepted:
+	.string "Good. Bring a MOON SHARD\n"
+	.string "and I'll wave you through.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardDecline:
+	.string "Then you stay down here.\n"
+	.string "Rules are rules.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardReminder:
+	.string "No MOON SHARD, no upstairs.\n"
+	.string "That's the deal.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardShardSeen:
+	.string "Let me see... yes.\n"
+	.string "That's a real MOON SHARD.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardCleared:
+	.string "You're cleared. The crates\n"
+	.string "are upstairs, roped off.\p"
+	.string "Read the manifest. Then\n"
+	.string "come straight back to me.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardClearedReminder:
+	.string "Upstairs. Crates. Read the\n"
+	.string "manifest, then come back.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardAgentHint:
+	.string "You read it? Then you know.\n"
+	.string "Go careful up there.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardReport:
+	.string "Eggs and shards, all going\n"
+	.string "to one place? Hm.\p"
+	.string "I didn't see anything.\n"
+	.string "I never see anything.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardReward:
+	.string "Here - take these TOKENS.\n"
+	.string "For your trouble.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardNoRoom:
+	.string "Your Bag is full!\n"
+	.string "Make some room first.$"
+
+MossdeepCity_SpaceCenter_1F_Text_GuardDone:
+	.string "The crates are gone now.\n"
+	.string "Moved on, I suppose.$"

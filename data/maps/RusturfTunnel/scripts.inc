@@ -416,7 +416,21 @@ RusturfTunnel_Movement_PeekoExit:
 
 RusturfTunnel_EventScript_Mike::
 	trainerbattle_single TRAINER_MIKE_2, RusturfTunnel_Text_MikeIntro, RusturfTunnel_Text_MikeDefeat
+	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 5, RusturfTunnel_EventScript_MikeQuestDone
 	msgbox RusturfTunnel_Text_MikePostBattle, MSGBOX_AUTOCLOSE
+	end
+
+RusturfTunnel_EventScript_MikeQuestDone::
+	msgbox RusturfTunnel_Text_MikeQuestDone, MSGBOX_AUTOCLOSE
+	end
+
+@ Immersion: work notice on the south wall of the entrance
+@ chamber (bg event at (5,11), read from (5,10)). The tunnel
+@ has no readable objects at all - this one explains, in
+@ the world, why the digging stopped: bedrock, and the
+@ nesting POKéMON the tunnel quest is about.
+RusturfTunnel_EventScript_WorkNotice::
+	msgbox RusturfTunnel_Text_WorkNotice, MSGBOX_SIGN
 	end
 
 @ Rustboro quest 1 - CLEAR THE TUNNEL (clear-out, open straight
@@ -926,4 +940,18 @@ RusturfTunnel_Text_TunnelClearingScene:
 	.string "The mouth is clear!\p"
 	.string "No more scratching in\n"
 	.string "the walls. Quiet at last.$"
+
+@ Immersion texts (5 Dec 2026). Text audit: every page at most
+@ 2 lines, every line at most 34 chars, \p after every 2 lines,
+@ no em dashes in any .string block.
+RusturfTunnel_Text_MikeQuestDone:
+	.string "Quiet in here now.\p"
+	.string "You cleared the nesters out.\n"
+	.string "Good work.$"
+
+RusturfTunnel_Text_WorkNotice:
+	.string "WORK NOTICE\p"
+	.string "Digging halted. Bedrock too\n"
+	.string "hard.\p"
+	.string "Nesting POKéMON come first.$"
 

@@ -1056,13 +1056,34 @@
 #define TRAINER_GAUNTLET_FISHER             1049
 #define TRAINER_BRENDAN_BREAKIN             1050
 
+// 12-town story quests (5 Dec 2026): 19 quest trainers, assigned in town order.
+#define TRAINER_SLATEPORT_MARKET_NEPHEW     1051 // Slateport: TOBY, nephew in the Market Haggle
+#define TRAINER_HIGH_ROLLER                 1052 // Mauville: ROLLO, Rich Boy in the Game Corner Bet
+#define TRAINER_PETALBURG_KID               1053 // Petalburg: TIMMY, gym kid escort
+#define TRAINER_PETALBURG_GUS               1054 // Petalburg: GUS, rival angler
+#define TRAINER_PETALBURG_SCHOOLKID         1055 // Petalburg: MILO, school demo
+#define TRAINER_PETALBURG_THIEF             1056 // Petalburg: FLETCH, woods thief
+#define TRAINER_VERDANTURF_RUSTY            1057 // Verdanturf: RUSTY, scrap kid
+#define TRAINER_VERDANTURF_BART             1058 // Verdanturf: BART, contest entrant
+#define TRAINER_VERDANTURF_ROSA             1059 // Verdanturf: ROSA, contest entrant
+#define TRAINER_VERDANTURF_PIP              1060 // Verdanturf: PIP, contest entrant
+#define TRAINER_FORTREE_PEST_TOBY           1061 // Fortree: TOBY, garden pest kid
+#define TRAINER_FORTREE_HIDEOUT_FINN        1062 // Fortree: FINN, hideout kid
+#define TRAINER_FORTREE_NEST_THIEF          1063 // Fortree: "???", nest thief
+#define TRAINER_LILYCOVE_RIVAL_COLLECTOR    1064 // Lilycove: STERLING, rival collector
+#define TRAINER_MOSSDEEP_TOUR_GUIDE         1065 // Mossdeep: tour guide, Space Centre finale
+#define TRAINER_MOSSDEEP_FLOOR_AGENT        1066 // Mossdeep: buyer's agent, Restricted Floor
+#define TRAINER_SOOTOPOLIS_RIVAL_COOK       1067 // Sootopolis: BRUNO, rival cook
+#define TRAINER_SOOTOPOLIS_YOUNG_DIVER      1068 // Sootopolis: FINN, young diver
+#define TRAINER_SOOTOPOLIS_ECLIPSE_GRUNT    1069 // Sootopolis: Eclipse grunt, Cave Watcher ambush
+
 // NOTE: Because each Trainer uses a flag to determine when they are defeated, trainer flag space
 //       grows with MAX_TRAINERS_COUNT (see constants/flags.h: TRAINER_FLAGS_START). Bumping
 //       MAX_TRAINERS_COUNT shifts SYSTEM_FLAGS and everything after it, so old saves break.
 //       That is already accepted for this dev hack (the 864 -> 865 bump did the same).
 
-#define TRAINERS_COUNT_EMERALD     1051
-#define MAX_TRAINERS_COUNT_EMERALD 1051
+#define TRAINERS_COUNT_EMERALD     1070
+#define MAX_TRAINERS_COUNT_EMERALD 1070
 
 #if IS_FRLG
 #define TRAINERS_COUNT                      TRAINERS_COUNT_FRLG

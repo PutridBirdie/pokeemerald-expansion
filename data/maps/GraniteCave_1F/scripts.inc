@@ -55,6 +55,8 @@ GraniteCave_1F_EventScript_Hiker::
 	end
 
 GraniteCave_1F_EventScript_ReceivedFlash::
+	@ Immersion: after the break-in, the hiker hears things.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, GraniteCave_1F_EventScript_HikerBreakIn
 	msgbox GraniteCave_1F_Text_ExplainFlash, MSGBOX_DEFAULT
 	release
 	end
@@ -124,6 +126,8 @@ GraniteCave_1F_EventScript_HermitDecline::
 	end
 
 GraniteCave_1F_EventScript_HermitDone::
+	@ Immersion: after the break-in, the cave echoes it back.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, GraniteCave_1F_EventScript_HermitDoneBreakIn
 	msgbox GraniteCave_1F_Text_HermitDone, MSGBOX_DEFAULT
 	release
 	end
@@ -208,3 +212,46 @@ GraniteCave_1F_Text_HermitDone:
 GraniteCave_1F_Text_HermitBagFull:
 	.string "Your Bag is full!\n"
 	.string "Make some room first.$"
+
+@ =====================================================================
+@ GRANITE CAVE IMMERSION (flavour only - no quest logic touched)
+@ New branches above jump here. Every new line follows the
+@ Organic Dialogue Guide: 1 idea per box, 1-2 sentences,
+@ max 2 lines per page (\p after every 2 lines), no em dashes.
+@ =====================================================================
+
+@ --- Hiker: the cave sounds different after the break-in ---
+GraniteCave_1F_EventScript_HikerBreakIn::
+	msgbox GraniteCave_1F_Text_HikerBreakIn, MSGBOX_DEFAULT
+	release
+	end
+
+@ --- Hermit: the cave echoed the break-in back to him ---
+GraniteCave_1F_EventScript_HermitDoneBreakIn::
+	msgbox GraniteCave_1F_Text_HermitDoneBreakIn, MSGBOX_DEFAULT
+	release
+	end
+
+@ --- Readable object: a carving in the cave wall ---
+GraniteCave_1F_EventScript_Carving::
+	msgbox GraniteCave_1F_Text_Carving, MSGBOX_SIGN
+	end
+
+@ =====================================================================
+@ GRANITE CAVE IMMERSION TEXTS
+@ =====================================================================
+
+GraniteCave_1F_Text_HikerBreakIn:
+	.string "The cave's been echoing strange\n"
+	.string "lately. Footsteps. Not mine.$"
+
+GraniteCave_1F_Text_HermitDoneBreakIn:
+	.string "The cave echoed a new sound\n"
+	.string "last night. A door, breaking.\p"
+	.string "Far away. But the cave heard it.$"
+
+GraniteCave_1F_Text_Carving:
+	.string "Someone carved into the rock:\n"
+	.string "“THE STONE KEEPS WHAT IT TAKES.”\p"
+	.string "Below it, smaller:\n"
+	.string "“Eggs. Always eggs.”$"
