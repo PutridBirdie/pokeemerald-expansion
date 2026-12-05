@@ -16892,6 +16892,8 @@ AI: Check Bad Move
 Flareon
 Level: 7
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+- Ember
+- Tackle
 
 Numel
 Level: 6
@@ -16909,6 +16911,8 @@ AI: Check Bad Move
 Vaporeon
 Level: 7
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+- Water Gun
+- Tackle
 
 Wingull
 Level: 6
