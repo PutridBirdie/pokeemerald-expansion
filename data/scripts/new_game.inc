@@ -122,6 +122,10 @@ EventScript_ResetAllMapFlags::
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CYNDAQUIL
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_TOTODILE
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_POKEBALL_CHIKORITA
+	@ Egg Drop hack: hide May in the lab until the break-in scene.
+	@ Her flag was never set at New Game, so she stood in the lab
+	@ from the first entry.
+	setflag FLAG_HIDE_LAB_MAY
 	setflag FLAG_HIDE_PETALBURG_CITY_WALLY
 	@ Egg Drop hack: Wally's mom in town is hidden too — her flag was
 	@ never set anywhere, so she wandered Petalburg from New Game
@@ -132,6 +136,11 @@ EventScript_ResetAllMapFlags::
 	setflag FLAG_HIDE_RUSTBORO_CITY_DEVON_EMPLOYEE_1
 	setflag FLAG_HIDE_RUSTBORO_CITY_RIVAL
 	setflag FLAG_HIDE_RUSTBORO_CITY_SCIENTIST
+	@ Egg Drop hack: hide the May summons scientist until the
+	@ post-badge summons. Same bug as May in the lab — his flag
+	@ was never set at New Game, so he stood in Rustboro from
+	@ the start.
+	setflag FLAG_HIDE_RUSTBORO_MAY_SCIENTIST
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_FAT_MAN
 	setflag FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY
 	setflag FLAG_HIDE_BRINEYS_HOUSE_PEEKO

@@ -14,9 +14,19 @@ RustboroCity_OnTransition:
 	setvar VAR_TEMP_4, 0
 	call Common_EventScript_SetupRivalGfxId
 	call_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_HideMapNamePopup
+	@ Egg Drop hack: hide the May summons scientist on existing
+	@ saves too (same New Game flag bug as May in the lab). Only
+	@ before the summons (state 0); the summons itself addobjects
+	@ him, so it is unaffected.
+	call_if_eq VAR_MAY_BREAKIN_STATE, 0, RustboroCity_EventScript_HideMayScientistBeforeSummons
 	getplayerxy VAR_TEMP_0, VAR_TEMP_1
 	goto_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_PositionScientistForExit
 	end
+
+RustboroCity_EventScript_HideMayScientistBeforeSummons::
+	setflag FLAG_HIDE_RUSTBORO_MAY_SCIENTIST
+	removeobject LOCALID_RUSTBORO_MAY_SCIENTIST
+	return
 
 RustboroCity_EventScript_PositionScientistForExit::
 	goto_if_eq VAR_TEMP_0, 11, RustboroCity_EventScript_PositionScientistLeftExit

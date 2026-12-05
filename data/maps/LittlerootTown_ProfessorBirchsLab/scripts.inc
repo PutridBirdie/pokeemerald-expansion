@@ -30,10 +30,23 @@ LittlerootTown_ProfessorBirchsLab_OnTransition:
 	@ force-spawns him from his saved template and is a no-op when
 	@ he is already there.
 	addobject LOCALID_BIRCHS_LAB_BIRCH
+	@ Egg Drop hack: hide May on existing saves too. The New Game
+	@ flag above only helps fresh saves, so a save started before
+	@ this fix would still show her. setflag alone only applies
+	@ on the next map load, so removeobject hides her on this
+	@ entry as well. Only runs before the break-in is summoned
+	@ (state 0); the scene itself addobjects her, so it is
+	@ unaffected.
+	call_if_eq VAR_MAY_BREAKIN_STATE, 0, LittlerootTown_ProfessorBirchsLab_EventScript_HideMayBeforeScene
 	goto_if_ge VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 6, LittlerootTown_ProfessorBirchsLab_EventScript_SetAfterJohtoStarterLayout
 	goto_if_ge VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 4, LittlerootTown_ProfessorBirchsLab_EventScript_SetJohtoStarterLayout
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 3, LittlerootTown_ProfessorBirchsLab_EventScript_CheckReadyForJohtoStarter
 	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_HideMayBeforeScene::
+	setflag FLAG_HIDE_LAB_MAY
+	removeobject LOCALID_LAB_MAY
+	return
 
 LittlerootTown_ProfessorBirchsLab_EventScript_CheckReadyForJohtoStarter::
 	specialvar VAR_RESULT, HasAllHoennMons
