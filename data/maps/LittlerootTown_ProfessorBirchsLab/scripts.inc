@@ -1790,9 +1790,37 @@ LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDeclined::
 	end
 
 @ Quest 2 - done line (var 2).
+@ Egg Drop hack (immersion): after the May break-in the aide
+@ stops joking about the starter — he has noticed Birch staring
+@ at the empty shelf. Gender-branched: the rival is May for a
+@ boy player, Brendan for a girl player. This only changes the
+@ done line; the quest state and reward are untouched.
 LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDone::
+	goto_if_set FLAG_MAY_BREAKIN_DONE, LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDoneBreakIn
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestDone, MSGBOX_DEFAULT
 	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDoneBreakIn::
+	checkplayergender
+	goto_if_eq VAR_RESULT, FEMALE, LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDoneBreakInBrendan
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestDoneBreakInMay, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_AideTestDoneBreakInBrendan::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideTestDoneBreakInBrendan, MSGBOX_DEFAULT
+	release
+	end
+
+@ Egg Drop hack (immersion): the lab egg-count ledger, on the
+@ west-wall bookshelf at (3,7). Optional reading — the counts
+@ dropping week by week, and a buyer who paid in advance. A
+@ different readable from the gacha guide (8,1) and the rival's
+@ notebook (6,1): this one is the LAB's own record, not a manual
+@ and not the rival's trace.
+LittlerootTown_ProfessorBirchsLab_EventScript_EggLedger::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_EggLedger, MSGBOX_SIGN
 	end
 
 @ Quest 2 - battle lead-in CUTSCENE, then the practice battle.
@@ -2199,3 +2227,181 @@ LittlerootTown_ProfessorBirchsLab_Text_AideTestWon:
 LittlerootTown_ProfessorBirchsLab_Text_AideTestDone:
 	.string "That starter of yours...\n"
 	.string "proper strong already.$"
+
+@ Egg Drop hack (immersion): the aide after the break-in, and the
+@ lab egg-count ledger. One idea per box, two lines per page.
+LittlerootTown_ProfessorBirchsLab_Text_AideTestDoneBreakInMay:
+	.string "The PROF won't say what\n"
+	.string "she took from the LAB.\p"
+	.string "He just stares at the empty\n"
+	.string "shelf sometimes.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_AideTestDoneBreakInBrendan:
+	.string "The PROF won't say what\n"
+	.string "he took from the LAB.\p"
+	.string "He just stares at the empty\n"
+	.string "shelf sometimes.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_EggLedger:
+	.string "An open ledger on the shelf.\p"
+	.string "“Egg counts: 42… 31… 19.\n"
+	.string "Fewer every week.”\p"
+	.string "“A buyer paid for the rest\n"
+	.string "in advance. Paid in full.”$"
+
+@ Egg Drop hack (debug): a teleport NPC so Brodie can jump
+@ between test points fast. Purely additive — one object, one
+@ script, no existing content touched. The NPC stands in the
+@ top-right corner (11,3), out of the intro path, the gacha,
+@ Birch's desk and the May scene staging.
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleporter::
+	lock
+	faceplayer
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_DebugTeleporterIntro, MSGBOX_DEFAULT
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportLittleroot, 0
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportOldale, 1
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRoute102, 2
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportPetalburg, 3
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRoute104, 4
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRustboro, 5
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportDewford, 6
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportHub, 7
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportGraniteCave, 8
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportMire, 9
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportQuarry, 10
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportCoves, 11
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRidge, 12
+	dynmultipush LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportCancel, 13
+	dynmultistack 0, 3, FALSE, 3, 0, 0, DYN_MULTICHOICE_CB_NONE
+	switch VAR_RESULT
+	case 0, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportLittleroot
+	case 1, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportOldale
+	case 2, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRoute102
+	case 3, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportPetalburg
+	case 4, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRoute104
+	case 5, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRustboro
+	case 6, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportDewford
+	case 7, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportHub
+	case 8, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportGraniteCave
+	case 9, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportMire
+	case 10, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportQuarry
+	case 11, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportCoves
+	case 12, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRidge
+	case 13, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportCancel
+	case MULTI_B_PRESSED, LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportCancel
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportLittleroot::
+	warp MAP_LITTLEROOT_TOWN, 7, 17
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportOldale::
+	warp MAP_OLDALE_TOWN, 8, 18
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRoute102::
+	warp MAP_ROUTE102, 43, 10
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportPetalburg::
+	warp MAP_PETALBURG_CITY, 11, 29
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRoute104::
+	warp MAP_ROUTE104, 14, 60
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRustboro::
+	warp MAP_RUSTBORO_CITY, 15, 50
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportDewford::
+	warp MAP_DEWFORD_TOWN, 9, 4
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportHub::
+	warp MAP_CENTRAL_HUB, 10, 16
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportGraniteCave::
+	warp MAP_GRANITE_CAVE_1F, 36, 12
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportMire::
+	warp MAP_CANOPY_MIRE, 10, 17
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportQuarry::
+	warp MAP_SUNBAKED_QUARRY, 8, 16
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportCoves::
+	warp MAP_TIDAL_COVES, 10, 17
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportRidge::
+	warp MAP_STORM_RIDGE, 10, 17
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DebugTeleportCancel::
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleporterIntro:
+	.string "I'm testing BIRCH's teleporter.\n"
+	.string "Where do you want to go?$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportLittleroot:
+	.string "LITTLEROOT TOWN$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportOldale:
+	.string "OLDALE TOWN$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRoute102:
+	.string "ROUTE 102$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportPetalburg:
+	.string "PETALBURG CITY$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRoute104:
+	.string "ROUTE 104$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRustboro:
+	.string "RUSTBORO CITY$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportDewford:
+	.string "DEWFORD TOWN$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportHub:
+	.string "CENTRAL HUB$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportGraniteCave:
+	.string "GRANITE CAVE$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportMire:
+	.string "CANOPY MIRE$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportQuarry:
+	.string "SUNBAKED QUARRY$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportCoves:
+	.string "TIDAL COVES$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportRidge:
+	.string "STORM RIDGE$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DebugTeleportCancel:
+	.string "CANCEL$"
