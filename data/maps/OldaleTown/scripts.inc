@@ -376,217 +376,23 @@ OldaleTown_Text_TownSign:
 OldaleTown_EventScript_GachaCommon::
 	lock
 	faceplayer
-	msgbox OldaleTown_Text_GachaCommonIntro, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, OldaleTown_EventScript_GachaCommonDecline
 	checkitem ITEM_COMMON_TOKEN
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_GachaCommonNoToken
-	random 24
-	goto_if_eq VAR_RESULT, 0, OldaleTown_EventScript_GachaCommonZigzagoon
-	goto_if_eq VAR_RESULT, 1, OldaleTown_EventScript_GachaCommonWurmple
-	goto_if_eq VAR_RESULT, 2, OldaleTown_EventScript_GachaCommonPoochyena
-	goto_if_eq VAR_RESULT, 3, OldaleTown_EventScript_GachaCommonTaillow
-	goto_if_eq VAR_RESULT, 4, OldaleTown_EventScript_GachaCommonWingull
-	goto_if_eq VAR_RESULT, 5, OldaleTown_EventScript_GachaCommonLotad
-	goto_if_eq VAR_RESULT, 6, OldaleTown_EventScript_GachaCommonRattata
-	goto_if_eq VAR_RESULT, 7, OldaleTown_EventScript_GachaCommonPidgey
-	goto_if_eq VAR_RESULT, 8, OldaleTown_EventScript_GachaCommonCaterpie
-	goto_if_eq VAR_RESULT, 9, OldaleTown_EventScript_GachaCommonWeedle
-	goto_if_eq VAR_RESULT, 10, OldaleTown_EventScript_GachaCommonSpearow
-	goto_if_eq VAR_RESULT, 11, OldaleTown_EventScript_GachaCommonSentret
-	goto_if_eq VAR_RESULT, 12, OldaleTown_EventScript_GachaCommonHoothoot
-	goto_if_eq VAR_RESULT, 13, OldaleTown_EventScript_GachaCommonLedyba
-	goto_if_eq VAR_RESULT, 14, OldaleTown_EventScript_GachaCommonSpinarak
-	goto_if_eq VAR_RESULT, 15, OldaleTown_EventScript_GachaCommonMarill
-	goto_if_eq VAR_RESULT, 16, OldaleTown_EventScript_GachaCommonWooper
-	goto_if_eq VAR_RESULT, 17, OldaleTown_EventScript_GachaCommonBidoof
-	goto_if_eq VAR_RESULT, 18, OldaleTown_EventScript_GachaCommonStarly
-	goto_if_eq VAR_RESULT, 19, OldaleTown_EventScript_GachaCommonShinx
-	goto_if_eq VAR_RESULT, 20, OldaleTown_EventScript_GachaCommonKricketot
-	goto_if_eq VAR_RESULT, 21, OldaleTown_EventScript_GachaCommonBunnelby
-	goto_if_eq VAR_RESULT, 22, OldaleTown_EventScript_GachaCommonSkwovet
-	goto_if_eq VAR_RESULT, 23, OldaleTown_EventScript_GachaCommonRookidee
-	end
-
-OldaleTown_EventScript_GachaCommonZigzagoon::
-	givemon SPECIES_ZIGZAGOON, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonWurmple::
-	givemon SPECIES_WURMPLE, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonPoochyena::
-	givemon SPECIES_POOCHYENA, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonTaillow::
-	givemon SPECIES_TAILLOW, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonWingull::
-	givemon SPECIES_WINGULL, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonLotad::
-	givemon SPECIES_LOTAD, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonRattata::
-	givemon SPECIES_RATTATA, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonPidgey::
-	givemon SPECIES_PIDGEY, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonCaterpie::
-	givemon SPECIES_CATERPIE, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonWeedle::
-	givemon SPECIES_WEEDLE, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonSpearow::
-	givemon SPECIES_SPEAROW, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonSentret::
-	givemon SPECIES_SENTRET, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonHoothoot::
-	givemon SPECIES_HOOTHOOT, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonLedyba::
-	givemon SPECIES_LEDYBA, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonSpinarak::
-	givemon SPECIES_SPINARAK, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonMarill::
-	givemon SPECIES_MARILL, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonWooper::
-	givemon SPECIES_WOOPER, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonBidoof::
-	givemon SPECIES_BIDOOF, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonStarly::
-	givemon SPECIES_STARLY, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonShinx::
-	givemon SPECIES_SHINX, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonKricketot::
-	givemon SPECIES_KRICKETOT, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonBunnelby::
-	givemon SPECIES_BUNNELBY, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonSkwovet::
-	givemon SPECIES_SKWOVET, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonRookidee::
-	givemon SPECIES_ROOKIDEE, 5, ITEM_NONE
-	goto OldaleTown_EventScript_GachaCommonGiven
-	end
-
-OldaleTown_EventScript_GachaCommonGiven::
-	goto_if_eq VAR_RESULT, 2, OldaleTown_EventScript_GachaCommonNoRoom
-	removeitem ITEM_COMMON_TOKEN
-	playse SE_SHOP
-	msgbox OldaleTown_Text_GachaCommonGotMon, MSGBOX_DEFAULT
+	setvar VAR_0x8004, GACHA_POOL_COMMON
+	special ShowGachaMenu
 	release
 	end
 
-OldaleTown_EventScript_GachaCommonDecline::
-	msgbox OldaleTown_Text_GachaCommonDecline, MSGBOX_DEFAULT
-	release
-	end
 
 OldaleTown_EventScript_GachaCommonNoToken::
 	msgbox OldaleTown_Text_GachaCommonNoToken, MSGBOX_DEFAULT
 	release
 	end
 
-OldaleTown_EventScript_GachaCommonNoRoom::
-	msgbox OldaleTown_Text_GachaCommonNoRoom, MSGBOX_DEFAULT
-	release
-	end
-OldaleTown_Text_MayGossip1:
-	.string "My cousin said May battled him\n"
-	.string "and took his money to buy eggs.$"
-
-OldaleTown_Text_WestWatcherBefore:
-	.string "I keep an eye on the road\n"
-	.string "west, out to ROUTE 102.\p"
-	.string "Strange folk have been\n"
-	.string "wandering through lately.$"
-
-OldaleTown_Text_WestWatcherAfter:
-	.string "So you heard it too? That\n"
-	.string "racket out on ROUTE 102?\p"
-	.string "Someone said a ball bounced\n"
-	.string "right off a POKéMON!\p"
-	.string "Ha! Can you believe it?$"
-
-OldaleTown_Text_GachaCommonIntro:
-	.string "This GACHA MACHINE is full of\n"
-	.string "bright, colourful eggs!\p"
-	.string "It costs 1 COMMON TOKEN\n"
-	.string "for one pull. Want a go?$"
-
-OldaleTown_Text_GachaCommonDecline:
-	.string "Maybe next time, then!$"
-
 OldaleTown_Text_GachaCommonNoToken:
 	.string "You don't have a COMMON TOKEN.\p"
 	.string "Trainers drop them\n"
 	.string "when you beat them.$"
-
-OldaleTown_Text_GachaCommonNoRoom:
-	.string "Your party and PC are both full!\n"
-	.string "Make room and come back.$"
-
-OldaleTown_Text_GachaCommonGotMon:
-	.string "The machine whirs and clicks!\n"
-	.string "A POKéMON hatched straight away!$"
 
 @ Quest markers — one OnFrame script for all THREE quest NPCs.
 @ One-shot per map entry: the script sets VAR_TEMP_3 to 1 on its

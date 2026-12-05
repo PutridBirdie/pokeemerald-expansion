@@ -647,3 +647,4 @@ gSpecials::
 	def_special CreateWildMonFromVars
 	def_special CheckPartyHasSpeciesMon
 	def_special RemovePartyMonBySpecies
+	def_special ShowGachaMenu, waitstate=1
