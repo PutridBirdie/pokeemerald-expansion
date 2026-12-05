@@ -1672,3 +1672,84 @@ RustboroCity_Text_FossilAlleyFlee:
 RustboroCity_Text_FossilRecovered:
 	.string "You picked up the FOSSIL.\n"
 	.string "It's safe now.$"
+
+@ ---------------------------------------------------------------------------
+@ Egg Drop hack: the May break-in summons (the Eclipse reveal, Option C).
+@ After the first gym badge (Roxanne), a Devon scientist catches the
+@ player as they leave the gym and tells them Birch needs them at
+@ the lab — he thinks he has fixed the POKéDEX. That summons arms
+@ the lab scene (VAR_MAY_BREAKIN_STATE 0 -> 1).
+@ Trigger net: four coord triggers around the gym exit — (26,20),
+@ (27,20), (28,20) and (27,21) — all gated on VAR_MAY_BREAKIN_STATE
+@ == 0. The player lands on (27,20) when they exit the gym, and must
+@ step on one of the four tiles to leave the gym area, so the summons
+@ cannot be missed. Before the badge the script ends silently (the
+@ trigger still fires while the state is 0, but the badge check runs
+@ before any lock is taken, so there is no visible hitch). Once the
+@ state is 1 the triggers stop matching, so it can never re-fire.
+@ The scientist starts at (22,21), hurries east to (26,21), delivers
+@ the summons, then hurries back west and is hidden again. All tiles
+@ are the walkable gym-forecourt path (0x32F9 in the layout).
+@ ---------------------------------------------------------------------------
+RustboroCity_EventScript_MaySummonsTrigger::
+	goto_if_unset FLAG_BADGE01_GET, RustboroCity_EventScript_MaySummonsTriggerEnd
+	lockall
+	@ The scientist hurries in from the west and catches the player.
+	addobject LOCALID_RUSTBORO_MAY_SCIENTIST
+	applymovement LOCALID_RUSTBORO_MAY_SCIENTIST, RustboroCity_Movement_MayScientistApproach
+	waitmovement 0
+	playse SE_PIN
+	applymovement LOCALID_RUSTBORO_MAY_SCIENTIST, Common_Movement_ExclamationMark
+	waitmovement 0
+	delay 20
+	applymovement LOCALID_RUSTBORO_MAY_SCIENTIST, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox RustboroCity_Text_MaySummons, MSGBOX_DEFAULT
+	closemessage
+	@ He hurries off back west.
+	applymovement LOCALID_RUSTBORO_MAY_SCIENTIST, RustboroCity_Movement_MayScientistLeave
+	waitmovement 0
+	removeobject LOCALID_RUSTBORO_MAY_SCIENTIST
+	setflag FLAG_HIDE_RUSTBORO_MAY_SCIENTIST
+	setflag FLAG_MAY_SUMMONS_DONE
+	setvar VAR_MAY_BREAKIN_STATE, 1
+	releaseall
+	end
+RustboroCity_EventScript_MaySummonsTriggerEnd:
+	end
+
+@ The scientist's talk script. He is hidden until the trigger
+@ fires and hidden again right after, so this is a safety net —
+@ if the player somehow talks to him while he is visible, they
+@ get the summons the same way.
+RustboroCity_EventScript_MayScientistTalk::
+	lock
+	faceplayer
+	msgbox RustboroCity_Text_MaySummons, MSGBOX_DEFAULT
+	closemessage
+	removeobject LOCALID_RUSTBORO_MAY_SCIENTIST
+	setflag FLAG_HIDE_RUSTBORO_MAY_SCIENTIST
+	setflag FLAG_MAY_SUMMONS_DONE
+	setvar VAR_MAY_BREAKIN_STATE, 1
+	release
+	end
+
+RustboroCity_Movement_MayScientistApproach:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	step_end
+
+RustboroCity_Movement_MayScientistLeave:
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	step_end
+
+RustboroCity_Text_MaySummons:
+	.string "There you are! PROF. BIRCH\n"
+	.string "needs you at the lab.\p"
+	.string "He says he's finally fixed\n"
+	.string "the POKéDEX.$"

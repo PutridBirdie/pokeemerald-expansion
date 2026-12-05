@@ -108,6 +108,15 @@ LittlerootTown_ProfessorBirchsLab_OnFrame:
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 7, LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 1, LittlerootTown_ProfessorBirchsLab_EventScript_UpgradeToNationalDex
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 4, LittlerootTown_ProfessorBirchsLab_EventScript_ChooseJohtoStarter
+	@ Egg Drop hack: the May break-in scene (the Eclipse reveal).
+	@ Fires once, on lab entry after the Rustboro summons
+	@ (VAR_MAY_BREAKIN_STATE == 1). The scene sets the state
+	@ to 2 at the end, so this entry stops matching. It must sit
+	@ BEFORE the quest marker below (which stays last - see its
+	@ NOTE), and it can never shadow the intro entries above:
+	@ the state is only 1 after the first gym badge, long after
+	@ the intro is done.
+	map_script_2 VAR_MAY_BREAKIN_STATE, 1, LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakIn
 	map_script_2 VAR_TEMP_3, 0, LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarker
 	.2byte 0
 
@@ -528,15 +537,67 @@ LittlerootTown_ProfessorBirchsLab_EventScript_Birch::
 	@ Checked first so it works before and after the POKéDEX
 	@ handover, and never clashes with the intro (intro state 8).
 	@ Var 2 is the hand-in cutscene, var 1 the reminder, var 0
-	@ with the intro done is the offer. Anything else falls
-	@ through to the existing POKéDEX / research flow below.
+	@ with the intro done is the offer.
+	@ Egg Drop hack: May break-in re-sequencing (5 Dec 2026).
+	@ The POKéDEX handover now waits for the May scene, and the
+	@ old priority had a real bug: the notes offer below fired
+	@ whenever the intro state was 8, whatever VAR_NOTES_QUEST
+	@ was — so with the notes quest done (var 3) Birch re-offered
+	@ it forever, and the Dex branch below was UNREACHABLE (the
+	@ intro state stays 8 for the whole game). New order:
+	@ notes hand-in / reminder first, then the May Dex gate
+	@ (scene done, no Dex yet -> handover), then the badge
+	@ redirect (badge held, scene not done -> he sent a
+	@ scientist to fetch the player), then the notes offer
+	@ (var 0 only - var 3 falls through now), then the
+	@ no-Dex / post-Dex flow.
 	goto_if_eq VAR_NOTES_QUEST, 2, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesHandIn
 	goto_if_eq VAR_NOTES_QUEST, 1, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesReminder
-	goto_if_eq VAR_LITTLEROOT_INTRO_STATE, 8, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesOffer
-	@ Egg Drop hack: the POKéDEX comes later, so while the player doesn't
-	@ have it yet, Birch talks about still working on it instead of
-	@ offering a POKéDEX rating for a POKéDEX they don't own.
+	goto_if_set FLAG_MAY_BREAKIN_DONE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchMayDexGate
+	goto_if_set FLAG_BADGE01_GET, LittlerootTown_ProfessorBirchsLab_EventScript_BirchBadgeNoScene
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesOfferCheck
+	end
+
+@ Egg Drop hack: May break-in - the POKéDEX handover gate. Only
+@ fires once the scene is done, and only while the player still
+@ lacks the Dex. After the handover the flag is set, so this
+@ falls through to the notes offer check below — the notes quest
+@ must stay available even if the player never took it before
+@ the scene, so a Dex-holding player with var 0 gets the offer
+@ instead of skipping straight to the post-Dex flow.
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchMayDexGate::
+	goto_if_unset FLAG_SYS_POKEDEX_GET, LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesOfferCheck
+	end
+
+@ Egg Drop hack: May break-in - the player has the first badge
+@ but the scene hasn't happened yet. Birch sent a scientist to
+@ fetch them from Rustboro; point them back there instead of
+@ handing over a Dex that isn't ready yet.
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchBadgeNoScene::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchDexSentScientist, MSGBOX_DEFAULT
+	closemessage
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
+	end
+
+@ Egg Drop hack: the notes offer is only for a fresh quest (var 0)
+@ once the intro is done. Var 3 (done) falls through to the Dex /
+@ post-Dex flow instead of re-offering the quest. The var check
+@ lives here (not in the caller) so both the main talk script and
+@ the May Dex gate can fall through to this label safely.
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesOfferCheck::
+	goto_if_eq VAR_NOTES_QUEST, 0, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesOfferCheckIntro
 	goto_if_unset FLAG_SYS_POKEDEX_GET, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYet
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchPostDex
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesOfferCheckIntro::
+	goto_if_eq VAR_LITTLEROOT_INTRO_STATE, 8, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNotesOffer
+	goto_if_unset FLAG_SYS_POKEDEX_GET, LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYet
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchPostDex
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchPostDex::
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 5, LittlerootTown_ProfessorBirchsLab_EventScript_CanHaveAnyOneOfRarePokemon
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 2, LittlerootTown_ProfessorBirchsLab_EventScript_GrassyPatchWaiting
 	goto_if_unset FLAG_HAS_MATCH_CALL, LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
@@ -564,12 +625,13 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchNudge::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchNoPokedexYetDex::
-	@ Egg Drop hack: POKéDEX handover is delayed until the first gym
-	@ badge (Rustboro / Roxanne). With the badge, Birch finally gives
-	@ it — reusing EventScript_ReceivePokedex. Without it, he is still
-	@ working on it. Once the flag is set this branch is never taken
-	@ again, so the handover happens exactly once.
-	goto_if_set FLAG_BADGE01_GET, LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex
+	@ Egg Drop hack: May break-in re-sequencing (5 Dec 2026).
+	@ The POKéDEX handover no longer lives here — it moved to
+	@ BirchMayDexGate in the talk script above, so the Dex can
+	@ only be collected after the May scene is done. This branch
+	@ is only reached before the first badge now (the talk script
+	@ sends badge-holders to BirchBadgeNoScene instead), so the
+	@ Dex is simply still not ready here.
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNoPokedexYet, MSGBOX_DEFAULT
 	closemessage
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
@@ -1299,6 +1361,68 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped:
 	.string "Oops! I dropped it again.\n"
 	.string "It still works, though. Probably.$"
 
+@ Egg Drop hack: May break-in - the redirect for a badge-holder
+@ who hasn't had the scene yet. Birch sent a scientist to fetch
+@ the player from Rustboro; the Dex waits for the scene.
+LittlerootTown_ProfessorBirchsLab_Text_BirchDexSentScientist:
+	.string "The POKéDEX? I sent a scientist\n"
+	.string "to RUSTBORO to fetch you.\p"
+	.string "I think I've finally fixed it.\n"
+	.string "Go and find him.$"
+
+@ Egg Drop hack: May break-in scene texts. One idea per box,
+@ one or two sentences, two lines per page at most.
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInStop:
+	.string "Stop. I'm not running\n"
+	.string "any more.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInEgg:
+	.string "You want to know what\n"
+	.string "I took, don't you?\p"
+	.string "A super rare egg.\n"
+	.string "The rarest one here.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInKey:
+	.string "It was never a break-in.\n"
+	.string "I have a key.\p"
+	.string "He gave it to me.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInBirchLetHerGo:
+	.string "Let her go.\n"
+	.string "Please. I will explain.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInAskHim:
+	.string "Ask him what the research\n"
+	.string "is for.\p"
+	.string "Ask him where they all go.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInChallenge:
+	.string "You want it back?\n"
+	.string "Then take it from me.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBattleIntro:
+	.string "Let's see what you've got!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBattleDefeated:
+	.string "Huh. You're stronger\n"
+	.string "than I thought.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBattleVictory:
+	.string "See? You weren't ready.\n"
+	.string "Not yet.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInWinBranch:
+	.string "I was holding back.\n"
+	.string "But the egg stays with me.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInExit:
+	.string "See you around, {PLAYER}.\n"
+	.string "Don't follow me.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInBirchAfter:
+	.string "Come and talk to me.\n"
+	.string "I'll explain what I can.$"
+
 LittlerootTown_ProfessorBirchsLab_Text_BirchResearchAsk:
 	.string "Say, {PLAYER}. I'm collecting\n"
 	.string "POKéMON for my research.\p"
@@ -2004,6 +2128,231 @@ LittlerootTown_ProfessorBirchsLab_EventScript_AideTestBagFull::
 	closemessage
 	releaseall
 	end
+
+@ ---------------------------------------------------------------------------
+@ Egg Drop hack: the May break-in scene — the Eclipse reveal (Option C).
+@ Triggered once, on lab entry after the Rustboro summons
+@ (VAR_MAY_BREAKIN_STATE == 1, set by the summons trigger). The scene
+@ sets the state to 2 and FLAG_MAY_BREAKIN_DONE at the end, so the
+@ OnFrame entry stops matching and the POKéDEX handover unlocks.
+@ Beats (locked 5 Dec 2026):
+@   1. Arrival: the player walks in as May is just leaving with
+@      the super rare egg. She is at the door (x,10), facing it.
+@   2. Chase: she spots the player ("!"), bolts north up the
+@      aisle to (x,5); the player gives chase to (x,7).
+@   3. Truth: she stops and tells it, Birch standing in the
+@      doorway behind them — he walks down from his desk (3,3)
+@      to (5,11). Birch does NOT explain Eclipse.
+@   4. Battle: scripted loss via the vanilla rival mechanism
+@      (earlyRival + RIVAL_BATTLE_HEAL_AFTER) — no white-out,
+@      party healed, scene carries on. If the player wins
+@      anyway, one different line and she still keeps the egg.
+@   5. Exit: she slips past the player and out the door with
+@      the egg. Birch holds the door, then walks back to his
+@      desk. Talking to him afterwards gives the POKéDEX.
+@ Tile safety: every step is on confirmed open floor (0x3202)
+@ from the lab layout — the aisle (x 6-7), row 4, column 5,
+@ and (x,11)/(x,12). The Johto ball tiles (5-7,8) are open
+@ floor with hidden balls, so they never block. May and Birch
+@ are addobject'd first (spawn-rect rule: Birch at (3,3) sits
+@ outside the entry view rect).
+@ ---------------------------------------------------------------------------
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakIn::
+	lockall
+	addobject LOCALID_LAB_MAY
+	addobject LOCALID_BIRCHS_LAB_BIRCH
+	setobjectxy LOCALID_BIRCHS_LAB_BIRCH, 3, 3
+	turnobject LOCALID_BIRCHS_LAB_BIRCH, DIR_SOUTH
+	getplayerxy VAR_TEMP_1, VAR_TEMP_2
+	goto_if_eq VAR_TEMP_1, 6, LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInCol6
+	setobjectxy LOCALID_LAB_MAY, 7, 10
+	turnobject LOCALID_LAB_MAY, DIR_SOUTH
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInStart
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInCol6::
+	setobjectxy LOCALID_LAB_MAY, 6, 10
+	turnobject LOCALID_LAB_MAY, DIR_SOUTH
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInStart::
+	@ The player walks up into the lab and meets May at the door.
+	applymovement LOCALID_PLAYER, LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInPlayerStepUp
+	waitmovement 0
+	@ May spots the player ("!") and bolts north up the aisle.
+	playse SE_PIN
+	applymovement LOCALID_LAB_MAY, Common_Movement_ExclamationMark
+	waitmovement 0
+	delay 20
+	applymovement LOCALID_LAB_MAY, LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInMayRunNorth
+	waitmovement 0
+	@ The player gives chase.
+	applymovement LOCALID_PLAYER, LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInPlayerChase
+	waitmovement 0
+	applymovement LOCALID_LAB_MAY, Common_Movement_FacePlayer
+	waitmovement 0
+	@ The aide turns to watch.
+	turnobject LOCALID_BIRCHS_LAB_AIDE, DIR_WEST
+	@ Birch comes down from his desk to stand in the doorway
+	@ behind them, at (5,11).
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInBirchToDoor
+	waitmovement 0
+	playse SE_PIN
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_ExclamationMark
+	waitmovement 0
+	delay 20
+	@ The truth.
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInStop, MSGBOX_DEFAULT
+	closemessage
+	delay 20
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInEgg, MSGBOX_DEFAULT
+	closemessage
+	delay 20
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInKey, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInBirchLetHerGo, MSGBOX_DEFAULT
+	closemessage
+	delay 20
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInAskHim, MSGBOX_DEFAULT
+	closemessage
+	delay 20
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInChallenge, MSGBOX_DEFAULT
+	closemessage
+	@ The battle. Scripted loss via the rival mechanism — do NOT
+	@ use trainerbattle_earlyrival (it passes OBJ_ID_NONE as the
+	@ local id, which would hit the battle_setup.c:1398 assert)
+	@ and do NOT use trainerbattle_object (it never sets
+	@ earlyRival). This direct trainerbattle call passes May's
+	@ local id (fixes 1398, like the Route 102 battles) plus
+	@ earlyRival on and the heal-after flag. Arg order, from the
+	@ trainerbattle macro in asm/macros/event.inc:
+	@ localIdA, trainer, intro, lose, eventScript, localIdB,
+	@ trainerB, introB, loseB, eventScriptB, victoryText,
+	@ cannotBattle, isDouble, playMusicA, playMusicB, isRematch,
+	@ continueScript, facePlayer, earlyRival, skipFlagCheck,
+	@ rivalBattleFlags. continueScript MUST be TRUE so the scene
+	@ carries on after the battle (EndTrainerBattle would
+	@ releaseall and kill the scene). On a loss the engine sets
+	@ gSpecialVar_Result TRUE and heals the party; on a win it
+	@ sets it FALSE (battle_setup.c, the earlyRival branch).
+	setvar VAR_LAST_TALKED, LOCALID_LAB_MAY
+	trainerbattle LOCALID_LAB_MAY, TRAINER_MAY_BREAKIN, LittlerootTown_ProfessorBirchsLab_Text_MayBattleIntro, LittlerootTown_ProfessorBirchsLab_Text_MayBattleDefeated, NULL, LOCALID_NONE, TRAINER_NONE, NULL, NULL, NULL, LittlerootTown_ProfessorBirchsLab_Text_MayBattleVictory, NULL, FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, RIVAL_BATTLE_HEAL_AFTER
+	goto_if_eq VAR_RESULT, TRUE, LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInAfterBattle
+	@ The player won anyway — she is impressed, admits she was
+	@ holding back, and still leaves with the egg.
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInWinBranch, MSGBOX_DEFAULT
+	closemessage
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInAfterBattle::
+	@ She leaves with the egg. Birch holds the door.
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInExit, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_LAB_MAY, Common_Movement_WalkInPlaceFasterDown
+	waitmovement 0
+	@ She slips past the player into the other aisle column and
+	@ out the door. The sidestep direction depends on which
+	@ column the player is in.
+	getplayerxy VAR_TEMP_1, VAR_TEMP_2
+	goto_if_eq VAR_TEMP_1, 6, LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInSidestepRight
+	applymovement LOCALID_LAB_MAY, LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInMaySidestepLeft
+	waitmovement 0
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInExitSouth
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInSidestepRight::
+	applymovement LOCALID_LAB_MAY, LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInMaySidestepRight
+	waitmovement 0
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInExitSouth::
+	applymovement LOCALID_LAB_MAY, LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInMayExitSouth
+	waitmovement 0
+	playse SE_DOOR
+	delay 20
+	removeobject LOCALID_LAB_MAY
+	setflag FLAG_HIDE_LAB_MAY
+	@ Birch turns back to the player. He does not explain
+	@ Eclipse — that stays hidden. Talking to him now gives
+	@ the POKéDEX (BirchMayDexGate in the talk script).
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInBirchAfter, MSGBOX_DEFAULT
+	closemessage
+	@ Birch walks back to his desk and the lab is back to normal.
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInBirchToDesk
+	waitmovement 0
+	copyobjectxytoperm LOCALID_BIRCHS_LAB_BIRCH
+	setvar VAR_MAY_BREAKIN_STATE, 2
+	setflag FLAG_MAY_BREAKIN_DONE
+	releaseall
+	end
+
+@ May's talk script. She is hidden outside the scene (her hide
+@ flag is only cleared by the scene itself), so this is a safety
+@ net — if the player somehow talks to her, she just brushes
+@ them off and the scene state is untouched.
+LittlerootTown_ProfessorBirchsLab_EventScript_May::
+	lock
+	faceplayer
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInExit, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInPlayerStepUp:
+	walk_up
+	step_end
+
+LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInMayRunNorth:
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInPlayerChase:
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInBirchToDoor:
+	walk_down
+	walk_right
+	walk_right
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	step_end
+
+LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInMaySidestepRight:
+	walk_right
+	step_end
+
+LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInMaySidestepLeft:
+	walk_left
+	step_end
+
+LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInMayExitSouth:
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	step_end
+
+LittlerootTown_ProfessorBirchsLab_Movement_MayBreakInBirchToDesk:
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_left
+	walk_left
+	walk_up
+	step_end
 
 LittlerootTown_ProfessorBirchsLab_Text_BirchNotesOffer:
 	.string "I lost my field notes out\n"

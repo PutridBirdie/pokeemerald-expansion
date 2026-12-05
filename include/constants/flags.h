@@ -85,10 +85,10 @@
 #define FLAG_HIDE_ROUTE101_BIRCH_NOTES 0x3F // Littleroot quest: Birch's field-notes ball hidden until the quest is taken
 #define FLAG_HIDE_DEVON_CORP_MISSING_GEAR 0x40 // Rustboro quest: the missing gear ball hidden until the quest is taken
 #define FLAG_HIDE_OLDALE_NEST 0x41 // Oldale quest: the nest ball hidden until the quest is taken
-#define FLAG_UNUSED_0x042    0x42 // Unused Flag
-#define FLAG_UNUSED_0x043    0x43 // Unused Flag
-#define FLAG_UNUSED_0x044    0x44 // Unused Flag
-#define FLAG_UNUSED_0x045    0x45 // Unused Flag
+#define FLAG_MAY_BREAKIN_DONE 0x42 // May break-in scene done (the Eclipse reveal) - gates the Pokedex handover
+#define FLAG_HIDE_LAB_MAY 0x43 // Hide May in Birch's lab until the break-in scene
+#define FLAG_MAY_SUMMONS_DONE 0x44 // May break-in: the Rustboro scientist has delivered the summons
+#define FLAG_HIDE_RUSTBORO_MAY_SCIENTIST 0x45 // Hide the summons scientist in Rustboro City
 #define FLAG_UNUSED_0x046    0x46 // Unused Flag
 #define FLAG_UNUSED_0x047    0x47 // Unused Flag
 #define FLAG_UNUSED_0x048    0x48 // Unused Flag

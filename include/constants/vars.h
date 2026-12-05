@@ -311,8 +311,9 @@
 #define VAR_RUSTBORO_MACHINE_QUEST                         0x411C // Rustboro quest 2: Devon's broken machine (0 not offered, 1 active, 2 gear found, 3 done)
 #define VAR_RUSTBORO_NIGHT_SHIFT_QUEST                     0x411D // Rustboro quest 3: the night shift (0 not offered, 1 active, 2 egg crate found, 3 done)
 #define VAR_RUSTBORO_FOSSIL_QUEST                          0x411E // Rustboro quest 4: the fossil thief (0 not offered, 1 active, 2 fossil recovered, 3 done)
+#define VAR_MAY_BREAKIN_STATE                              0x411F // May break-in scene (0 not started, 1 summoned - scene armed, 2 done)
 
-#define VARS_END                                         0x411E
+#define VARS_END                                         0x411F
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
 // FRLG vars
