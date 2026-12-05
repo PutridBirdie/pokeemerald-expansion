@@ -200,10 +200,10 @@ Route102_EventScript_GruntScene::
 	msgbox Route102_Text_GruntSceneCaughtLaughing, MSGBOX_DEFAULT
 	msgbox Route102_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
 	setvar VAR_LAST_TALKED, LOCALID_ROUTE102_GRUNT_MAGMA
-	trainerbattle_single TRAINER_GRUNT_ROUTE102_MAGMA, Route102_Text_GruntMagmaIntro, Route102_Text_GruntMagmaDefeated
+	trainerbattle_object LOCALID_ROUTE102_GRUNT_MAGMA, TRAINER_GRUNT_ROUTE102_MAGMA, Route102_Text_GruntMagmaIntro, Route102_Text_GruntMagmaDefeated
 	msgbox Route102_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
 	setvar VAR_LAST_TALKED, LOCALID_ROUTE102_GRUNT_AQUA
-	trainerbattle_single TRAINER_GRUNT_ROUTE102_AQUA, Route102_Text_GruntAquaIntro, Route102_Text_GruntAquaDefeated
+	trainerbattle_object LOCALID_ROUTE102_GRUNT_AQUA, TRAINER_GRUNT_ROUTE102_AQUA, Route102_Text_GruntAquaIntro, Route102_Text_GruntAquaDefeated
 	setflag FLAG_ROUTE102_GRUNTS_DONE
 	setvar VAR_ROUTE102_STATE, 1
 	@ The hub guide appears now that the grunts are beaten — he comes to

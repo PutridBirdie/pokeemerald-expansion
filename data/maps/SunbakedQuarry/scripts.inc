@@ -38,6 +38,11 @@ SunbakedQuarry_OnFrame:
 @ the player walks in; the quest log is the persistent record.
 SunbakedQuarry_EventScript_QuestMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): the potter
+	@ can sit outside the engine's object-spawn view on entry,
+	@ so force-spawn her before any bubble. addobject is a
+	@ no-op if she is already there.
+	addobject LOCALID_SUNBAKED_QUARRY_POTTER
 	checkitem ITEM_SUN_SHARD, 2
 	goto_if_eq VAR_RESULT, TRUE, SunbakedQuarry_EventScript_QuestMarkerQuestion
 
@@ -103,8 +108,9 @@ SunbakedQuarry_EventScript_PotterFetch::
 	checkitemspace ITEM_COMMON_TOKEN
 	goto_if_eq VAR_RESULT, FALSE, SunbakedQuarry_EventScript_PotterNoRoom
 	removeitem ITEM_SUN_SHARD, 2
-	giveitem ITEM_COMMON_TOKEN
 	msgbox SunbakedQuarry_Text_PotterThanks, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_COMMON_TOKEN
 	release
 	end
 
@@ -252,14 +258,14 @@ SunbakedQuarry_EventScript_GruntScene::
 	waitmovement 0
 	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA
-	trainerbattle_single TRAINER_GRUNT_QUARRY_MAGMA, SunbakedQuarry_Text_GruntMagmaIntro, SunbakedQuarry_Text_GruntMagmaDefeated
+	trainerbattle_object LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA, TRAINER_GRUNT_QUARRY_MAGMA, SunbakedQuarry_Text_GruntMagmaIntro, SunbakedQuarry_Text_GruntMagmaDefeated
 	msgbox SunbakedQuarry_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
 	@ Aqua steps up to the player before her battle.
 	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
 	waitmovement 0
 	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA
-	trainerbattle_single TRAINER_GRUNT_QUARRY_AQUA, SunbakedQuarry_Text_GruntAquaIntro, SunbakedQuarry_Text_GruntAquaDefeated
+	trainerbattle_object LOCALID_SUNBAKED_QUARRY_GRUNT_AQUA, TRAINER_GRUNT_QUARRY_AQUA, SunbakedQuarry_Text_GruntAquaIntro, SunbakedQuarry_Text_GruntAquaDefeated
 	setflag FLAG_QUARRY_GRUNTS_DONE
 	setvar VAR_QUARRY_GRUNT_STATE, 1
 	setflag FLAG_HIDE_QUARRY_GRUNT_MAGMA

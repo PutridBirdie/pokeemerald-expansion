@@ -304,6 +304,11 @@ RustboroCity_DevonCorp_2F_EventScript_WorkOnNext::
 @ the player walks in; the quest log is the persistent record.
 RustboroCity_DevonCorp_2F_EventScript_QuestMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): the guard
+	@ can sit outside the engine's object-spawn view on entry,
+	@ so force-spawn him before any bubble. addobject is a
+	@ no-op if he is already there.
+	addobject LOCALID_RUSTBORO_NIGHT_SHIFT_GUARD
 	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 2, RustboroCity_DevonCorp_2F_EventScript_QuestMarkerQuestion
 	goto_if_eq VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 0, RustboroCity_DevonCorp_2F_EventScript_QuestMarkerCheckBadge
 	goto RustboroCity_DevonCorp_2F_EventScript_QuestMarkerEnd
@@ -369,10 +374,11 @@ RustboroCity_DevonCorp_2F_EventScript_NightShiftHandIn::
 	goto_if_eq VAR_RESULT, FALSE, RustboroCity_DevonCorp_2F_EventScript_NightShiftNoRoom
 	checkitemspace ITEM_COMMON_TOKEN, 2
 	goto_if_eq VAR_RESULT, FALSE, RustboroCity_DevonCorp_2F_EventScript_NightShiftNoRoom
+	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftQuiet, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_UNCOMMON_TOKEN
 	giveitem ITEM_COMMON_TOKEN, 2
 	setvar VAR_RUSTBORO_NIGHT_SHIFT_QUEST, 3
-	msgbox RustboroCity_DevonCorp_2F_Text_NightShiftQuiet, MSGBOX_DEFAULT
 	release
 	end
 

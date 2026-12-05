@@ -723,6 +723,13 @@ OldaleTown_Text_GachaCommonGotMon:
 @ the player walks in; the quest log is the persistent record.
 OldaleTown_EventScript_QuestMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): these three
+	@ can sit outside the engine's object-spawn view when the
+	@ player exits a building, so force-spawn them before any
+	@ bubble. addobject is a no-op if they are already there.
+	addobject LOCALID_OLDALE_QUEST_GIVER
+	addobject LOCALID_OLDALE_OLD_WOMAN
+	addobject LOCALID_OLDALE_EGG_MERCHANT
 	goto_if_eq VAR_DELIVERY_QUEST_STATE, 0, OldaleTown_EventScript_QuestMarkerDeliveryExclaim
 	goto_if_eq VAR_DELIVERY_QUEST_STATE, 2, OldaleTown_EventScript_QuestMarkerDeliveryExclaim
 	goto_if_eq VAR_DELIVERY_QUEST_STATE, 4, OldaleTown_EventScript_QuestMarkerDeliveryExclaim
@@ -831,9 +838,10 @@ OldaleTown_EventScript_QuestCheck1::
 	checkitemspace ITEM_COMMON_TOKEN, 2
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_QuestNoRoom
 	removeitem ITEM_FIRE_SHARD, 5
+	msgbox OldaleTown_Text_Quest1Done, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_COMMON_TOKEN, 2
 	setvar VAR_DELIVERY_QUEST_STATE, 2
-	msgbox OldaleTown_Text_Quest1Done, MSGBOX_DEFAULT
 	release
 	end
 
@@ -933,10 +941,11 @@ OldaleTown_EventScript_Quest2Give::
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_QuestNoRoom
 	copyvar VAR_0x8004, VAR_TEMP_2
 	special RemoveSelectedPartyMon
+	msgbox OldaleTown_Text_Quest2Done, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_COMMON_TOKEN, 3
 	giveitem VAR_TEMP_1
 	setvar VAR_DELIVERY_QUEST_STATE, 4
-	msgbox OldaleTown_Text_Quest2Done, MSGBOX_DEFAULT
 	release
 	end
 
@@ -954,9 +963,10 @@ OldaleTown_EventScript_QuestCheck3::
 	checkitemspace ITEM_UNCOMMON_TOKEN
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_QuestNoRoom
 	removeitem ITEM_LEAF_SHARD, 10
+	msgbox OldaleTown_Text_Quest3Done, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_UNCOMMON_TOKEN
 	setvar VAR_DELIVERY_QUEST_STATE, 6
-	msgbox OldaleTown_Text_Quest3Done, MSGBOX_DEFAULT
 	release
 	end
 
@@ -1114,14 +1124,17 @@ OldaleTown_EventScript_VanishedEggReminderAsk::
 OldaleTown_EventScript_VanishedEggHandIn::
 	@ Bag space for BOTH rewards is checked before anything is
 	@ given, so a full bag keeps the quest ready (var stays 3).
+	@ The reward is given AFTER she finishes talking — the
+	@ tokens used to appear before her closing lines.
 	checkitemspace ITEM_UNCOMMON_TOKEN
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_VanishedEggNoRoom
 	checkitemspace ITEM_COMMON_TOKEN, 2
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_VanishedEggNoRoom
+	msgbox OldaleTown_Text_VanishedEggHandIn, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_UNCOMMON_TOKEN
 	giveitem ITEM_COMMON_TOKEN, 2
 	setvar VAR_VANISHED_EGG_QUEST, 4
-	msgbox OldaleTown_Text_VanishedEggHandIn, MSGBOX_DEFAULT
 	release
 	end
 

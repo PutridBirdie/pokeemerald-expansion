@@ -114,11 +114,12 @@ RustboroCity_DevonCorp_1F_EventScript_MachineHandIn::
 	delay 30
 	applymovement 1, Common_Movement_FacePlayer
 	waitmovement 1
+	msgbox RustboroCity_DevonCorp_1F_Text_MachineReward, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_COMMON_TOKEN, 2
 	addmoney 500
 	playse SE_SHOP
 	setvar VAR_RUSTBORO_MACHINE_QUEST, 3
-	msgbox RustboroCity_DevonCorp_1F_Text_MachineReward, MSGBOX_DEFAULT
 	releaseall
 	end
 
@@ -196,6 +197,11 @@ RustboroCity_DevonCorp_1F_EventScript_StaffGotRobbed::
 @ the player walks in; the quest log is the persistent record.
 RustboroCity_DevonCorp_1F_EventScript_QuestMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): the
+	@ researcher (local id 1) can sit outside the engine's
+	@ object-spawn view on entry, so force-spawn him before
+	@ any bubble. addobject is a no-op if he is already there.
+	addobject 1
 	goto_if_eq VAR_RUSTBORO_MACHINE_QUEST, 0, RustboroCity_DevonCorp_1F_EventScript_QuestMarkerExclaim
 	goto_if_eq VAR_RUSTBORO_MACHINE_QUEST, 2, RustboroCity_DevonCorp_1F_EventScript_QuestMarkerQuestion
 	end

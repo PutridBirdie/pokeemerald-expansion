@@ -303,10 +303,11 @@ LavaridgeTown_EventScript_SunShardBuyerCheck::
 	checkitemspace ITEM_FIRE_SHARD, 1
 	goto_if_eq VAR_RESULT, FALSE, LavaridgeTown_EventScript_SunShardBuyerNoRoom
 	removeitem ITEM_SUN_SHARD, 3
+	msgbox LavaridgeTown_Text_SunShardBuyerThanks, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_COMMON_TOKEN, 3
 	giveitem ITEM_FIRE_SHARD, 1
 	setvar VAR_QUARRY_DELIVERY_QUEST, 2
-	msgbox LavaridgeTown_Text_SunShardBuyerThanks, MSGBOX_DEFAULT
 	release
 	end
 
@@ -333,6 +334,11 @@ LavaridgeTown_EventScript_SunShardBuyerNoRoom::
 @ the player walks in; the quest log is the persistent record.
 LavaridgeTown_EventScript_SunShardBuyerMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): the buyer
+	@ can sit outside the engine's object-spawn view on entry,
+	@ so force-spawn him before any bubble. addobject is a
+	@ no-op if he is already there.
+	addobject LOCALID_LAVARIDGE_BUYER
 	goto_if_eq VAR_QUARRY_DELIVERY_QUEST, 1, LavaridgeTown_EventScript_SunShardBuyerMarkerActive
 	end
 

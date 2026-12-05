@@ -52,6 +52,12 @@ TidalCoves_OnFrame:
 @ the player walks in; the quest log is the persistent record.
 TidalCoves_EventScript_QuestMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): the sailor
+	@ and the fisher can sit outside the engine's object-spawn
+	@ view on entry, so force-spawn them before any bubble.
+	@ addobject is a no-op if they are already there.
+	addobject LOCALID_TIDAL_COVES_SAILOR
+	addobject LOCALID_TIDAL_COVES_FISHER
 	@ --- Sailor ---
 	checkitem ITEM_WATER_SHARD, 3
 	goto_if_eq VAR_RESULT, TRUE, TidalCoves_EventScript_QuestMarkerSailorQuestion
@@ -179,10 +185,11 @@ TidalCoves_EventScript_FisherReward::
 	goto_if_eq VAR_RESULT, FALSE, TidalCoves_EventScript_FisherNoRoom
 	copyvar VAR_0x8004, VAR_TEMP_2
 	special RemoveSelectedPartyMon
+	msgbox TidalCoves_Text_FisherThanks, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_RARE_TOKEN
 	giveitem ITEM_WATER_SHARD, 3
 	setvar VAR_COVES_FEEBAS_QUEST, 2
-	msgbox TidalCoves_Text_FisherThanks, MSGBOX_DEFAULT
 	release
 	end
 
@@ -266,8 +273,9 @@ TidalCoves_EventScript_QuestGiver::
 	checkitemspace ITEM_COMMON_TOKEN, 2
 	goto_if_eq VAR_RESULT, FALSE, TidalCoves_EventScript_QuestNoRoom
 	removeitem ITEM_WATER_SHARD, 3
-	giveitem ITEM_COMMON_TOKEN, 2
 	msgbox TidalCoves_Text_QuestDone, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_COMMON_TOKEN, 2
 	release
 	end
 
@@ -387,14 +395,14 @@ TidalCoves_EventScript_GruntScene::
 	msgbox TidalCoves_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
 	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_TIDAL_COVES_GRUNT_MAGMA
-	trainerbattle_single TRAINER_GRUNT_COVES_MAGMA, TidalCoves_Text_GruntMagmaIntro, TidalCoves_Text_GruntMagmaDefeated
+	trainerbattle_object LOCALID_TIDAL_COVES_GRUNT_MAGMA, TRAINER_GRUNT_COVES_MAGMA, TidalCoves_Text_GruntMagmaIntro, TidalCoves_Text_GruntMagmaDefeated
 	@ Aqua steps into Magma's old spot to take his turn.
 	applymovement LOCALID_TIDAL_COVES_GRUNT_AQUA, Common_Movement_WalkLeft
 	waitmovement 0
 	msgbox TidalCoves_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
 	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_TIDAL_COVES_GRUNT_AQUA
-	trainerbattle_single TRAINER_GRUNT_COVES_AQUA, TidalCoves_Text_GruntAquaIntro, TidalCoves_Text_GruntAquaDefeated
+	trainerbattle_object LOCALID_TIDAL_COVES_GRUNT_AQUA, TRAINER_GRUNT_COVES_AQUA, TidalCoves_Text_GruntAquaIntro, TidalCoves_Text_GruntAquaDefeated
 	setflag FLAG_COVES_GRUNTS_DONE
 	setvar VAR_COVES_GRUNT_STATE, 1
 	setflag FLAG_HIDE_COVES_GRUNT_MAGMA

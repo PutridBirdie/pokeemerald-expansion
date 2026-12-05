@@ -54,6 +54,12 @@ StormRidge_OnFrame:
 @ the player walks in; the quest log is the persistent record.
 StormRidge_EventScript_QuestMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): the
+	@ lamp-keeper and the kid can sit outside the engine's
+	@ object-spawn view on entry, so force-spawn them before
+	@ any bubble. addobject is a no-op if they are already there.
+	addobject LOCALID_STORM_RIDGE_LAMP_KEEPER
+	addobject LOCALID_STORM_RIDGE_STORM_WATCHER
 	goto_if_set FLAG_RIDGE_QUEST_ACCEPTED, StormRidge_EventScript_QuestMarkerCheck
 
 StormRidge_EventScript_QuestMarkerExclaim::
@@ -129,8 +135,9 @@ StormRidge_EventScript_QuestCheck::
 	checkitemspace ITEM_COMMON_TOKEN, 2
 	goto_if_eq VAR_RESULT, FALSE, StormRidge_EventScript_QuestNoRoom
 	removeitem ITEM_THUNDER_SHARD, 3
-	giveitem ITEM_COMMON_TOKEN, 2
 	msgbox StormRidge_Text_QuestDone, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_COMMON_TOKEN, 2
 	release
 	end
 
@@ -191,10 +198,11 @@ StormRidge_EventScript_RidgeKidReward::
 	goto_if_eq VAR_RESULT, FALSE, StormRidge_EventScript_RidgeKidNoRoom
 	checkitemspace ITEM_THUNDER_SHARD, 2
 	goto_if_eq VAR_RESULT, FALSE, StormRidge_EventScript_RidgeKidNoRoom
+	msgbox StormRidge_Text_RidgeKidRematchThanks, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_RARE_TOKEN
 	giveitem ITEM_THUNDER_SHARD, 2
 	setvar VAR_RIDGE_REMATCH_QUEST, 2
-	msgbox StormRidge_Text_RidgeKidRematchThanks, MSGBOX_DEFAULT
 	release
 	end
 
@@ -249,7 +257,7 @@ StormRidge_EventScript_GruntScene::
 	msgbox StormRidge_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
 	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_STORM_RIDGE_GRUNT_MAGMA
-	trainerbattle_single TRAINER_GRUNT_RIDGE_MAGMA, StormRidge_Text_GruntMagmaIntro, StormRidge_Text_GruntMagmaDefeated
+	trainerbattle_object LOCALID_STORM_RIDGE_GRUNT_MAGMA, TRAINER_GRUNT_RIDGE_MAGMA, StormRidge_Text_GruntMagmaIntro, StormRidge_Text_GruntMagmaDefeated
 	@ Aqua stamps in place as the storm backs him up.
 	applymovement LOCALID_STORM_RIDGE_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
 	playse SE_THUNDER2
@@ -257,7 +265,7 @@ StormRidge_EventScript_GruntScene::
 	msgbox StormRidge_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
 	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_STORM_RIDGE_GRUNT_AQUA
-	trainerbattle_single TRAINER_GRUNT_RIDGE_AQUA, StormRidge_Text_GruntAquaIntro, StormRidge_Text_GruntAquaDefeated
+	trainerbattle_object LOCALID_STORM_RIDGE_GRUNT_AQUA, TRAINER_GRUNT_RIDGE_AQUA, StormRidge_Text_GruntAquaIntro, StormRidge_Text_GruntAquaDefeated
 	setflag FLAG_RIDGE_GRUNTS_DONE
 	setvar VAR_RIDGE_GRUNT_STATE, 1
 	setflag FLAG_HIDE_RIDGE_GRUNT_MAGMA

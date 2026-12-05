@@ -1436,10 +1436,11 @@ RustboroCity_EventScript_FossilHandIn::
 	goto_if_eq VAR_RESULT, FALSE, RustboroCity_EventScript_FossilNoRoom
 	checkitemspace ITEM_COMMON_TOKEN, 2
 	goto_if_eq VAR_RESULT, FALSE, RustboroCity_EventScript_FossilNoRoom
+	msgbox RustboroCity_Text_FossilReward, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_UNCOMMON_TOKEN
 	giveitem ITEM_COMMON_TOKEN, 2
 	setvar VAR_RUSTBORO_FOSSIL_QUEST, 3
-	msgbox RustboroCity_Text_FossilReward, MSGBOX_DEFAULT
 	release
 	end
 
@@ -1578,6 +1579,11 @@ RustboroCity_Movement_FossilSuspectFlee:
 @ the player walks in; the quest log is the persistent record.
 RustboroCity_EventScript_FossilQuestMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): the giver
+	@ can sit outside the engine's object-spawn view on entry,
+	@ so force-spawn him before any bubble. addobject is a
+	@ no-op if he is already there.
+	addobject LOCALID_RUSTBORO_FOSSIL_GIVER
 	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 2, RustboroCity_EventScript_FossilQuestMarkerQuestion
 	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 0, RustboroCity_EventScript_FossilQuestMarkerCheckBadge
 	goto RustboroCity_EventScript_FossilQuestMarkerEnd

@@ -42,6 +42,11 @@ CanopyMire_OnFrame:
 @ the player walks in; the quest log is the persistent record.
 CanopyMire_EventScript_QuestMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): the
+	@ herbalist can sit outside the engine's object-spawn view
+	@ on entry, so force-spawn her before any bubble. addobject
+	@ is a no-op if she is already there.
+	addobject LOCALID_CANOPY_MIRE_HERBALIST
 	checkitem ITEM_LEAF_SHARD, 3
 	goto_if_eq VAR_RESULT, TRUE, CanopyMire_EventScript_QuestMarkerQuestion
 	goto_if_eq VAR_MIRE_HATCH_QUEST, 1, CanopyMire_EventScript_QuestMarkerHatchCheck
@@ -120,10 +125,11 @@ CanopyMire_EventScript_HerbalistHatchCheck::
 	goto_if_eq VAR_RESULT, FALSE, CanopyMire_EventScript_HerbalistHatchBagFull
 	setvar VAR_0x8004, SPECIES_LOTAD
 	special RemovePartyMonBySpecies
+	msgbox CanopyMire_Text_HerbalistHatchDone, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_UNCOMMON_TOKEN
 	giveitem ITEM_LEAF_SHARD, 2
 	setvar VAR_MIRE_HATCH_QUEST, 2
-	msgbox CanopyMire_Text_HerbalistHatchDone, MSGBOX_DEFAULT
 	release
 	end
 
@@ -153,8 +159,9 @@ CanopyMire_EventScript_HerbalistFetch::
 	checkitemspace ITEM_COMMON_TOKEN, 2
 	goto_if_eq VAR_RESULT, FALSE, CanopyMire_EventScript_HerbalistNoRoom
 	removeitem ITEM_LEAF_SHARD, 3
-	giveitem ITEM_COMMON_TOKEN, 2
 	msgbox CanopyMire_Text_HerbalistDone, MSGBOX_DEFAULT
+	closemessage
+	giveitem ITEM_COMMON_TOKEN, 2
 	release
 	end
 
@@ -320,14 +327,14 @@ CanopyMire_EventScript_GruntScene::
 	waitmovement 0
 	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_CANOPY_MIRE_GRUNT_MAGMA
-	trainerbattle_single TRAINER_GRUNT_MIRE_MAGMA, CanopyMire_Text_GruntMagmaIntro, CanopyMire_Text_GruntMagmaDefeated
+	trainerbattle_object LOCALID_CANOPY_MIRE_GRUNT_MAGMA, TRAINER_GRUNT_MIRE_MAGMA, CanopyMire_Text_GruntMagmaIntro, CanopyMire_Text_GruntMagmaDefeated
 	msgbox CanopyMire_Text_GruntSceneAquaStepsIn, MSGBOX_DEFAULT
 	@ Aqua steps up to the player before her battle.
 	applymovement LOCALID_CANOPY_MIRE_GRUNT_AQUA, Common_Movement_WalkInPlaceFasterDown
 	waitmovement 0
 	delay 20
 	setvar VAR_LAST_TALKED, LOCALID_CANOPY_MIRE_GRUNT_AQUA
-	trainerbattle_single TRAINER_GRUNT_MIRE_AQUA, CanopyMire_Text_GruntAquaIntro, CanopyMire_Text_GruntAquaDefeated
+	trainerbattle_object LOCALID_CANOPY_MIRE_GRUNT_AQUA, TRAINER_GRUNT_MIRE_AQUA, CanopyMire_Text_GruntAquaIntro, CanopyMire_Text_GruntAquaDefeated
 	setflag FLAG_MIRE_GRUNTS_DONE
 	setvar VAR_MIRE_GRUNT_STATE, 1
 	setflag FLAG_HIDE_MIRE_GRUNT_MAGMA

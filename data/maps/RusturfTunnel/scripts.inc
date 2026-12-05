@@ -517,10 +517,11 @@ RusturfTunnel_EventScript_TunnelWorkerHandInGive::
 	goto_if_eq VAR_RESULT, FALSE, RusturfTunnel_EventScript_TunnelWorkerNoRoom
 	checkitemspace VAR_TEMP_1
 	goto_if_eq VAR_RESULT, FALSE, RusturfTunnel_EventScript_TunnelWorkerNoRoom
+	msgbox RusturfTunnel_Text_TunnelWorkerHandInDone, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_COMMON_TOKEN, 2
 	giveitem VAR_TEMP_1
 	setvar VAR_RUSTBORO_TUNNEL_QUEST, 5
-	msgbox RusturfTunnel_Text_TunnelWorkerHandInDone, MSGBOX_DEFAULT
 	release
 	end
 
@@ -543,6 +544,11 @@ RusturfTunnel_EventScript_TunnelWorkerNoRoom::
 @ the player walks in; the quest log is the persistent record.
 RusturfTunnel_EventScript_TunnelQuestMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): the worker
+	@ can sit outside the engine's object-spawn view on entry,
+	@ so force-spawn him before any bubble. addobject is a
+	@ no-op if he is already there.
+	addobject LOCALID_RUSTURF_TUNNEL_WORKER
 	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 0, RusturfTunnel_EventScript_TunnelQuestMarkerExclaim
 	goto_if_eq VAR_RUSTBORO_TUNNEL_QUEST, 4, RusturfTunnel_EventScript_TunnelQuestMarkerQuestion
 	goto RusturfTunnel_EventScript_TunnelQuestMarkerEnd

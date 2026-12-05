@@ -32,6 +32,11 @@ CentralHub_OnFrame:
 @ the player walks in; the quest log is the persistent record.
 CentralHub_EventScript_SlayerMarker::
 	setvar VAR_TEMP_3, 1
+	@ Blue-screen fix (same as the lab Birch crash): the slayer
+	@ can sit outside the engine's object-spawn view on entry,
+	@ so force-spawn him before any bubble. addobject is a
+	@ no-op if he is already there.
+	addobject LOCALID_CENTRAL_HUB_SLAYER
 	goto_if_eq VAR_SLAYER_TASK, 0, CentralHub_EventScript_SlayerMarkerExclaim
 	goto_if_ge VAR_SLAYER_TASK_COMPLETED, 7, CentralHub_EventScript_SlayerMarkerTier3
 	goto_if_ge VAR_SLAYER_TASK_COMPLETED, 3, CentralHub_EventScript_SlayerMarkerTier2
