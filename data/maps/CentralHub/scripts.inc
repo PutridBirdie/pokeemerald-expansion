@@ -1585,3 +1585,14 @@ CentralHub_Text_RivalPosterBrendan:
 	.string "He finds the rare ones.'\p"
 	.string "Someone crossed out BRENDAN\n"
 	.string "and wrote: 'HE TAKES THEM.'$"
+
+@ --- Exit sign by the south exit (11,19), marking the warp to Route 102. ---
+@ The exit warp itself (10,19) has existed since the hub was built, but
+@ nothing marked it, so players could not find the way out.
+CentralHub_EventScript_ExitSign::
+	msgbox CentralHub_Text_ExitSign, MSGBOX_SIGN
+	end
+
+CentralHub_Text_ExitSign:
+	.string "EXIT\n"
+	.string "To ROUTE 102.$"

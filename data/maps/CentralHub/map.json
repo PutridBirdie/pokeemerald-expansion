@@ -11,7 +11,7 @@
       "type": "sign",
       "x": 11,
       "y": 9
-    },
+     },
     {
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
@@ -19,7 +19,7 @@
       "type": "sign",
       "x": 10,
       "y": 10
-    },
+     },
     {
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
@@ -27,7 +27,7 @@
       "type": "sign",
       "x": 6,
       "y": 17
-    },
+     },
     {
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
@@ -35,6 +35,14 @@
       "type": "sign",
       "x": 5,
       "y": 5
+     },
+    {
+      "elevation": 0,
+      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
+      "script": "CentralHub_EventScript_ExitSign",
+      "type": "sign",
+      "x": 11,
+      "y": 19
     }
   ],
   "connections": [],
@@ -58,7 +66,7 @@
       "trainer_type": "TRAINER_TYPE_NONE",
       "x": 4,
       "y": 16
-    },
+     },
     {
       "elevation": 3,
       "flag": "0",
@@ -72,11 +80,11 @@
       "trainer_type": "TRAINER_TYPE_NONE",
       "x": 16,
       "y": 15
-    },
+     },
     {
       "elevation": 3,
       "flag": "0",
-      "graphics_id": "OBJ_EVENT_GFX_GACHA_MACHINE",
+      "graphics_id": "OBJ_EVENT_GFX_GACHA_COMMON",
       "local_id": "LOCALID_CENTRAL_HUB_GACHA_MACHINE",
       "movement_range_x": 0,
       "movement_range_y": 0,
@@ -86,10 +94,10 @@
       "trainer_type": "TRAINER_TYPE_NONE",
       "x": 17,
       "y": 6
-    },
+     },
     {
       "local_id": "LOCALID_CENTRAL_HUB_GACHA_UNCOMMON",
-      "graphics_id": "OBJ_EVENT_GFX_GACHA_MACHINE",
+      "graphics_id": "OBJ_EVENT_GFX_GACHA_UNCOMMON",
       "x": 18,
       "y": 6,
       "elevation": 3,
@@ -100,10 +108,10 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "CentralHub_EventScript_GachaUncommon",
       "flag": "0"
-    },
+     },
     {
       "local_id": "LOCALID_CENTRAL_HUB_GACHA_RARE",
-      "graphics_id": "OBJ_EVENT_GFX_GACHA_MACHINE",
+      "graphics_id": "OBJ_EVENT_GFX_GACHA_RARE",
       "x": 17,
       "y": 8,
       "elevation": 3,
@@ -114,10 +122,10 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "CentralHub_EventScript_GachaRare",
       "flag": "0"
-    },
+     },
     {
       "local_id": "LOCALID_CENTRAL_HUB_GACHA_ULTRA_RARE",
-      "graphics_id": "OBJ_EVENT_GFX_GACHA_MACHINE",
+      "graphics_id": "OBJ_EVENT_GFX_GACHA_ULTRA",
       "x": 18,
       "y": 8,
       "elevation": 3,
@@ -128,7 +136,7 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "CentralHub_EventScript_GachaUltraRare",
       "flag": "0"
-    },
+     },
     {
       "elevation": 3,
       "flag": "0",
@@ -142,7 +150,7 @@
       "trainer_type": "TRAINER_TYPE_NONE",
       "x": 12,
       "y": 18
-    },
+     },
     {
       "elevation": 3,
       "flag": "FLAG_ITEM_CENTRAL_HUB_RARE_CANDY",
@@ -169,7 +177,7 @@
       "elevation": 0,
       "x": 10,
       "y": 19
-    },
+     },
     {
       "x": 6,
       "y": 16,
