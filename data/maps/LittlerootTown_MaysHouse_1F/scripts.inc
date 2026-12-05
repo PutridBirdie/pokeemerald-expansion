@@ -115,7 +115,18 @@ RivalsHouse_1F_EventScript_RivalMom::
 	goto_if_set FLAG_DEFEATED_RIVAL_ROUTE103, RivalsHouse_1F_EventScript_GoHomeEverySoOften
 	goto_if_eq VAR_LITTLEROOT_RIVAL_STATE, 3, RivalsHouse_1F_EventScript_RivalTooBusy
 	special GetRivalSonDaughterString
+	@ Egg Drop hack: this script is shared by BOTH houses'
+	@ RivalMom (BrendansHouse_1F uses the same label), so it
+	@ branches on player gender — the rival is May for a boy
+	@ player, Brendan for a girl player.
+	checkplayergender
+	goto_if_eq VAR_RESULT, FEMALE, RivalsHouse_1F_EventScript_RivalMomBrendan
 	msgbox RivalsHouse_1F_Text_LikeChildLikeFather, MSGBOX_DEFAULT
+	release
+	end
+
+RivalsHouse_1F_EventScript_RivalMomBrendan::
+	msgbox RivalsHouse_1F_Text_LikeChildLikeFatherBrendan, MSGBOX_DEFAULT
 	release
 	end
 
@@ -168,9 +179,10 @@ RivalsHouse_1F_Text_OhYoureTheNewNeighbor:
 	.string "a new friend.\p"
 	.string "Our {STR_VAR_1} is upstairs, I think.$"
 
-@ Egg Drop hack: names MAY — this text is shared by BOTH houses'
-@ RivalMom (BrendansHouse_1F uses the same script label), so the
-@ gender-swap pass must split it for girl players (BRENDAN).
+@ Egg Drop hack: the 4th page names the rival. This text is shared
+@ by BOTH houses' RivalMom (BrendansHouse_1F uses the same script
+@ label), so the RivalMom script branches on player gender: May
+@ text for a boy player, Brendan text for a girl player.
 RivalsHouse_1F_Text_LikeChildLikeFather:
 	.string "Like child, like father.\p"
 	.string "My husband is as wild about POKéMON\n"
@@ -179,6 +191,15 @@ RivalsHouse_1F_Text_LikeChildLikeFather:
 	.string "scrabbling about in grassy places.\p"
 	.string "MAY goes out with him most days,\n"
 	.string "chasing after rare EGGS.$"
+
+RivalsHouse_1F_Text_LikeChildLikeFatherBrendan:
+	.string "Like child, like father.\p"
+	.string "My husband is as wild about POKéMON\n"
+	.string "as our child.\p"
+	.string "If he's not at his LAB, he's likely\n"
+	.string "scrabbling about in grassy places.\p"
+	.string "BRENDAN goes with him most\n"
+	.string "days, chasing rare EGGS.$"
 
 RivalsHouse_1F_Text_TooBusyToNoticeVisit:
 	.string "That {RIVAL}!\p"

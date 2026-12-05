@@ -638,11 +638,21 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped, MSGBOX_DEFAULT
 	closemessage
 	@ Egg Drop hack: the break-in promised an explanation ("I will
-	@ explain" / "I'll explain what I can") and May told the player
-	@ to ask about the research. Birch answers here, in the same
-	@ talk that hands over the DEX: he admits he gave her the key,
-	@ and puts the research itself off — Eclipse stays hidden.
+	@ explain" / "I'll explain what I can") and the rival told the
+	@ player to ask about the research. Birch answers here, in the
+	@ same talk that hands over the DEX: he admits he gave the
+	@ rival the key, and puts the research itself off — Eclipse
+	@ stays hidden. The key line is gender-branched: May for a
+	@ boy player, Brendan for a girl player.
+	checkplayergender
+	goto_if_eq VAR_RESULT, FEMALE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchBrendanKey
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchMayKey, MSGBOX_DEFAULT
+	closemessage
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchBrendanKey::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchBrendanKey, MSGBOX_DEFAULT
 	closemessage
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
 	end
@@ -1007,12 +1017,20 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GachaBook::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_GachaBook, MSGBOX_SIGN
 	end
 
-@ Egg Drop hack: May's trace in the lab — her field notebook on the
-@ shelf at (6,1), a bookshelf tile in the same run as the gacha
-@ book. The one sign of her in Littleroot before the break-in, and
-@ it quietly backs up what she says in the scene.
+@ Egg Drop hack: the rival's trace in the lab — their field
+@ notebook on the shelf at (6,1), a bookshelf tile in the same
+@ run as the gacha book. The one sign of the rival in Littleroot
+@ before the break-in, and it quietly backs up what they say in
+@ the scene. Gender-branched: signed MAY for a boy player,
+@ BRENDAN for a girl player.
 LittlerootTown_ProfessorBirchsLab_EventScript_MaysNotes::
+	checkplayergender
+	goto_if_eq VAR_RESULT, FEMALE, LittlerootTown_ProfessorBirchsLab_EventScript_BrendansNotes
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_MaysNotes, MSGBOX_SIGN
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BrendansNotes::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BrendansNotes, MSGBOX_SIGN
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_ScottAboardSSTidalCall::
@@ -1100,13 +1118,22 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped:
 	.string "Oops! I dropped it again.\n"
 	.string "It still works, though. Probably.$"
 
-@ Egg Drop hack: Birch answers May's break-in questions in the DEX
-@ handover talk — he gave her the key, and the research can wait.
-@ Names MAY; the gender-swap pass must mirror this for BRENDAN.
+@ Egg Drop hack: Birch answers the rival's break-in questions in
+@ the DEX handover talk — he gave the rival the key, and the
+@ research can wait. Gender-branched: May text for a boy player,
+@ Brendan text for a girl player.
 LittlerootTown_ProfessorBirchsLab_Text_BirchMayKey:
 	.string "Yes, I gave her that key.\n"
 	.string "She's my daughter, {PLAYER}.\p"
 	.string "She asked to borrow our rarest\n"
+	.string "egg, and I said yes.\p"
+	.string "As for my research…\n"
+	.string "that can wait, {PLAYER}.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BirchBrendanKey:
+	.string "Yes, I gave him that key.\n"
+	.string "He's my son, {PLAYER}.\p"
+	.string "He asked to borrow our rarest\n"
 	.string "egg, and I said yes.\p"
 	.string "As for my research…\n"
 	.string "that can wait, {PLAYER}.$"
@@ -1303,6 +1330,12 @@ LittlerootTown_ProfessorBirchsLab_Text_MaysNotes:
 	.string "“Route 101 egg counts,\n"
 	.string "down again this week.”\p"
 	.string "It's signed “MAY.”$"
+
+LittlerootTown_ProfessorBirchsLab_Text_BrendansNotes:
+	.string "A notebook left open here.\p"
+	.string "“Route 101 egg counts,\n"
+	.string "down again this week.”\p"
+	.string "It's signed “BRENDAN.”$"
 
 LittlerootTown_ProfessorBirchsLab_Text_OtherRegionsUpgradeToNational:
 	.string "PROF. BIRCH: Now…\p"
