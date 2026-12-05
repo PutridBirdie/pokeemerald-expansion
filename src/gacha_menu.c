@@ -221,6 +221,19 @@ static const struct ListMenuItem sGachaMainItems[GACHA_MAIN_COUNT] =
 // Results/pool screens: header 28x2 at (1,1) holds just the title
 // (bag tab style); list 28x16 at (1,3) holds the 8 rows (last row
 // y=113, glyphs end at y=125, inside the 128px window).
+// Window tile blocks: window tile auto-allocation is OFF in this
+// fork (gWindowTileAutoAllocEnabled is never set), so AddWindow uses
+// the template's baseBlock verbatim. The header and list windows are
+// alive at the same time, so their baseBlocks MUST NOT overlap —
+// all four templates used to share baseBlock 1, so both windows
+// loaded their tile data at the same VRAM tiles and rendered on top
+// of each other (two menus overlapping). Each layout totals 504
+// tiles, the same footprint as the quest log's single 28x18 window:
+//   Main: header 28x8 = 224 tiles (1-224), list 28x10 = 280 (225-504)
+//   List: header 28x2 = 56 tiles (1-56), list 28x16 = 448 (57-504)
+// Both stay clear of the dialogue window (0x200) and std border
+// (0x214). Only one layout is alive at a time, so the two layouts
+// may reuse the same range.
 static const struct WindowTemplate sGachaMenuHeaderWindowTemplate_Main =
 {
     .bg = 0,
@@ -240,7 +253,7 @@ static const struct WindowTemplate sGachaMenuListWindowTemplate_Main =
     .width = 28,
     .height = 10,
     .paletteNum = 15,
-    .baseBlock = 1,
+    .baseBlock = 225,
 };
 
 static const struct WindowTemplate sGachaMenuHeaderWindowTemplate_List =
@@ -262,7 +275,7 @@ static const struct WindowTemplate sGachaMenuListWindowTemplate_List =
     .width = 28,
     .height = 16,
     .paletteNum = 15,
-    .baseBlock = 1,
+    .baseBlock = 57,
 };
 
 // Menu icons (16x16, mode P, palette index 0 magenta = transparent).
