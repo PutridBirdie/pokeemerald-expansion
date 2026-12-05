@@ -272,6 +272,12 @@ EventScript_ResetAllMapFlags::
 	setflag FLAG_HIDE_EVER_GRANDE_POKEMON_CENTER_1F_SCOTT
 	setflag FLAG_HIDE_SKY_PILLAR_WALLACE
 	setflag FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL
+	@ Egg Drop hack: the rival (May/Brendan) must never be met
+	@ before the lab intro, and never in their bedroom before the
+	@ break-in reveal, so the rival-meet chain starts skipped.
+	setvar VAR_LITTLEROOT_RIVAL_STATE, 4
+	setvar VAR_LITTLEROOT_HOUSES_STATE_MAY, 2
+	setvar VAR_LITTLEROOT_HOUSES_STATE_BRENDAN, 2
 	call EventScript_ResetAllBerries
 	end
 

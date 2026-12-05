@@ -38,7 +38,10 @@ RustboroCity_OnFrame:
 
 RustboroCity_EventScript_ScientistAddMatchCall::
 	lockall
-	setvar VAR_ROUTE104_STATE, 1
+	@ Rival scene removed (Oldale-standard polish): the vanilla
+	@ May/Brendan encounter must never fire, so do NOT set
+	@ VAR_ROUTE104_STATE to 1 here, or the Route 104 rival
+	@ trigger would go live on the way south.
 	applymovement LOCALID_PLAYER, RustboroCity_Movement_PlayerWalkDown
 	waitmovement 0
 	playse SE_EXIT
@@ -102,7 +105,10 @@ RustboroCity_EventScript_MatchCallTutorial::
 	playse SE_EXIT
 	removeobject LOCALID_RUSTBORO_SCIENTIST
 	setflag FLAG_HIDE_RUSTBORO_CITY_SCIENTIST
-	setvar VAR_RUSTBORO_CITY_STATE, 7
+	@ Rival scene removed (Oldale-standard polish): state 8, not
+	@ 7, so the y=53 rival triggers (gated on state == 7) never
+	@ match and the vanilla May/Brendan encounter stays dead.
+	setvar VAR_RUSTBORO_CITY_STATE, 8
 	clearflag FLAG_HIDE_MAP_NAME_POPUP
 	releaseall
 	end
@@ -599,7 +605,7 @@ RustboroCity_EventScript_ReturnGoods::
 	call_if_eq VAR_TEMP_1, 3, RustboroCity_EventScript_EmployeeApproachPlayerDown2
 	call_if_eq VAR_TEMP_1, 4, RustboroCity_EventScript_EmployeeFacePlayerRight
 	msgbox RustboroCity_Text_YouGotItThankYou, MSGBOX_DEFAULT
-	giveitem ITEM_GREAT_BALL
+	giveitem ITEM_COMMON_TOKEN, 2
 	call_if_eq VAR_RESULT, FALSE, RustboroCity_EventScript_BagFull
 	msgbox RustboroCity_Text_PleaseComeWithMe, MSGBOX_DEFAULT
 	closemessage
@@ -1077,13 +1083,14 @@ RustboroCity_Text_WowYouHavePokemon:
 
 RustboroCity_Text_CatchRarePokemonIfIGoToSchool:
 	.string "POKéMON TRAINER'S SCHOOL!\p"
-	.string "If I go to this school, will I be able\n"
-	.string "to catch rare POKéMON easily?$"
+	.string "If I go to this school, will I\n"
+	.string "find rare POKéMON easily?$"
 
 RustboroCity_Text_PokemonCanChangeLookFromExp:
-	.string "If a POKéMON gains experience in\n"
-	.string "battles, it can sometimes change in\l"
-	.string "the way it looks.$"
+	.string "A POKéMON can change\n"
+	.string "the way it looks.\p"
+	.string "If it holds a stone crafted\n"
+	.string "from SHARDS, it evolves!$"
 
 RustboroCity_Text_PokemonChangeShape:
 	.string "A POKéMON changes shape?\n"
@@ -1122,12 +1129,12 @@ RustboroCity_Text_YouGotItThankYou:
 	.string "You did!\n"
 	.string "You got them back!\p"
 	.string "You really are a great TRAINER!\p"
-	.string "I know! As my thanks, I'll give you\n"
-	.string "another GREAT BALL!$"
+	.string "I know! As my thanks, take\n"
+	.string "these TOKENS!$"
 
 RustboroCity_Text_YoureLoadedWithItems:
 	.string "You're loaded with items.\n"
-	.string "I can't give you this GREAT BALL.$"
+	.string "I can't give you these TOKENS.$"
 
 RustboroCity_Text_PleaseComeWithMe:
 	.string "Excuse me, please!\n"
@@ -1342,10 +1349,10 @@ RustboroCity_Text_YouCanHave2On2Battle:
 @   -> (30,20) -> (30,19) -> (30,18) -> (30,17) end.
 @ The path deliberately avoids the blocked tiles on the y=20 road
 @ (14,20) and (17,20) and the blocked (16,19)/(17,19). It crosses
-@ the vanilla stolen-goods trigger at (23,21) - harmless: that
-@ trigger only fires while VAR_RUSTBORO_CITY_STATE == 1, and the
-@ badge gate means the player has crossed x=23 to reach the Gym
-@ long before this quest can be accepted.
+@ the vanilla stolen-goods trigger at (23,21): that trigger only
+@ fires while VAR_RUSTBORO_CITY_STATE == 1, and the giver refuses
+@ the quest while the state is 1 (see the FossilGiver guard), so
+@ the tail can never run during the stolen-goods window.
 @ If the player talks to the suspect mid-path he just says to keep
 @ away; the walk may stall while blocked but never breaks, and the
 @ alley scene re-positions him anyway, so the quest can never strand.
@@ -1386,6 +1393,11 @@ RustboroCity_EventScript_FossilGiver::
 	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 2, RustboroCity_EventScript_FossilHandIn
 	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 1, RustboroCity_EventScript_FossilReminder
 	goto_if_eq VAR_RUSTBORO_FOSSIL_QUEST, 3, RustboroCity_EventScript_FossilDone
+	@ State 1 is the stolen-goods window (badge beaten, goods
+	@ not yet returned): the fossil tail crosses the stolen-goods
+	@ trigger at (23,21), so refuse the quest until the robbery
+	@ is resolved. Reuses the "Come back after the GYM." line.
+	goto_if_eq VAR_RUSTBORO_CITY_STATE, 1, RustboroCity_EventScript_FossilNotYet
 	goto_if_unset FLAG_BADGE01_GET, RustboroCity_EventScript_FossilNotYet
 	msgbox RustboroCity_Text_FossilOffer, MSGBOX_DEFAULT
 	closemessage

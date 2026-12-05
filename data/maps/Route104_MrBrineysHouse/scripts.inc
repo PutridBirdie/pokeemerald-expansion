@@ -22,10 +22,18 @@ Route104_MrBrineysHouse_EventScript_SetBrineyPeekoPos::
 Route104_MrBrineysHouse_EventScript_Briney::
 	lock
 	faceplayer
+	goto_if_unset FLAG_RECOVERED_DEVON_GOODS, Route104_MrBrineysHouse_EventScript_BrineyNotYet
 	call_if_unset FLAG_MR_BRINEY_SAILING_INTRO, Route104_MrBrineysHouse_EventScript_SailingIntro
 	goto_if_unset FLAG_DELIVERED_STEVEN_LETTER, Route104_MrBrineysHouse_EventScript_SailBothDeliveries
 	goto_if_unset FLAG_DELIVERED_DEVON_GOODS, Route104_MrBrineysHouse_EventScript_SailDeliverPackage
 	goto Route104_MrBrineysHouse_EventScript_WhereAreWeBound
+	end
+
+Route104_MrBrineysHouse_EventScript_BrineyNotYet::
+	lock
+	faceplayer
+	msgbox Route104_MrBrineysHouse_Text_BrineyNotYet, MSGBOX_DEFAULT
+	release
 	end
 
 Route104_MrBrineysHouse_EventScript_SailingIntro::
@@ -155,4 +163,9 @@ Route104_MrBrineysHouse_Text_TellMeWheneverYouWantToSail:
 
 Route104_MrBrineysHouse_Text_Peeko:
 	.string "PEEKO: Pii piihyoro!$"
+
+Route104_MrBrineysHouse_Text_BrineyNotYet:
+	.string "MR. BRINEY: Ahoy!\p"
+	.string "PEEKO and I are just enjoying\n"
+	.string "a quiet day at home.$"
 

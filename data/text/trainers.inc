@@ -353,8 +353,7 @@ Route104_Text_WinstonDefeat:
 	.string "Why couldn't I win?$"
 
 Route104_Text_WinstonPostBattle:
-	.string "There are some things money can't buy.\n"
-	.string "That's POKéMON…$"
+	.string "Money can't buy a TRAINER's bond.$"
 
 Route104_Text_WinstonRegister1:
 	.string "Hm?\n"

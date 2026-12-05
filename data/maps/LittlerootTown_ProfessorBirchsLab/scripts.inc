@@ -689,6 +689,30 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchChoose::
 	copyvar VAR_0x8005, VAR_RESULT
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchConfirm, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
+	@ Talk first, reward after: the stage thanks comes before the
+	@ hand-in, so the tokens/shards/money never land before Birch
+	@ has finished speaking. On the bag-full path the player hears
+	@ Thanks, then the BagFull box, keeps the mon, and can retry.
+	goto_if_eq VAR_0x8005, 1, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchThanksStage1
+	goto_if_eq VAR_0x8005, 2, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchThanksStage2
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage3, MSGBOX_DEFAULT
+	closemessage
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchGiveReward
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchThanksStage1::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage1, MSGBOX_DEFAULT
+	closemessage
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchGiveReward
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchThanksStage2::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage2, MSGBOX_DEFAULT
+	closemessage
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchGiveReward
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchGiveReward::
 	specialvar VAR_RESULT, GiveBirchResearchReward
 	goto_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchBagFull
 	special SetSelectedMonPokedexCaught
@@ -696,19 +720,16 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchChoose::
 	goto_if_eq VAR_0x8005, 1, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchRewardStage1
 	goto_if_eq VAR_0x8005, 2, LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchRewardStage2
 	addmoney 3000
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage3, MSGBOX_DEFAULT
 	release
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchRewardStage1::
 	addmoney 500
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage1, MSGBOX_DEFAULT
 	release
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchRewardStage2::
 	addmoney 1500
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchResearchThanksStage2, MSGBOX_DEFAULT
 	release
 	end
 
@@ -799,7 +820,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	@ Egg Drop hack: Birch comes to the player — after the surprise
 	@ he walks up from the gacha to stand in front of the player
 	@ and the rest of the talk happens face to face. The player
-	@ ends at (6,4) or (7,4) depending on which door they came
+	@ ends at (6,5) or (7,5) depending on which door they came
 	@ through, so Birch's spot is (6,3) or (7,3). Every tile on
 	@ both paths is open floor (0x3202) from the lab layout.
 	getplayerxy VAR_TEMP_1, VAR_TEMP_2
@@ -870,6 +891,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchAtDesk::
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
 	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
+	clearflag FLAG_HIDE_ROUTE_101_BOY
 	setflag FLAG_HIDE_ROUTE101_BIRCH_NOTES
 	setflag FLAG_HIDE_DEVON_CORP_MISSING_GEAR
 	setflag FLAG_HIDE_OLDALE_NEST
@@ -1504,9 +1526,10 @@ LittlerootTown_ProfessorBirchsLab_Text_DexNotReady:
 	LittlerootTown_ProfessorBirchsLab_Text_ExplainGacha:
 	.string "This beauty? My starter\n"
 	.string "gacha. It's free, just for you.\p"
-	.string "One pull, one egg. It can\n"
-	.string "be any starter, from any\p"
-	.string "region. All 27 of them.\p"
+	.string "One pull, one egg.\p"
+	.string "It can be any starter,\n"
+	.string "from any region.\p"
+	.string "All 27 of them.\p"
 	.string "And it hatches straight away.\n"
 	.string "No walking, no waiting.\p"
 	.string "Other gachas out in the world\n"
@@ -2188,6 +2211,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInStart::
 	applymovement LOCALID_LAB_MAY, Common_Movement_FacePlayer
 	waitmovement 0
 	@ The aide turns to watch.
+	addobject LOCALID_BIRCHS_LAB_AIDE
 	turnobject LOCALID_BIRCHS_LAB_AIDE, DIR_WEST
 	@ Birch comes down from his desk to stand in the doorway
 	@ behind them, at (5,11).
@@ -2277,6 +2301,10 @@ LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInExitSouth::
 	copyobjectxytoperm LOCALID_BIRCHS_LAB_BIRCH
 	setvar VAR_MAY_BREAKIN_STATE, 2
 	setflag FLAG_MAY_BREAKIN_DONE
+	@ Gate the quest marker for this map visit: without this the
+	@ OnFrame marker fires its "!" over Birch the moment the scene
+	@ ends (VAR_TEMP_3 is still 0 from map entry).
+	setvar VAR_TEMP_3, 1
 	releaseall
 	end
 

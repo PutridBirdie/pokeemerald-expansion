@@ -471,20 +471,16 @@ RustboroCity_DevonCorp_2F_Text_DeviceForTalkingToPokemon:
 	.string "But we haven't had much success…$"
 
 RustboroCity_DevonCorp_2F_Text_DevelopingNewBalls:
-	.string "I'm developing new kinds of\n"
-	.string "POKé BALLS…\p"
+	.string "I'm developing a warmer\n"
+	.string "for POKéMON EGGS…\p"
 	.string "But I haven't made much headway…$"
 
 RustboroCity_DevonCorp_2F_Text_WeFinallyMadeNewBalls:
-	.string "We finally made new kinds of\n"
-	.string "POKé BALLS!\p"
-	.string "The REPEAT BALL makes it easier to\n"
-	.string "catch POKéMON you've caught before.\p"
-	.string "The TIMER BALL gets better at catching\n"
-	.string "POKéMON the longer a battle runs.\p"
-	.string "Both are proudly developed by\n"
-	.string "the DEVON CORPORATION.\p"
-	.string "Please give them a try!$"
+	.string "We finally cracked it!\n"
+	.string "A warmer for EGGS!\p"
+	.string "It keeps an EGG warm and safe\n"
+	.string "while it hatches.\p"
+	.string "All thanks to DEVON research.$"
 
 RustboroCity_DevonCorp_2F_Text_IMadePokenav:
 	.string "I made the POKéNAV!\p"

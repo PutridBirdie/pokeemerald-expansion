@@ -39,19 +39,21 @@ RustboroCity_DevonCorp_1F_EventScript_BlockStairs::
 @ hand-in staging is deterministic - see the hand-in below.
 @ Vanilla flow is preserved: the quest-active states (1/2) are
 @ checked first so the quest can always be reminded / handed in,
-@ even during the stolen-goods window; the vanilla robbery lines
-@ still show at var 0 (and at var 3, once the quest is done); the
-@ vanilla RUNNING SHOES line still shows first at var 0 with no
-@ robbery flags, and the quest offer follows it. Declining leaves
-@ the var at 0, so the "!" marker stays and the offer repeats.
+@ even during the stolen-goods window; the done state (3) is
+@ checked next, so the done text is reachable even after the
+@ robbery flags are set; the vanilla robbery lines still show
+@ at var 0; the vanilla RUNNING SHOES line still shows first
+@ at var 0 with no robbery flags, and the quest offer follows
+@ it. Declining leaves the var at 0, so the "!" marker stays
+@ and the offer repeats.
 RustboroCity_DevonCorp_1F_EventScript_Employee::
 	lock
 	faceplayer
 	goto_if_eq VAR_RUSTBORO_MACHINE_QUEST, 2, RustboroCity_DevonCorp_1F_EventScript_MachineHandIn
 	goto_if_eq VAR_RUSTBORO_MACHINE_QUEST, 1, RustboroCity_DevonCorp_1F_EventScript_MachineReminder
+	goto_if_eq VAR_RUSTBORO_MACHINE_QUEST, 3, RustboroCity_DevonCorp_1F_EventScript_MachineDone
 	goto_if_set FLAG_RETURNED_DEVON_GOODS, RustboroCity_DevonCorp_1F_EventScript_GoodsRecovered
 	goto_if_set FLAG_DEVON_GOODS_STOLEN, RustboroCity_DevonCorp_1F_EventScript_RobberWasntBright
-	goto_if_eq VAR_RUSTBORO_MACHINE_QUEST, 3, RustboroCity_DevonCorp_1F_EventScript_MachineDone
 	msgbox RustboroCity_DevonCorp_1F_Text_ThoseShoesAreOurProduct, MSGBOX_DEFAULT
 RustboroCity_DevonCorp_1F_EventScript_MachineOffer::
 	msgbox RustboroCity_DevonCorp_1F_Text_MachineOffer, MSGBOX_YESNO
@@ -343,7 +345,7 @@ RustboroCity_DevonCorp_1F_Text_ProductDisplay:
 	.string "pharmaceuticals for better lifestyles.\p"
 	.string "“Recently, DEVON has begun marketing\n"
 	.string "tools for POKéMON TRAINERS, including\l"
-	.string "POKé BALLS and POKéNAV systems.”$"
+	.string "EGG WARMERS and POKéNAV systems.”$"
 
 
 @ Rustboro quest 2 - DEVON'S BROKEN MACHINE. Text audit: every new
