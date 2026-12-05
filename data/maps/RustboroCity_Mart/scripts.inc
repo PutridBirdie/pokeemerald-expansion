@@ -480,8 +480,9 @@ RustboroCity_Mart_EventScript_EggSellerEnd::
 	end
 
 RustboroCity_Mart_Text_EggSellerIntro:
-	.string "Welcome! I sell POKéMON EGGS here.\n"
-	.string "They're labelled by what they hatch into.\p"
+	.string "Welcome! I sell POKéMON EGGS here.\p"
+	.string "They're labelled by what they\n"
+	.string "hatch into.\p"
 	.string "The eggs need walking to hatch.\n"
 	.string "Take a look at what I have today!$"
 

@@ -302,20 +302,37 @@ CentralHub_EventScript_Crafter::
 	lock
 	faceplayer
 	msgbox CentralHub_Text_CrafterIntro, MSGBOX_DEFAULT
-	msgbox CentralHub_Text_CrafterFire, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, CentralHub_EventScript_CrafterFire
-	msgbox CentralHub_Text_CrafterWater, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, CentralHub_EventScript_CrafterWater
-	msgbox CentralHub_Text_CrafterThunder, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, CentralHub_EventScript_CrafterThunder
-	msgbox CentralHub_Text_CrafterLeaf, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, CentralHub_EventScript_CrafterLeaf
-	msgbox CentralHub_Text_CrafterMoon, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, CentralHub_EventScript_CrafterMoon
-	msgbox CentralHub_Text_CrafterSun, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, CentralHub_EventScript_CrafterSun
-	msgbox CentralHub_Text_CrafterSpecial, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, CentralHub_EventScript_CrafterSpecialList
+	goto CentralHub_EventScript_CrafterStoneList
+	end
+
+@ One list instead of seven YES/NO prompts in a row (V1 fix):
+@ pick a stone, special items, or CANCEL. B also ends the talk.
+@ Choice ids match the old chain order: 0 Fire, 1 Water,
+@ 2 Thunder, 3 Leaf, 4 Moon, 5 Sun, 6 Special, 7 Cancel.
+@ Same one-stone-per-talk blocks as before, untouched below.
+CentralHub_EventScript_CrafterStoneList::
+	dynmultipush CentralHub_Text_CrafterListFireStone, 0
+	dynmultipush CentralHub_Text_CrafterListWaterStone, 1
+	dynmultipush CentralHub_Text_CrafterListThunderStone, 2
+	dynmultipush CentralHub_Text_CrafterListLeafStone, 3
+	dynmultipush CentralHub_Text_CrafterListMoonStone, 4
+	dynmultipush CentralHub_Text_CrafterListSunStone, 5
+	dynmultipush CentralHub_Text_CrafterListSpecialItems, 6
+	dynmultipush CentralHub_Text_CrafterListCancel, 7
+	dynmultistack 0, 3, FALSE, 3, 0, 0, DYN_MULTICHOICE_CB_NONE
+	switch VAR_RESULT
+	case 0, CentralHub_EventScript_CrafterFire
+	case 1, CentralHub_EventScript_CrafterWater
+	case 2, CentralHub_EventScript_CrafterThunder
+	case 3, CentralHub_EventScript_CrafterLeaf
+	case 4, CentralHub_EventScript_CrafterMoon
+	case 5, CentralHub_EventScript_CrafterSun
+	case 6, CentralHub_EventScript_CrafterSpecialList
+	case 7, CentralHub_EventScript_CrafterGoodbye
+	case MULTI_B_PRESSED, CentralHub_EventScript_CrafterGoodbye
+	end
+
+CentralHub_EventScript_CrafterGoodbye::
 	msgbox CentralHub_Text_CrafterGoodbye, MSGBOX_DEFAULT
 	release
 	end
@@ -1083,7 +1100,8 @@ CentralHub_EventScript_GachaCommonNoToken::
 
 CentralHub_Text_GachaCommonNoToken:
 	.string "You don't have a COMMON TOKEN.\n"
-	.string "Trainers drop them when you beat them.$"
+	.string "Trainers drop them\p"
+	.string "when you beat them.$"
 
 @ Uncommon Gacha — 1 UNCOMMON TOKEN per pull,
 @ 15 level-5 hatched Pokemon (givemon, hatches straight away).
@@ -1107,7 +1125,8 @@ CentralHub_EventScript_GachaUncommonNoToken::
 
 CentralHub_Text_GachaUncommonNoToken:
 	.string "You don't have an UNCOMMON TOKEN.\n"
-	.string "Tougher trainers drop them when you beat them.$"
+	.string "Tougher trainers drop them\p"
+	.string "when you beat them.$"
 
 @ Rare Gacha — 1 RARE TOKEN per pull,
 @ 10 level-5 hatched Pokemon (givemon, hatches straight away).
@@ -1131,7 +1150,8 @@ CentralHub_EventScript_GachaRareNoToken::
 
 CentralHub_Text_GachaRareNoToken:
 	.string "You don't have a RARE TOKEN.\n"
-	.string "Hard trainers drop them when you beat them.$"
+	.string "Hard trainers drop them\p"
+	.string "when you beat them.$"
 
 @ UltraRare Gacha — 1 ULTRA-RARE TOKEN per pull,
 @ 8 level-5 hatched Pokemon (givemon, hatches straight away).
@@ -1154,8 +1174,10 @@ CentralHub_EventScript_GachaUltraRareNoToken::
 	end
 
 CentralHub_Text_GachaUltraRareNoToken:
-	.string "You don't have an ULTRA-RARE TOKEN.\n"
-	.string "Gym Leaders drop them when you beat them.$"
+	.string "You don't have an\n"
+	.string "ULTRA-RARE TOKEN.\p"
+	.string "Gym Leaders drop them\n"
+	.string "when you beat them.$"
 
 @ DEV teleporter (test tool, not story): warps the player to the
 @ dev area, where warps lead to the four grind areas.
@@ -1172,3 +1194,243 @@ CentralHub_EventScript_DevTeleporter::
 
 CentralHub_Text_DevTeleporter:
 	.string "DEV teleporter. Step on in.$"
+
+@ Restored texts (Finding 0, 5 Dec 2026): the working tree had lost
+@ the entire text block for the Slayer, Crafter, Fountain and
+@ Hub Sign scripts while the scripts still referenced them.
+@ Wording below is verbatim from HEAD, except the seven old
+@ crafter YES/NO prompts (Fire/Water/Thunder/Leaf/Moon/Sun/
+@ Special), which the V1 single-list rewrite made unreferenced
+@ and are therefore NOT restored, and the new stone-list
+@ option texts at the end of the Crafter section.
+
+@ --- Slayer ---
+CentralHub_Text_SlayerAbandonAsk:
+	.string "Give up this task?\n"
+	.string "You'll lose your progress.$"
+
+CentralHub_Text_SlayerAbandoned:
+	.string "Task dropped. Come back\n"
+	.string "when you want a new one!$"
+
+CentralHub_Text_SlayerAssigned:
+	.string "Defeat {STR_VAR_1} {STR_VAR_2}!\n"
+	.string "Come back when they're done!$"
+
+CentralHub_Text_SlayerComplete:
+	.string "Task done! Nice hunting!\n"
+	.string "Here's your reward!$"
+
+CentralHub_Text_SlayerDecline:
+	.string "Come back when you want\n"
+	.string "a task!$"
+
+CentralHub_Text_SlayerIntro:
+	.string "I hand out SLAYER tasks.\n"
+	.string "Hunt what I ask, earn rewards.\p"
+	.string "Want a task?$"
+
+CentralHub_Text_SlayerKeepHunting:
+	.string "Good. Keep hunting!$"
+
+CentralHub_Text_SlayerNoRoom:
+	.string "Your Bag is full!\n"
+	.string "Make room and come back.$"
+
+CentralHub_Text_SlayerProgress:
+	.string "You've beaten {STR_VAR_1} of\n"
+	.string "{STR_VAR_2} {STR_VAR_3}.\p"
+	.string "Keep hunting!$"
+
+CentralHub_Text_SlayerReward:
+	.string "Your reward is in your Bag!\n"
+	.string "Take another task any time!$"
+
+@ --- Crafter ---
+CentralHub_Text_CrafterGoodbye:
+	.string "Come back when you've got\n"
+	.string "10 shards of one kind!$"
+
+CentralHub_Text_CrafterIntro:
+	.string "I craft EVO STONES from shards.\n"
+	.string "10 shards make one stone.$"
+
+CentralHub_Text_CrafterListAuspiciousArmor:
+	.string "AUSPICIOUS ARMOR$"
+
+CentralHub_Text_CrafterListBlackAugurite:
+	.string "BLACK AUGURITE$"
+
+CentralHub_Text_CrafterListCancel:
+	.string "CANCEL$"
+
+CentralHub_Text_CrafterListChippedPot:
+	.string "CHIPPED POT$"
+
+CentralHub_Text_CrafterListCrackedPot:
+	.string "CRACKED POT$"
+
+CentralHub_Text_CrafterListDawnStone:
+	.string "DAWN STONE$"
+
+CentralHub_Text_CrafterListDeepSeaScale:
+	.string "DEEP SEA SCALE$"
+
+CentralHub_Text_CrafterListDeepSeaTooth:
+	.string "DEEP SEA TOOTH$"
+
+CentralHub_Text_CrafterListDragonScale:
+	.string "DRAGON SCALE$"
+
+CentralHub_Text_CrafterListDubiousDisc:
+	.string "DUBIOUS DISC$"
+
+CentralHub_Text_CrafterListDuskStone:
+	.string "DUSK STONE$"
+
+CentralHub_Text_CrafterListElectirizer:
+	.string "ELECTIRIZER$"
+
+CentralHub_Text_CrafterListGalaricaCuff:
+	.string "GALARICA CUFF$"
+
+CentralHub_Text_CrafterListGalaricaWreath:
+	.string "GALARICA WREATH$"
+
+CentralHub_Text_CrafterListIceStone:
+	.string "ICE STONE$"
+
+CentralHub_Text_CrafterListKingsRock:
+	.string "KING'S ROCK$"
+
+CentralHub_Text_CrafterListLinkingCord:
+	.string "LINKING CORD$"
+
+CentralHub_Text_CrafterListMagmarizer:
+	.string "MAGMARIZER$"
+
+CentralHub_Text_CrafterListMaliciousArmor:
+	.string "MALICIOUS ARMOR$"
+
+CentralHub_Text_CrafterListMasterpieceTeacup:
+	.string "MASTERPIECE TEACUP$"
+
+CentralHub_Text_CrafterListMetalAlloy:
+	.string "METAL ALLOY$"
+
+CentralHub_Text_CrafterListMetalCoat:
+	.string "METAL COAT$"
+
+CentralHub_Text_CrafterListOvalStone:
+	.string "OVAL STONE$"
+
+CentralHub_Text_CrafterListPeatBlock:
+	.string "PEAT BLOCK$"
+
+CentralHub_Text_CrafterListPrismScale:
+	.string "PRISM SCALE$"
+
+CentralHub_Text_CrafterListProtector:
+	.string "PROTECTOR$"
+
+CentralHub_Text_CrafterListRazorClaw:
+	.string "RAZOR CLAW$"
+
+CentralHub_Text_CrafterListRazorFang:
+	.string "RAZOR FANG$"
+
+CentralHub_Text_CrafterListReaperCloth:
+	.string "REAPER CLOTH$"
+
+CentralHub_Text_CrafterListSachet:
+	.string "SACHET$"
+
+CentralHub_Text_CrafterListScrollOfDarkness:
+	.string "SCROLL OF DARKNESS$"
+
+CentralHub_Text_CrafterListScrollOfWaters:
+	.string "SCROLL OF WATERS$"
+
+CentralHub_Text_CrafterListShinyStone:
+	.string "SHINY STONE$"
+
+CentralHub_Text_CrafterListSweetApple:
+	.string "SWEET APPLE$"
+
+CentralHub_Text_CrafterListSyrupyApple:
+	.string "SYRUPY APPLE$"
+
+CentralHub_Text_CrafterListTartApple:
+	.string "TART APPLE$"
+
+CentralHub_Text_CrafterListUnremarkableTeacup:
+	.string "UNREMARKABLE TEACUP$"
+
+CentralHub_Text_CrafterListUpgrade:
+	.string "UP-GRADE$"
+
+CentralHub_Text_CrafterListWhippedDream:
+	.string "WHIPPED DREAM$"
+
+CentralHub_Text_CrafterNoRoom:
+	.string "Your Bag is full!\n"
+	.string "Make room and come back.$"
+
+CentralHub_Text_CrafterNotEnough:
+	.string "You don't have 10 of\n"
+	.string "those shards yet.$"
+
+CentralHub_Text_CrafterNotEnoughMixed:
+	.string "You don't have 5 of each\n"
+	.string "of those shards yet.$"
+
+CentralHub_Text_CrafterSpecialConfirm:
+	.string "Craft a {STR_VAR_1}?\n"
+	.string "It takes 10 {STR_VAR_2}S.$"
+
+CentralHub_Text_CrafterSpecialConfirmMixed:
+	.string "Craft a {STR_VAR_1}?\p"
+	.string "It takes 5 {STR_VAR_2}S\n"
+	.string "and 5 {STR_VAR_3}S.$"
+
+@ New stone-list options for the V1 single-list crafter
+@ (Fire/Water/Thunder/Leaf/Moon/Sun/Special + CANCEL,
+@ which is the restored CrafterListCancel above).
+CentralHub_Text_CrafterListFireStone:
+	.string "FIRE STONE$"
+
+CentralHub_Text_CrafterListWaterStone:
+	.string "WATER STONE$"
+
+CentralHub_Text_CrafterListThunderStone:
+	.string "THUNDER STONE$"
+
+CentralHub_Text_CrafterListLeafStone:
+	.string "LEAF STONE$"
+
+CentralHub_Text_CrafterListMoonStone:
+	.string "MOON STONE$"
+
+CentralHub_Text_CrafterListSunStone:
+	.string "SUN STONE$"
+
+CentralHub_Text_CrafterListSpecialItems:
+	.string "SPECIAL ITEMS$"
+
+@ --- Fountain ---
+CentralHub_Text_FountainBoost:
+	.string "The fountain sparkles!\n"
+	.string "Your POKéMON are happier.$"
+
+CentralHub_Text_FountainDone:
+	.string "The fountain is calm.\n"
+	.string "Come back tomorrow.$"
+
+CentralHub_Text_FountainNoMons:
+	.string "The fountain sparkles...\n"
+	.string "but only EGGS are with you.$"
+
+@ --- HubSign ---
+CentralHub_Text_HubSign:
+	.string "CENTRAL HUB\n"
+	.string "A hidden meeting place.$"

@@ -231,10 +231,8 @@ SunbakedQuarry_EventScript_GruntScene::
 	waitmovement 0
 	delay 10
 	msgbox SunbakedQuarry_Text_GruntSceneAquaHint, MSGBOX_DEFAULT
-	msgbox SunbakedQuarry_Text_GruntSceneMagmaDig, MSGBOX_DEFAULT
-	msgbox SunbakedQuarry_Text_GruntSceneAquaLaugh, MSGBOX_DEFAULT
-	@ Magma bristles at being laughed at and steps toward
-	@ Aqua in place, hot-tempered, before either notices you.
+	@ Magma bristles and steps toward Aqua in place,
+	@ hot-tempered, before either notices you.
 	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterRight
 	waitmovement 0
 	delay 10
@@ -252,7 +250,6 @@ SunbakedQuarry_EventScript_GruntScene::
 	delay 20
 	msgbox SunbakedQuarry_Text_GruntSceneMagmaCaught, MSGBOX_DEFAULT
 	msgbox SunbakedQuarry_Text_GruntSceneAquaJoins, MSGBOX_DEFAULT
-	msgbox SunbakedQuarry_Text_GruntSceneMagmaChallenge, MSGBOX_DEFAULT
 	@ Magma steps up to the player before the battle.
 	applymovement LOCALID_SUNBAKED_QUARRY_GRUNT_MAGMA, Common_Movement_WalkInPlaceFasterDown
 	waitmovement 0
@@ -294,23 +291,15 @@ SunbakedQuarry_Text_GruntSceneAquaHint:
 	.string "And the rare ones vanish first.\n"
 	.string "Someone takes them before us!$"
 
-SunbakedQuarry_Text_GruntSceneMagmaDig:
-	.string "Then we dig faster!\n"
-	.string "We take every shard here!$"
-
-SunbakedQuarry_Text_GruntSceneAquaLaugh:
-	.string "Hah! Dig faster in this heat?\n"
-	.string "You will melt before noon!$"
-
 SunbakedQuarry_Text_GruntSceneMagmaCaught:
 	.string "What are YOU staring at?\n"
 	.string "Think this is funny, kid?$"
 
+@ Merged caught beat (V3 fix): Aqua's jab, then Magma's challenge
+@ on the second page — the caught beat is now two boxes, not three.
 SunbakedQuarry_Text_GruntSceneAquaJoins:
 	.string "Yeah! Got something to say?\n"
-	.string "Or just here to watch us melt?$"
-
-SunbakedQuarry_Text_GruntSceneMagmaChallenge:
+	.string "Or just here to watch us melt?\p"
 	.string "You want the shards too?\n"
 	.string "Come and take them from MAGMA!$"
 

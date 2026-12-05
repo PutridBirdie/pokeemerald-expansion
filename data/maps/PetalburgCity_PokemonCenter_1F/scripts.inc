@@ -42,10 +42,7 @@ PetalburgCity_PokemonCenter_1F_Text_OranBerryRegainedHP:
 	.string "ORAN BERRY, it regained HP!$"
 
 PetalburgCity_PokemonCenter_1F_Text_ManyTypesOfPokemon:
-	.string "There are many types of POKéMON.\p"
-	.string "All types have their strengths and\n"
-	.string "weaknesses against other types.\p"
-	.string "Depending on the types of POKéMON,\n"
-	.string "a battle could be easy or hard.$"
+	.string "Fire beats GRASS, but WATER\n"
+	.string "beats FIRE. Mind the matchups!$"
 
 

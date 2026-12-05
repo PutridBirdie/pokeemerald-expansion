@@ -96,14 +96,14 @@ PetalburgCity_Mart_Text_WeakWillGrowStronger:
 
 PetalburgCity_Mart_Text_RepelIsUseful:
 	.string "Do you use REPEL?\n"
-	.string "It keeps POKéMON away, so it's\l"
+	.string "It keeps POKéMON away, so it's\p"
 	.string "useful when you're in a hurry.$"
 
 PetalburgCity_Mart_Text_TakeSomeAntidotesWithYou:
 	.string "Do you have any ANTIDOTES with\n"
 	.string "you?\p"
-	.string "If you walk around with a poisoned\n"
-	.string "POKéMON, it will lose HP until it faints.\l"
+	.string "If a poisoned POKéMON walks\n"
+	.string "around, it keeps losing HP.\p"
 	.string "Take some ANTIDOTES with you.$"
 
 @ Mart Egg Seller — MONEY for Pokemon (Brodie decided 3 Dec 2026: money for Mart, tokens for gacha).
@@ -482,7 +482,9 @@ PetalburgCity_Mart_Text_EggSellerIntro:
 	.string "They're labelled by what\n"
 	.string "they hatch into.\p"
 	.string "The eggs need walking to hatch.\n"
-	.string "Take a look at what I have today!$"
+	.string "Take a look at what I have today!\p"
+	.string "A girl came in last week and\n"
+	.string "bought the DRAGONITE EGG.$"
 
 @ Scrolling egg list entries (one line each — the price is part of the entry).
 PetalburgCity_Mart_Text_EggListMachamp:
