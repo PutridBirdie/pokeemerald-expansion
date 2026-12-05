@@ -49,8 +49,18 @@ OldaleTown_EventScript_TownSign::
 
 OldaleTown_EventScript_Girl::
 	goto_if_eq VAR_VANISHED_EGG_QUEST, 2, OldaleTown_EventScript_GirlWitness
-	msgbox OldaleTown_Text_MayGossip1, MSGBOX_NPC
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, OldaleTown_EventScript_GirlMay
+	call_if_eq VAR_RESULT, FEMALE, OldaleTown_EventScript_GirlBrendan
 	end
+
+OldaleTown_EventScript_GirlMay::
+	msgbox OldaleTown_Text_MayGossip1, MSGBOX_NPC
+	return
+
+OldaleTown_EventScript_GirlBrendan::
+	msgbox OldaleTown_Text_BrendanGossip1, MSGBOX_NPC
+	return
 
 @ Gossip girl as a witness for the vanished-egg quest. While the
 @ quest is at stage 2 (clue found), talking to her asks what she
@@ -1014,6 +1024,24 @@ OldaleTown_Text_NestClueFound:
 OldaleTown_Text_NestDone:
 	.string "The nest sits quiet.\n"
 	.string "It feels peaceful again.$"
+
+OldaleTown_Text_MayGossip1:
+	.string "My cousin said May battled him\n"
+	.string "and took all his money to buy eggs.$"
+
+OldaleTown_Text_BrendanGossip1:
+	.string "My cousin said Brendan battled him\n"
+	.string "and took all his money to buy eggs.$"
+
+OldaleTown_Text_WestWatcherBefore:
+	.string "I watch this road, day\n"
+	.string "and night. Nothing yet.\p"
+	.string "Quiet as ever out west.$"
+
+OldaleTown_Text_WestWatcherAfter:
+	.string "Heard the noise out west.\n"
+	.string "Some fight on Route 102!\p"
+	.string "Glad it wasn't me out there.$"
 
 OldaleTown_Text_GirlWitness:
 	.string "Ooh, a mystery? I love\n"

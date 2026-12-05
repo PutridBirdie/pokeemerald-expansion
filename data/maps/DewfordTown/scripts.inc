@@ -1068,7 +1068,7 @@ DewfordTown_EventScript_GauntletFisherBeaten::
 @ (13,8) and SAM was in the water at (12,10); both moved one tile
 @ onto land. HAL talks from (9,9), SAM from (11,11)/(13,11)/(12,12).)
 @ The trail ends at a boat chartered at night by "a buyer".
-@ Nobody names Eclipse. May is present only as a trace: the
+@ Nobody names Eclipse. The rival is present only as a trace: the
 @ TOKENS in the ledger.
 @ ---------------------------------------------------------------------
 DewfordTown_EventScript_Captain::

@@ -444,11 +444,6 @@ PetalburgCity_EventScript_Scott::
 	setvar VAR_SCOTT_STATE, 1
 	msgbox PetalburgCity_Text_AreYouATrainer, MSGBOX_DEFAULT
 	closemessage
-	applymovement LOCALID_PETALBURG_SCOTT, Common_Movement_WalkInPlaceFasterRight
-	waitmovement 0
-	delay 30
-	msgbox PetalburgCity_Text_WellMaybeNot, MSGBOX_DEFAULT
-	closemessage
 	applymovement LOCALID_PETALBURG_SCOTT, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
 	delay 30
@@ -603,8 +598,18 @@ PetalburgCity_EventScript_GymBoy::
 @ travelled on and has a NEW May rumour. Same hearsay style as her
 @ Oldale line; nobody suspects May, she's PROF. BIRCH's kid.
 PetalburgCity_EventScript_GossipGirl::
-	msgbox PetalburgCity_Text_MayGossip2, MSGBOX_NPC
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, PetalburgCity_EventScript_GossipGirlMay
+	call_if_eq VAR_RESULT, FEMALE, PetalburgCity_EventScript_GossipGirlBrendan
 	end
+
+PetalburgCity_EventScript_GossipGirlMay::
+	msgbox PetalburgCity_Text_MayGossip2, MSGBOX_NPC
+	return
+
+PetalburgCity_EventScript_GossipGirlBrendan::
+	msgbox PetalburgCity_Text_BrendanGossip2, MSGBOX_NPC
+	return
 
 PetalburgCity_Text_WhereIsWally:
 	.string "Where has our WALLY gone?\p"
@@ -614,9 +619,17 @@ PetalburgCity_Text_WhereIsWally:
 PetalburgCity_Text_MayGossip2:
 	.string "My cousin said May was here\n"
 	.string "in PETALBURG last week!\p"
-	.string "She bought every rare egg\n"
+	.string "She bought the DRAGONITE EGG\n"
 	.string "in the shop, he reckons.\p"
 	.string "Still, she's PROF. BIRCH's kid,\n"
+	.string "so it's for research, right?$"
+
+PetalburgCity_Text_BrendanGossip2:
+	.string "My cousin said Brendan was here\n"
+	.string "in PETALBURG last week!\p"
+	.string "He bought the DRAGONITE EGG\n"
+	.string "in the shop, he reckons.\p"
+	.string "Still, he's PROF. BIRCH's kid,\n"
 	.string "so it's for research, right?$"
 
 PetalburgCity_Text_AreYouRookieTrainer:
@@ -649,7 +662,7 @@ PetalburgCity_Text_FullPartyExplanation:
 
 PetalburgCity_Text_GymSign:
 	.string "PETALBURG CITY POKéMON GYM\n"
-	.string "LEADER: NORMAN\l"
+	.string "LEADER: NORMAN\p"
 	.string "“A man in pursuit of power!”$"
 
 PetalburgCity_Text_CitySign:
@@ -660,18 +673,9 @@ PetalburgCity_Text_WallyHouseSign:
 	.string "WALLY'S HOUSE$"
 
 PetalburgCity_Text_AreYouATrainer:
-	.string "Excuse me!\p"
-	.string "Let me guess, from the way you're\n"
-	.string "dressed, are you a POKéMON TRAINER?$"
-
-PetalburgCity_Text_WellMaybeNot:
-	.string "… … … … … …\p"
-	.string "Well, maybe not.\n"
-	.string "Your clothes aren't all that dirty.\p"
-	.string "You're either a rookie TRAINER,\n"
-	.string "or maybe you're just an ordinary kid.$"
+	.string "Excuse me! Are you a\n"
+	.string "POKéMON TRAINER?$"
 
 PetalburgCity_Text_ImLookingForTalentedTrainers:
-	.string "I'm roaming the land in search of\n"
-	.string "talented TRAINERS.\p"
-	.string "I'm sorry to have taken your time.$"
+	.string "I'm looking for talented TRAINERS.\n"
+	.string "Find me once you've got BADGES!$"

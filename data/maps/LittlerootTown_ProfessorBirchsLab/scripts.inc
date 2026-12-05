@@ -15,7 +15,7 @@ LittlerootTown_ProfessorBirchsLab_MapScripts::
 
 	@ State descriptions for VAR_BIRCH_LAB_STATE
 	@ 1: Never occurs
-	@ 2: Chose starter
+	@ 2: Unused now — the vanilla Route 101 rescue that set it is removed
 	@ 3: Received starter in lab
 	@ 4: Defeated rival on Route 103
 	@ 5: Received pokedex
@@ -70,7 +70,6 @@ LittlerootTown_ProfessorBirchsLab_EventScript_SetAfterJohtoStarterLayout::
 	end
 
 LittlerootTown_ProfessorBirchsLab_OnWarp:
-	map_script_2 VAR_BIRCH_LAB_STATE, 2, LittlerootTown_ProfessorBirchsLab_EventScript_SetPlayerPosForReceiveStarter
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 1, LittlerootTown_ProfessorBirchsLab_EventScript_SetObjectPosForDexUpgrade
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 2, LittlerootTown_ProfessorBirchsLab_EventScript_SetObjectPosForDexUpgrade
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 3, LittlerootTown_ProfessorBirchsLab_EventScript_AddRivalObject
@@ -78,10 +77,6 @@ LittlerootTown_ProfessorBirchsLab_OnWarp:
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 4, LittlerootTown_ProfessorBirchsLab_EventScript_SetObjectPosForJohtoStarters
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 5, LittlerootTown_ProfessorBirchsLab_EventScript_SetObjectPosForJohtoStarters
 	.2byte 0
-
-LittlerootTown_ProfessorBirchsLab_EventScript_SetPlayerPosForReceiveStarter::
-	turnobject LOCALID_PLAYER, DIR_NORTH
-	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_SetObjectPosForDexUpgrade::
 	turnobject LOCALID_PLAYER, DIR_NORTH
@@ -117,7 +112,6 @@ LittlerootTown_ProfessorBirchsLab_EventScript_SetObjectPosForJohtoStarters::
 	end
 
 LittlerootTown_ProfessorBirchsLab_OnFrame:
-	map_script_2 VAR_BIRCH_LAB_STATE, 2, LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 7, LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 1, LittlerootTown_ProfessorBirchsLab_EventScript_UpgradeToNationalDex
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 4, LittlerootTown_ProfessorBirchsLab_EventScript_ChooseJohtoStarter
@@ -133,45 +127,12 @@ LittlerootTown_ProfessorBirchsLab_OnFrame:
 	map_script_2 VAR_TEMP_3, 0, LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarker
 	.2byte 0
 
-@ The starter is technically given prior to this on Route 101 by special ChooseStarter
-@ This is just where the game tells you its yours and lets you nickname it
-LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent::
-	lockall
-	bufferleadmonspeciesname STR_VAR_1
-	message LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon
-	waitmessage
-	playfanfare MUS_OBTAIN_ITEM
-	waitfanfare
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, LittlerootTown_ProfessorBirchsLab_EventScript_NicknameStarter
-	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_GoSeeRival
-	end
-
-LittlerootTown_ProfessorBirchsLab_EventScript_NicknameStarter::
-	setvar VAR_0x8004, 0
-	call Common_EventScript_NameReceivedPartyMon
-	goto LittlerootTown_ProfessorBirchsLab_EventScript_GoSeeRival
-	end
-
-LittlerootTown_ProfessorBirchsLab_EventScript_GoSeeRival::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, LittlerootTown_ProfessorBirchsLab_EventScript_AgreeToSeeRival
-	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_DeclineSeeingRival
-	end
-
-LittlerootTown_ProfessorBirchsLab_EventScript_AgreeToSeeRival::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou, MSGBOX_DEFAULT
-	clearflag FLAG_HIDE_ROUTE_101_BOY
-	setvar VAR_BIRCH_LAB_STATE, 3
-	releaseall
-	end
-
-LittlerootTown_ProfessorBirchsLab_EventScript_DeclineSeeingRival::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, LittlerootTown_ProfessorBirchsLab_EventScript_AgreeToSeeRival
-	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_DeclineSeeingRival
-	end
-
+@ Egg Drop hack: the vanilla receive-starter scene is gone. It fired
+@ on VAR_BIRCH_LAB_STATE == 2, which only the removed Route 101
+@ rescue ever set — the rescue is hidden on first Route 101 entry
+@ (Route101_OnFrame) and the Twin blocks the town exit before the
+@ intro, so state 2 can never occur in the new flow. The starter
+@ now comes from the gacha pull in the intro below.
 LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedexEvent::
 	lockall
 	@ Egg Drop hack: the three vanilla Johto starter balls (Cyndaquil 6,8 /
@@ -676,6 +637,13 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchGivePokedex::
 	delay 30
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped, MSGBOX_DEFAULT
 	closemessage
+	@ Egg Drop hack: the break-in promised an explanation ("I will
+	@ explain" / "I'll explain what I can") and May told the player
+	@ to ask about the research. Birch answers here, in the same
+	@ talk that hands over the DEX: he admits he gave her the key,
+	@ and puts the research itself off — Eclipse stays hidden.
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchMayKey, MSGBOX_DEFAULT
+	closemessage
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
 	end
 
@@ -889,22 +857,6 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchAtDesk::
 	releaseall
 	end
 
-LittlerootTown_ProfessorBirchsLab_EventScript_MayGivePokeBalls::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese, MSGBOX_DEFAULT
-	giveitem ITEM_POKE_BALL, 5
-	call_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_MayNoRoomForPokeBalls
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls, MSGBOX_DEFAULT
-	setvar VAR_RESULT, 0
-	return
-
-LittlerootTown_ProfessorBirchsLab_EventScript_BrendanGivePokeBalls::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese, MSGBOX_DEFAULT
-	giveitem ITEM_POKE_BALL, 5
-	call_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_BrendanNoRoomForPokeBalls
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls, MSGBOX_DEFAULT
-	setvar VAR_RESULT, 1
-	return
-
 @ Egg Drop hack: kept for the LATER POKéDEX handover (not called during the
 @ first meeting any more — Birch's POKéDEX isn't working yet then).
 LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex::
@@ -922,14 +874,6 @@ LittlerootTown_ProfessorBirchsLab_EventScript_PokemonAwait::
 	closemessage
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchResearchOffer
 	end
-
-LittlerootTown_ProfessorBirchsLab_EventScript_MayNoRoomForPokeBalls::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull, MSGBOX_DEFAULT
-	return
-
-LittlerootTown_ProfessorBirchsLab_EventScript_BrendanNoRoomForPokeBalls::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull, MSGBOX_DEFAULT
-	return
 
 @ Egg Drop hack: the intro token hand-out failed because the bag is
 @ full (practically impossible at New Game — the bag is empty — but
@@ -1063,6 +1007,14 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GachaBook::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_GachaBook, MSGBOX_SIGN
 	end
 
+@ Egg Drop hack: May's trace in the lab — her field notebook on the
+@ shelf at (6,1), a bookshelf tile in the same run as the gacha
+@ book. The one sign of her in Littleroot before the break-in, and
+@ it quietly backs up what she says in the scene.
+LittlerootTown_ProfessorBirchsLab_EventScript_MaysNotes::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MaysNotes, MSGBOX_SIGN
+	end
+
 LittlerootTown_ProfessorBirchsLab_EventScript_ScottAboardSSTidalCall::
 	lockall
 	pokenavcall LittlerootTown_ProfessorBirchsLab_Text_ScottAboardSSTidalCall
@@ -1077,17 +1029,17 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork:
 	.string "Ergo, he isn't here.\p"
 	.string "Oh, let me explain what fieldwork is.\p"
 	.string "It is to study things in the natural\n"
-	.string "environment, like fields and mountains,\l"
+	.string "environment, like fields and mountains,\p"
 	.string "instead of a laboratory.\p"
 	.string "The PROF isn't one for doing desk work.\n"
-	.string "He's the type of person who would\l"
-	.string "rather go outside and experience\l"
+	.string "He's the type of person who would\p"
+	.string "rather go outside and experience\n"
 	.string "things than read about them here.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_BirchIsntOneForDeskWork:
 	.string "The PROF isn't one for doing desk work.\n"
-	.string "He's the type of person who would\l"
-	.string "rather go outside and experience\l"
+	.string "He's the type of person who would\p"
+	.string "rather go outside and experience\n"
 	.string "things than read about them here.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo:
@@ -1107,44 +1059,6 @@ LittlerootTown_ProfessorBirchsLab_Text_AideStopAtDoor:
 LittlerootTown_ProfessorBirchsLab_Text_AideGoPullGacha:
 	.string "That gacha's ready when you are.\n"
 	.string "Give it a pull, then you can go.$"
-
-LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon:
-	.string "PROF. BIRCH: So, {PLAYER}{KUN}.\p"
-	.string "I've heard so much about you from\n"
-	.string "your father.\p"
-	.string "I've heard that you don't have your\n"
-	.string "own POKéMON yet.\p"
-	.string "But the way you battled earlier,\n"
-	.string "you pulled it off with aplomb!\p"
-	.string "I guess you have your father's blood\n"
-	.string "in your veins after all!\p"
-	.string "Oh, yes. As thanks for rescuing me,\n"
-	.string "I'd like you to have the POKéMON you\l"
-	.string "used earlier.\p"
-	.string "{PLAYER} received the {STR_VAR_1}!$"
-
-LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon:
-	.string "PROF. BIRCH: While you're at it, why not\n"
-	.string "give a nickname to that {STR_VAR_1}?$"
-
-LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival:
-	.string "PROF. BIRCH: If you work at POKéMON\n"
-	.string "and gain experience, I think you'll make\l"
-	.string "an extremely good TRAINER.\p"
-	.string "My kid, {RIVAL}, is also studying\n"
-	.string "POKéMON while helping me out.\p"
-	.string "{PLAYER}{KUN}, don't you think it might be\n"
-	.string "a good idea to go see {RIVAL}?$"
-
-LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou:
-	.string "PROF. BIRCH: Great!\n"
-	.string "{RIVAL} should be happy, too.\p"
-	.string "Get {RIVAL} to teach you what it\n"
-	.string "means to be a TRAINER.$"
-
-LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay:
-	.string "PROF. BIRCH: Oh, don't be that way.\n"
-	.string "You should go meet my kid.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome:
 	.string "PROF. BIRCH: {RIVAL}?\n"
@@ -1186,6 +1100,17 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchDexDropped:
 	.string "Oops! I dropped it again.\n"
 	.string "It still works, though. Probably.$"
 
+@ Egg Drop hack: Birch answers May's break-in questions in the DEX
+@ handover talk — he gave her the key, and the research can wait.
+@ Names MAY; the gender-swap pass must mirror this for BRENDAN.
+LittlerootTown_ProfessorBirchsLab_Text_BirchMayKey:
+	.string "Yes, I gave her that key.\n"
+	.string "She's my daughter, {PLAYER}.\p"
+	.string "She asked to borrow our rarest\n"
+	.string "egg, and I said yes.\p"
+	.string "As for my research…\n"
+	.string "that can wait, {PLAYER}.$"
+
 @ Egg Drop hack: May break-in - the redirect for a badge-holder
 @ who hasn't had the scene yet. Birch sent a scientist to fetch
 @ the player from Rustboro; the Dex waits for the scene.
@@ -1216,10 +1141,18 @@ LittlerootTown_ProfessorBirchsLab_Text_MayBreakInBirchLetHerGo:
 	.string "Let her go.\n"
 	.string "Please. I will explain.$"
 
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInBirchLetHimGo:
+	.string "Let him go.\n"
+	.string "Please. I will explain.$"
+
 LittlerootTown_ProfessorBirchsLab_Text_MayBreakInAskHim:
 	.string "Ask him what the research\n"
 	.string "is for.\p"
 	.string "Ask him where they all go.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MayBreakInMotive:
+	.string "The eggs aren't safe here.\n"
+	.string "Not any more.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_MayBreakInChallenge:
 	.string "You want it back?\n"
@@ -1326,43 +1259,12 @@ LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait:
 	.string "Argh, I'm getting the itch to get out\n"
 	.string "and do fieldwork again!$"
 
-LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese:
-	.string "MAY: Oh, wow, {PLAYER}{KUN}!\n"
-	.string "You got a POKéDEX, too!\p"
-	.string "That's great! Just like me!\n"
-	.string "I've got something for you, too!$"
-
-LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls:
-	.string "MAY: It's fun if you can get a lot of\n"
-	.string "POKéMON!\p"
-	.string "I'm going to look all over the place\n"
-	.string "because I want different POKéMON.\p"
-	.string "If I find any cute POKéMON, I'll catch\n"
-	.string "them with POKé BALLS!$"
-
 LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull:
 	.string "Oh? Your BAG's full.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_MayWhereShouldIGoNext:
 	.string "MAY: I wonder where I should go look\n"
 	.string "for POKéMON next?$"
-
-LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese:
-	.string "BRENDAN: Huh…\n"
-	.string "So you got a POKéDEX, too.\p"
-	.string "Well then, here.\n"
-	.string "I'll give you these.$"
-
-LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls:
-	.string "BRENDAN: You know it's more fun to\n"
-	.string "have a whole bunch of POKéMON.\p"
-	.string "I'm going to explore all over the place\n"
-	.string "to find different POKéMON.\p"
-	.string "If I find any cool POKéMON, you bet\n"
-	.string "I'll try to get them with POKé BALLS.$"
-
-LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull:
-	.string "Hey, your BAG's full.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_BrendanWhereShouldIGoNext:
 	.string "BRENDAN: Where should I look for\n"
@@ -1395,6 +1297,12 @@ LittlerootTown_ProfessorBirchsLab_Text_GachaBook:
 	.string "Wild POKéMON may drop an\n"
 	.string "EGG when beaten, too.\p"
 	.string "Those take walking to hatch.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_MaysNotes:
+	.string "A notebook left open here.\p"
+	.string "“Route 101 egg counts,\n"
+	.string "down again this week.”\p"
+	.string "It's signed “MAY.”$"
 
 LittlerootTown_ProfessorBirchsLab_Text_OtherRegionsUpgradeToNational:
 	.string "PROF. BIRCH: Now…\p"
@@ -1995,10 +1903,18 @@ LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInStart::
 	closemessage
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_FacePlayer
 	waitmovement 0
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInBirchLetHerGo, MSGBOX_DEFAULT
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInBirchLetHerGo
+	call_if_eq VAR_RESULT, FEMALE, LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInBirchLetHimGo
 	closemessage
 	delay 20
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInAskHim, MSGBOX_DEFAULT
+	closemessage
+	delay 20
+	@ Egg Drop hack: May states a motive before the challenge —
+	@ the eggs aren't safe here. Innocent on a first playthrough
+	@ (she's protecting them), darker once the reveal lands.
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInMotive, MSGBOX_DEFAULT
 	closemessage
 	delay 20
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInChallenge, MSGBOX_DEFAULT
@@ -2007,8 +1923,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInStart::
 	@ use trainerbattle_earlyrival (it passes OBJ_ID_NONE as the
 	@ local id, which would hit the battle_setup.c:1398 assert)
 	@ and do NOT use trainerbattle_object (it never sets
-	@ earlyRival). This direct trainerbattle call passes May's
-	@ local id (fixes 1398, like the Route 102 battles) plus
+	@ earlyRival). These direct trainerbattle calls pass the
+	@ rival's local id (fixes 1398, like the Route 102 battles) plus
 	@ earlyRival on and the heal-after flag. Arg order, from the
 	@ trainerbattle macro in asm/macros/event.inc:
 	@ localIdA, trainer, intro, lose, eventScript, localIdB,
@@ -2021,9 +1937,17 @@ LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInStart::
 	@ gSpecialVar_Result TRUE and heals the party; on a win it
 	@ sets it FALSE (battle_setup.c, the earlyRival branch).
 	setvar VAR_LAST_TALKED, LOCALID_LAB_MAY
+	checkplayergender
+	goto_if_eq VAR_RESULT, MALE, LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInBattleMay
+	goto_if_eq VAR_RESULT, FEMALE, LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInBattleBrendan
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInBattleMay::
 	trainerbattle LOCALID_LAB_MAY, TRAINER_MAY_BREAKIN, LittlerootTown_ProfessorBirchsLab_Text_MayBattleIntro, LittlerootTown_ProfessorBirchsLab_Text_MayBattleDefeated, NULL, LOCALID_NONE, TRAINER_NONE, NULL, NULL, NULL, LittlerootTown_ProfessorBirchsLab_Text_MayBattleVictory, NULL, FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, RIVAL_BATTLE_HEAL_AFTER
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInBattleDone
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInBattleBrendan::
+	trainerbattle LOCALID_LAB_MAY, TRAINER_BRENDAN_BREAKIN, LittlerootTown_ProfessorBirchsLab_Text_MayBattleIntro, LittlerootTown_ProfessorBirchsLab_Text_MayBattleDefeated, NULL, LOCALID_NONE, TRAINER_NONE, NULL, NULL, NULL, LittlerootTown_ProfessorBirchsLab_Text_MayBattleVictory, NULL, FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, RIVAL_BATTLE_HEAL_AFTER
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInBattleDone::
 	goto_if_eq VAR_RESULT, TRUE, LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInAfterBattle
-	@ The player won anyway — she is impressed, admits she was
+	@ The player won anyway — the rival is impressed, admits they were
 	@ holding back, and still leaves with the egg.
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInWinBranch, MSGBOX_DEFAULT
 	closemessage
@@ -2070,6 +1994,14 @@ LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInExitSouth::
 	setvar VAR_TEMP_3, 1
 	releaseall
 	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInBirchLetHerGo::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInBirchLetHerGo, MSGBOX_DEFAULT
+	return
+
+LittlerootTown_ProfessorBirchsLab_EventScript_MayBreakInBirchLetHimGo::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayBreakInBirchLetHimGo, MSGBOX_DEFAULT
+	return
 
 @ May's talk script. She is hidden outside the scene (her hide
 @ flag is only cleared by the scene itself), so this is a safety
