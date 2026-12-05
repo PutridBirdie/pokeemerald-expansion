@@ -401,6 +401,12 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_UnusedMauvi
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_UnusedMauvilleOldMan2;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_ApricornTree;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GachaMachine;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GachaLab;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GachaCommon;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GachaUncommon;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GachaRare;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GachaUltra;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GachaEclipse;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestNotes;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestGear;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestNest;
@@ -690,6 +696,12 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_LIGHT_SPRITE] =             &gObjectEventGraphicsInfo_BallLight,
     [OBJ_EVENT_GFX_APRICORN_TREE] =            &gObjectEventGraphicsInfo_ApricornTree,
     [OBJ_EVENT_GFX_GACHA_MACHINE] =            &gObjectEventGraphicsInfo_GachaMachine,
+    [OBJ_EVENT_GFX_GACHA_LAB] =                &gObjectEventGraphicsInfo_GachaLab,
+    [OBJ_EVENT_GFX_GACHA_COMMON] =             &gObjectEventGraphicsInfo_GachaCommon,
+    [OBJ_EVENT_GFX_GACHA_UNCOMMON] =           &gObjectEventGraphicsInfo_GachaUncommon,
+    [OBJ_EVENT_GFX_GACHA_RARE] =               &gObjectEventGraphicsInfo_GachaRare,
+    [OBJ_EVENT_GFX_GACHA_ULTRA] =              &gObjectEventGraphicsInfo_GachaUltra,
+    [OBJ_EVENT_GFX_GACHA_ECLIPSE] =            &gObjectEventGraphicsInfo_GachaEclipse,
     [OBJ_EVENT_GFX_QUEST_NOTES] =              &gObjectEventGraphicsInfo_QuestNotes,
     [OBJ_EVENT_GFX_QUEST_GEAR] =               &gObjectEventGraphicsInfo_QuestGear,
     [OBJ_EVENT_GFX_QUEST_NEST] =               &gObjectEventGraphicsInfo_QuestNest,

@@ -1080,6 +1080,30 @@ static const struct SpriteFrameImage sPicTable_GachaMachine[] = {
     obj_frame_tiles(gObjectEventPic_GachaMachine),
 };
 
+static const struct SpriteFrameImage sPicTable_GachaLab[] = {
+    obj_frame_tiles(gObjectEventPic_GachaLab),
+};
+
+static const struct SpriteFrameImage sPicTable_GachaCommon[] = {
+    obj_frame_tiles(gObjectEventPic_GachaCommon),
+};
+
+static const struct SpriteFrameImage sPicTable_GachaUncommon[] = {
+    obj_frame_tiles(gObjectEventPic_GachaUncommon),
+};
+
+static const struct SpriteFrameImage sPicTable_GachaRare[] = {
+    obj_frame_tiles(gObjectEventPic_GachaRare),
+};
+
+static const struct SpriteFrameImage sPicTable_GachaUltra[] = {
+    obj_frame_tiles(gObjectEventPic_GachaUltra),
+};
+
+static const struct SpriteFrameImage sPicTable_GachaEclipse[] = {
+    obj_frame_tiles(gObjectEventPic_GachaEclipse),
+};
+
 static const struct SpriteFrameImage sPicTable_QuestNotes[] = {
     obj_frame_tiles(gObjectEventPic_QuestNotes),
 };

@@ -100,7 +100,7 @@
     },
     {
       "local_id": "LOCALID_BIRCHS_LAB_GACHA_MACHINE",
-      "graphics_id": "OBJ_EVENT_GFX_GACHA_MACHINE",
+      "graphics_id": "OBJ_EVENT_GFX_GACHA_LAB",
       "x": 4,
       "y": 8,
       "elevation": 3,
