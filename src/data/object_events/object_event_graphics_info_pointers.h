@@ -401,6 +401,9 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_UnusedMauvi
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_UnusedMauvilleOldMan2;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_ApricornTree;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GachaMachine;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestNotes;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestGear;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_QuestNest;
 
 const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM_OBJ_EVENT_GFX] = {
     [OBJ_EVENT_GFX_BRENDAN_NORMAL] =           &gObjectEventGraphicsInfo_BrendanNormal,
@@ -647,6 +650,9 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_LIGHT_SPRITE] =             &gObjectEventGraphicsInfo_BallLight,
     [OBJ_EVENT_GFX_APRICORN_TREE] =            &gObjectEventGraphicsInfo_ApricornTree,
     [OBJ_EVENT_GFX_GACHA_MACHINE] =            &gObjectEventGraphicsInfo_GachaMachine,
+    [OBJ_EVENT_GFX_QUEST_NOTES] =              &gObjectEventGraphicsInfo_QuestNotes,
+    [OBJ_EVENT_GFX_QUEST_GEAR] =               &gObjectEventGraphicsInfo_QuestGear,
+    [OBJ_EVENT_GFX_QUEST_NEST] =               &gObjectEventGraphicsInfo_QuestNest,
 #if IS_FRLG
     [OBJ_EVENT_GFX_RED_NORMAL] =               &gObjectEventGraphicsInfo_RedNormal,
     [OBJ_EVENT_GFX_RED_BIKE] =                 &gObjectEventGraphicsInfo_RedBike,

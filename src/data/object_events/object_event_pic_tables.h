@@ -1080,6 +1080,18 @@ static const struct SpriteFrameImage sPicTable_GachaMachine[] = {
     obj_frame_tiles(gObjectEventPic_GachaMachine),
 };
 
+static const struct SpriteFrameImage sPicTable_QuestNotes[] = {
+    obj_frame_tiles(gObjectEventPic_QuestNotes),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestGear[] = {
+    obj_frame_tiles(gObjectEventPic_QuestGear),
+};
+
+static const struct SpriteFrameImage sPicTable_QuestNest[] = {
+    obj_frame_tiles(gObjectEventPic_QuestNest),
+};
+
 static const struct SpriteFrameImage sPicTable_Anabel[] = {
     overworld_ascending_frames(gObjectEventPic_Anabel, 2, 4),
 };

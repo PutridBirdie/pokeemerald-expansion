@@ -143,7 +143,7 @@
     },
     {
       "local_id": "LOCALID_OLDALE_NEST",
-      "graphics_id": "OBJ_EVENT_GFX_ITEM_BALL",
+      "graphics_id": "OBJ_EVENT_GFX_QUEST_NEST",
       "x": 2,
       "y": 14,
       "elevation": 3,
