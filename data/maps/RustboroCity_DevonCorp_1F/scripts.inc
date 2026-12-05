@@ -58,6 +58,7 @@ RustboroCity_DevonCorp_1F_EventScript_MachineOffer::
 	goto_if_eq VAR_RESULT, NO, RustboroCity_DevonCorp_1F_EventScript_MachineDeclined
 	setvar VAR_RUSTBORO_MACHINE_QUEST, 1
 	clearflag FLAG_HIDE_DEVON_CORP_MISSING_GEAR
+	addobject LOCALID_DEVON_CORP_1F_MISSING_GEAR
 	msgbox RustboroCity_DevonCorp_1F_Text_MachineAccepted, MSGBOX_DEFAULT
 	release
 	end
@@ -261,6 +262,7 @@ RustboroCity_DevonCorp_1F_EventScript_MissingGear::
 RustboroCity_DevonCorp_1F_EventScript_GearFound::
 	msgbox RustboroCity_DevonCorp_1F_Text_GearFound, MSGBOX_DEFAULT
 	setvar VAR_RUSTBORO_MACHINE_QUEST, 2
+	removeobject LOCALID_DEVON_CORP_1F_MISSING_GEAR
 	setflag FLAG_HIDE_DEVON_CORP_MISSING_GEAR
 	release
 	end

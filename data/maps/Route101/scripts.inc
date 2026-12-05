@@ -343,6 +343,7 @@ Route101_EventScript_BirchNotesFound::
 	msgbox Route101_Text_BirchNotesFound, MSGBOX_DEFAULT
 	msgbox Route101_Text_BirchNotesContent, MSGBOX_DEFAULT
 	setvar VAR_NOTES_QUEST, 2
+	removeobject LOCALID_ROUTE101_BIRCH_NOTES
 	setflag FLAG_HIDE_ROUTE101_BIRCH_NOTES
 	release
 	end

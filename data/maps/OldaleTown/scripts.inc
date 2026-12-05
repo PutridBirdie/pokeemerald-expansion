@@ -1091,6 +1091,7 @@ OldaleTown_EventScript_VanishedEggOffer::
 	goto_if_eq VAR_RESULT, NO, OldaleTown_EventScript_VanishedEggDecline
 	setvar VAR_VANISHED_EGG_QUEST, 1
 	clearflag FLAG_HIDE_OLDALE_NEST
+	addobject LOCALID_OLDALE_NEST
 	msgbox OldaleTown_Text_VanishedEggAccepted, MSGBOX_DEFAULT
 	release
 	end
@@ -1217,6 +1218,7 @@ OldaleTown_EventScript_NestStepDone::
 	msgbox OldaleTown_Text_NestExamine2, MSGBOX_DEFAULT
 	msgbox OldaleTown_Text_NestFeather, MSGBOX_DEFAULT
 	setvar VAR_VANISHED_EGG_QUEST, 2
+	removeobject LOCALID_OLDALE_NEST
 	setflag FLAG_HIDE_OLDALE_NEST
 	@ Staging: she does not believe it at first — "?" and a
 	@ beat before her reaction lines.
