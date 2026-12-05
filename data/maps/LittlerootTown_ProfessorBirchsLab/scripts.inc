@@ -23,6 +23,13 @@ LittlerootTown_ProfessorBirchsLab_MapScripts::
 LittlerootTown_ProfessorBirchsLab_OnTransition:
 	call Common_EventScript_SetupRivalGfxId
 	call ProfBirch_EventScript_UpdateLocation
+	@ Blue-screen hardening: Birch at his desk (3,3) sits outside
+	@ the engine's object-spawn view on lab entry, so entry scripts
+	@ that move him (the quest marker, and the post-Elite-Four Dex
+	@ scenes) would crash on an unspawned object. addobject
+	@ force-spawns him from his saved template and is a no-op when
+	@ he is already there.
+	addobject LOCALID_BIRCHS_LAB_BIRCH
 	goto_if_ge VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 6, LittlerootTown_ProfessorBirchsLab_EventScript_SetAfterJohtoStarterLayout
 	goto_if_ge VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 4, LittlerootTown_ProfessorBirchsLab_EventScript_SetJohtoStarterLayout
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 3, LittlerootTown_ProfessorBirchsLab_EventScript_CheckReadyForJohtoStarter
@@ -727,6 +734,21 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchNoticesPlayer, MSGBOX_DEFAULT
 	closemessage
 	delay 30
+	@ Egg Drop hack: Birch comes to the player — after the surprise
+	@ he walks up from the gacha to stand in front of the player
+	@ and the rest of the talk happens face to face. The player
+	@ ends at (6,4) or (7,4) depending on which door they came
+	@ through, so Birch's spot is (6,3) or (7,3). Every tile on
+	@ both paths is open floor (0x3202) from the lab layout.
+	getplayerxy VAR_TEMP_1, VAR_TEMP_2
+	goto_if_eq VAR_TEMP_1, 6, LittlerootTown_ProfessorBirchsLab_EventScript_BirchToPlayer6
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, LittlerootTown_ProfessorBirchsLab_Movement_BirchToPlayerFront7
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchAtPlayer
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchToPlayer6::
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, LittlerootTown_ProfessorBirchsLab_Movement_BirchToPlayerFront6
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchAtPlayer::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs, MSGBOX_DEFAULT
 	closemessage
 	delay 30
@@ -746,11 +768,10 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_DexNotReady, MSGBOX_DEFAULT
 	closemessage
 	delay 30
-	@ Birch is already standing at the gacha (5,8), so no walk to it —
-	@ he just turns back west to face the machine for the gacha talk.
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterLeft
-	waitmovement LOCALID_BIRCHS_LAB_BIRCH
-	delay 30
+	@ Egg Drop hack: Birch stays facing the player for the gacha
+	@ talk now — he walked up to them, so there is no turn back
+	@ to the machine any more. The machine is right there on
+	@ screen while he talks about it.
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainGacha, MSGBOX_DEFAULT
 	closemessage
 	delay 30
@@ -764,11 +785,19 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 	giveitem ITEM_COMMON_TOKEN, 1
 	call_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_BirchTokenNoRoom
 	delay 30
-	@ Walk back to his computer at (3,3) from the gacha (5,8): up the
-	@ open floor of column 5, left along row 4, up into (3,3). Every
-	@ tile is the same open-floor metatile Birch already walks on.
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Movement_BirchGachaToComputer
+	@ Walk back to his computer at (3,3) from in front of the
+	@ player ((6,3) or (7,3)): down to row 4 first, then left
+	@ along it, then up into (3,3) — around the player, never
+	@ through them. Every tile is open floor (0x3202), and (3,3)
+	@ is the desk tile Birch already walks onto.
+	goto_if_eq VAR_TEMP_1, 6, LittlerootTown_ProfessorBirchsLab_EventScript_BirchToDesk6
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, LittlerootTown_ProfessorBirchsLab_Movement_BirchToDesk7
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+	goto LittlerootTown_ProfessorBirchsLab_EventScript_BirchAtDesk
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchToDesk6::
+	applymovement LOCALID_BIRCHS_LAB_BIRCH, LittlerootTown_ProfessorBirchsLab_Movement_BirchToDesk6
+	waitmovement LOCALID_BIRCHS_LAB_BIRCH
+LittlerootTown_ProfessorBirchsLab_EventScript_BirchAtDesk::
 	@ Save (3,3) as Birch's permanent spot, so on later map loads he
 	@ spawns at his computer, not back at the gacha.
 	copyobjectxytoperm LOCALID_BIRCHS_LAB_BIRCH
@@ -1665,6 +1694,57 @@ Movement_BirchGachaToComputer:
 	walk_in_place_faster_up
 	step_end
 
+@ Egg Drop hack: no longer used — Birch walks to the player first
+@ now, so the walk back starts in front of the player, not at
+@ the gacha. Kept so the old path is still here to read.
+
+@ Birch walks from the gacha (5,8) to stand in front of the
+@ player at (6,3): up column 5, one step right, face down.
+LittlerootTown_ProfessorBirchsLab_Movement_BirchToPlayerFront6:
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_right
+	walk_in_place_faster_down
+	step_end
+
+@ Same, for the player who came through the other door and
+@ stands at (7,4): Birch ends at (7,3), facing down.
+LittlerootTown_ProfessorBirchsLab_Movement_BirchToPlayerFront7:
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_right
+	walk_right
+	walk_in_place_faster_down
+	step_end
+
+@ Birch walks from in front of the player at (6,3) back to his
+@ computer (3,3): left, down to row 4, left along it, up in.
+LittlerootTown_ProfessorBirchsLab_Movement_BirchToDesk6:
+	walk_left
+	walk_down
+	walk_left
+	walk_left
+	walk_up
+	walk_in_place_faster_up
+	step_end
+
+@ Same, from (7,3): two steps left first, then the same route.
+LittlerootTown_ProfessorBirchsLab_Movement_BirchToDesk7:
+	walk_left
+	walk_left
+	walk_down
+	walk_left
+	walk_left
+	walk_up
+	walk_in_place_faster_up
+	step_end
+
 Movement_BirchToGacha:
 	walk_left
 	walk_left
@@ -1734,11 +1814,21 @@ LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarker::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerBirchExclaim::
+	@ Blue-screen fix: Birch stands at his desk (3,3), which is
+	@ OUTSIDE the engine's object-spawn view on lab entry (the
+	@ entry rect starts at the player's y, and Birch sits 2 tiles
+	@ above it), so he simply isn't spawned yet when this OnFrame
+	@ script runs on the first frame. addobject force-spawns him
+	@ from his saved template (ignoring the view rect) and is a
+	@ no-op if he is already there, so the bubble can never fire
+	@ on a missing object again.
+	addobject LOCALID_BIRCHS_LAB_BIRCH
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_ExclamationMark
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerAideCheck
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerBirchQuestion::
+	addobject LOCALID_BIRCHS_LAB_BIRCH
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_QuestionMark
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_QuestMarkerAideCheck
 	end
