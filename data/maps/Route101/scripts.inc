@@ -297,10 +297,10 @@ Route101_Text_TakeTiredPokemonToPokeCenter:
 	.string "TOWN right close by.$"
 
 Route101_Text_WildPokemonInTallGrass:
-	.string "Wild POKéMON will jump out at you in\n"
-	.string "tall grass.\p"
-	.string "If you want to catch POKéMON, you have\n"
-	.string "to go into the tall grass and search.$"
+	.string "Wild POKéMON jump out at you\n"
+	.string "in tall grass.\p"
+	.string "Beat them in battle, and they\n"
+	.string "might drop an EGG.$"
 
 Route101_Text_RouteSign:
 	.string "ROUTE 101\n"

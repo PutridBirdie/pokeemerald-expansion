@@ -4,10 +4,11 @@ OldaleTown_MapScripts::
 	map_script MAP_SCRIPT_ON_LOAD, OldaleTown_OnLoad
 	.byte 0
 
-@ Reset the quest-marker timer on map entry. VAR_TEMP_3 is the
-@ frame-table gate (it must stay 0 for the OnFrame script to run
-@ every frame) and VAR_TEMP_4 is the frame counter. Both are
-@ scratch — no other Oldale script uses them.
+@ Reset the quest-marker gate on map entry. VAR_TEMP_3 is the
+@ one-shot gate: it must be 0 for the OnFrame marker script to
+@ run, and the marker sets it to 1 on its first run so the entry
+@ stops matching. VAR_TEMP_4 is unused scratch. Neither var is
+@ used by any other Oldale script.
 OldaleTown_OnLoad::
 	setvar VAR_TEMP_3, 0
 	setvar VAR_TEMP_4, 0
@@ -25,7 +26,9 @@ OldaleTown_OnTransition:
 	call_if_set FLAG_ADVENTURE_STARTED, OldaleTown_EventScript_SetOldaleState
 	end
 
-@ This script seems pointless because nothing uses VAR_OLDALE_TOWN_STATE
+@ Marks the adventure as started. The BlockedPath coord trigger
+@ at (0,10) in map.json gates on this var (var_value 0), so the
+@ footprints man only blocks the west exit before the intro is done.
 OldaleTown_EventScript_SetOldaleState::
 	setvar VAR_OLDALE_TOWN_STATE, 1
 	return
@@ -126,6 +129,7 @@ OldaleTown_EventScript_MartEmployee::
 	case DIR_SOUTH, OldaleTown_EventScript_GoToMartSouth
 	case DIR_NORTH, OldaleTown_EventScript_GoToMartNorth
 	case DIR_EAST, OldaleTown_EventScript_GoToMartEast
+	case DIR_WEST, OldaleTown_EventScript_GoToMartWest
 	end
 
 OldaleTown_EventScript_GoToMartSouth::
@@ -146,6 +150,13 @@ OldaleTown_EventScript_GoToMartEast::
 	applymovement LOCALID_PLAYER, OldaleTown_Movement_PlayerEast
 	applymovement LOCALID_OLDALE_MART_EMPLOYEE, OldaleTown_Movement_EmployeeEast
 	waitmovement 0
+	goto OldaleTown_EventScript_ExplainPokemonMart
+	end
+
+@ Approached from the west (player at (14,7) facing the employee
+@ at (13,7)): play the scene in place. There is no safe escort
+@ walk from this side, so no movement, just the explanation.
+OldaleTown_EventScript_GoToMartWest::
 	goto OldaleTown_EventScript_ExplainPokemonMart
 	end
 
@@ -295,112 +306,6 @@ OldaleTown_EventScript_NotBlockingPath::
 	release
 	end
 
-OldaleTown_EventScript_Rival::
-	lockall
-	applymovement LOCALID_OLDALE_RIVAL, Common_Movement_FacePlayer
-	waitmovement 0
-	setvar VAR_0x8009, 0
-	goto OldaleTown_EventScript_ShowRivalMessage
-	end
-
-OldaleTown_EventScript_RivalTrigger1::
-	lockall
-	applymovement LOCALID_OLDALE_RIVAL, OldaleTown_Movement_RivalApproachPlayer1
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
-	waitmovement 0
-	setvar VAR_0x8009, 1
-	goto OldaleTown_EventScript_ShowRivalMessage
-	end
-
-OldaleTown_EventScript_RivalTrigger2::
-	lockall
-	applymovement LOCALID_OLDALE_RIVAL, OldaleTown_Movement_RivalApproachPlayer2
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
-	waitmovement 0
-	setvar VAR_0x8009, 1
-	goto OldaleTown_EventScript_ShowRivalMessage
-	end
-
-OldaleTown_EventScript_RivalTrigger3::
-	lockall
-	applymovement LOCALID_OLDALE_RIVAL, OldaleTown_Movement_RivalApproachPlayer3
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
-	waitmovement 0
-	setvar VAR_0x8009, 1
-	goto OldaleTown_EventScript_ShowRivalMessage
-	end
-
-OldaleTown_EventScript_ShowRivalMessage::
-	checkplayergender
-	goto_if_eq VAR_RESULT, MALE, OldaleTown_EventScript_ShowMayMessage
-	goto_if_eq VAR_RESULT, FEMALE, OldaleTown_EventScript_ShowBrendanMessage
-	end
-
-OldaleTown_EventScript_ShowMayMessage::
-	msgbox OldaleTown_Text_MayLetsGoBack, MSGBOX_DEFAULT
-	goto OldaleTown_EventScript_RivalFinish
-	end
-
-OldaleTown_EventScript_ShowBrendanMessage::
-	msgbox OldaleTown_Text_BrendanLetsGoBack, MSGBOX_DEFAULT
-	goto OldaleTown_EventScript_RivalFinish
-	end
-
-OldaleTown_EventScript_RivalFinish::
-	closemessage
-	call_if_eq VAR_0x8009, 0, OldaleTown_EventScript_DoExitMovement1
-	call_if_eq VAR_0x8009, 1, OldaleTown_EventScript_DoExitMovement2
-	applymovement LOCALID_OLDALE_RIVAL, OldaleTown_Movement_RivalExit
-	waitmovement 0
-	removeobject LOCALID_OLDALE_RIVAL
-	setvar VAR_OLDALE_RIVAL_STATE, 2
-	setflag FLAG_HIDE_OLDALE_TOWN_RIVAL
-	releaseall
-	end
-
-OldaleTown_EventScript_DoExitMovement1::
-	goto_if_ne VAR_FACING, DIR_SOUTH, OldaleTown_EventScript_DoExitMovement2
-	applymovement LOCALID_OLDALE_RIVAL, OldaleTown_Movement_RivalExit
-	waitmovement 0
-	return
-
-OldaleTown_EventScript_DoExitMovement2::
-	applymovement LOCALID_PLAYER, OldaleTown_Movement_WatchRivalExit
-	applymovement LOCALID_OLDALE_RIVAL, OldaleTown_Movement_RivalExit
-	waitmovement 0
-	return
-
-OldaleTown_Movement_RivalApproachPlayer1:
-	walk_left
-	walk_left
-	step_end
-
-OldaleTown_Movement_RivalApproachPlayer2:
-	walk_left
-	step_end
-
-OldaleTown_Movement_RivalApproachPlayer3:
-	face_left
-	step_end
-
-OldaleTown_Movement_RivalExit:
-	walk_down
-	walk_down
-	walk_down
-	walk_down
-	walk_down
-	walk_down
-	step_end
-
-OldaleTown_Movement_WatchRivalExit:
-	delay_8
-	delay_4
-	walk_in_place_faster_down
-	step_end
-
 OldaleTown_Movement_PlayerStepBack:
 	delay_8
 	walk_right
@@ -431,45 +336,34 @@ OldaleTown_Text_IWorkAtPokemonMart:
 OldaleTown_Text_ThisIsAPokemonMart:
 	.string "This is a POKéMON MART.\n"
 	.string "Just look for our blue roof.\p"
-	.string "We sell a variety of goods including\n"
-	.string "POKé BALLS for catching POKéMON.\p"
+	.string "We sell a variety of goods\n"
+	.string "for TRAINERS on the road.\p"
 	.string "Here, I'd like you to have this as\n"
 	.string "a promotional item.$"
 
 OldaleTown_Text_PotionExplanation:
-	.string "A POTION can be used anytime, so it's\n"
-	.string "even more useful than a POKéMON CENTER\l"
-	.string "in certain situations.$"
+	.string "A POTION can be used anytime.\p"
+	.string "Handy out on the road.$"
 
 OldaleTown_Text_WaitDontComeInHere:
 	.string "Aaaaah! Wait!\n"
 	.string "Please don't come in here.\p"
-	.string "I just discovered the footprints of\n"
-	.string "a rare POKéMON!\p"
+	.string "I just found the footprints\n"
+	.string "of a rare POKéMON!\p"
 	.string "Wait until I finish sketching\n"
 	.string "them, okay?$"
 
 OldaleTown_Text_DiscoveredFootprints:
-	.string "I just discovered the footprints of\n"
-	.string "a rare POKéMON!\p"
+	.string "I just found the footprints\n"
+	.string "of a rare POKéMON!\p"
 	.string "Wait until I finish sketching\n"
 	.string "them, okay?$"
 
 OldaleTown_Text_FinishedSketchingFootprints:
-	.string "I finished sketching the footprints of\n"
-	.string "a rare POKéMON.\p"
+	.string "I finished sketching\n"
+	.string "those rare footprints.\p"
 	.string "But it turns out they were only my\n"
 	.string "own footprints…$"
-
-OldaleTown_Text_MayLetsGoBack:
-	.string "MAY: {PLAYER}{KUN}!\n"
-	.string "Over here!\l"
-	.string "Let's hurry home!$"
-
-OldaleTown_Text_BrendanLetsGoBack:
-	.string "BRENDAN: I'm heading back to my dad's\n"
-	.string "LAB now.\l"
-	.string "{PLAYER}, you should hustle back, too.$"
 
 OldaleTown_Text_TownSign:
 	.string "OLDALE TOWN\n"
@@ -657,7 +551,7 @@ OldaleTown_EventScript_GachaCommonNoRoom::
 	end
 OldaleTown_Text_MayGossip1:
 	.string "My cousin said May battled him\n"
-	.string "and took all his money to buy eggs.$"
+	.string "and took his money to buy eggs.$"
 
 OldaleTown_Text_WestWatcherBefore:
 	.string "I keep an eye on the road\n"
@@ -682,8 +576,9 @@ OldaleTown_Text_GachaCommonDecline:
 	.string "Maybe next time, then!$"
 
 OldaleTown_Text_GachaCommonNoToken:
-	.string "You don't have a COMMON TOKEN.\n"
-	.string "Trainers drop them when you beat them.$"
+	.string "You don't have a COMMON TOKEN.\p"
+	.string "Trainers drop them\n"
+	.string "when you beat them.$"
 
 OldaleTown_Text_GachaCommonNoRoom:
 	.string "Your party and PC are both full!\n"
@@ -693,16 +588,18 @@ OldaleTown_Text_GachaCommonGotMon:
 	.string "The machine whirs and clicks!\n"
 	.string "A POKéMON hatched straight away!$"
 
-@ Quest markers — one OnFrame script for all THREE quest NPCs, on
-@ the same 120-frame pulse (timer untouched: VAR_TEMP_3 is the
-@ frame-table gate, VAR_TEMP_4 the frame counter). The engine's
-@ icon bubble only lasts about 1 second (its animation is 60
-@ frames), so this re-shows it every 120 frames while the quest
-@ state warrants it: the bubble pulses above the NPC. It re-checks
-@ the state every tick, so taking or handing in a quest updates
-@ the marker without a map reload. Uses the existing
-@ Common_Movement_ExclamationMark / Common_Movement_QuestionMark
-@ movements (the same bubble trainers show when they spot you).
+@ Quest markers — one OnFrame script for all THREE quest NPCs.
+@ One-shot per map entry: the script sets VAR_TEMP_3 to 1 on its
+@ first run, so the OnFrame entry stops matching. (An OnFrame
+@ entry that matches every frame eats ALL player input — the
+@ engine checks TryRunOnFrameMapScript before Start/movement —
+@ so the old 120-frame pulse soft-locked the game on map entry.)
+@ The bubble shows once when the player walks in; the quest log
+@ is the persistent record. The state is re-checked on that one
+@ run, so the marker is always right for the current quest state.
+@ Uses the existing Common_Movement_ExclamationMark /
+@ Common_Movement_QuestionMark movements (the same bubble
+@ trainers show when they spot you).
 @ Delivery giver (old man): "!" when a quest is waiting to be
 @ offered (states 0/2/4), "?" when the current quest is ready
 @ to hand in (1/3/5 and the player already holds what it needs).
@@ -714,13 +611,7 @@ OldaleTown_Text_GachaCommonGotMon:
 @ AND the player holds an egg; nothing otherwise — no "?" state,
 @ the quest completes inside one conversation once it is taken.
 @ Each NPC's section falls through to the next, so all three
-@ bubbles can pulse on the same tick.
-@ NOTE (5 Dec 2026): this marker used to pulse every 120 frames, but an
-@ OnFrame entry that matches every frame eats ALL player input (the engine
-@ checks TryRunOnFrameMapScript before Start/movement), soft-locking the
-@ game on map entry. It is now one-shot per entry: it sets VAR_TEMP_3 to 1
-@ on its first run so the entry stops matching. The bubble shows once when
-@ the player walks in; the quest log is the persistent record.
+@ bubbles can show on the same entry.
 OldaleTown_EventScript_QuestMarker::
 	setvar VAR_TEMP_3, 1
 	@ Blue-screen fix (same as the lab Birch crash): these three
@@ -1048,8 +939,8 @@ OldaleTown_Text_Quest2Done:
 OldaleTown_Text_Quest3Offer:
 	.string "One last favour, lad.\n"
 	.string "I need 10 LEAF SHARDS\p"
-	.string "for my garden beds. In return,\n"
-	.string "I'll give you 1 UNCOMMON TOKEN.\p"
+	.string "for my grandson's garden beds.\n"
+	.string "In return, 1 UNCOMMON TOKEN.\p"
 	.string "What do you say?$"
 
 OldaleTown_Text_Quest3Accepted:
@@ -1465,11 +1356,12 @@ OldaleTown_EventScript_MerchantPay500::
 	buffernumberstring STR_VAR_2, VAR_0x8005
 	copyvar VAR_0x8004, VAR_TEMP_2
 	special RemoveSelectedPartyMon
+	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
+	closemessage
+	playse SE_SHOP
 	addmoney 500
 	giveitem ITEM_UNCOMMON_TOKEN
 	setvar VAR_EGG_MERCHANT_QUEST, 2
-	playse SE_SHOP
-	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
 	release
 	end
 
@@ -1480,11 +1372,12 @@ OldaleTown_EventScript_MerchantPay1500::
 	buffernumberstring STR_VAR_2, VAR_0x8005
 	copyvar VAR_0x8004, VAR_TEMP_2
 	special RemoveSelectedPartyMon
+	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
+	closemessage
+	playse SE_SHOP
 	addmoney 1500
 	giveitem ITEM_UNCOMMON_TOKEN
 	setvar VAR_EGG_MERCHANT_QUEST, 2
-	playse SE_SHOP
-	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
 	release
 	end
 
@@ -1495,11 +1388,12 @@ OldaleTown_EventScript_MerchantPay3000::
 	buffernumberstring STR_VAR_2, VAR_0x8005
 	copyvar VAR_0x8004, VAR_TEMP_2
 	special RemoveSelectedPartyMon
+	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
+	closemessage
+	playse SE_SHOP
 	addmoney 3000
 	giveitem ITEM_UNCOMMON_TOKEN
 	setvar VAR_EGG_MERCHANT_QUEST, 2
-	playse SE_SHOP
-	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
 	release
 	end
 
@@ -1510,11 +1404,12 @@ OldaleTown_EventScript_MerchantPay10000::
 	buffernumberstring STR_VAR_2, VAR_0x8005
 	copyvar VAR_0x8004, VAR_TEMP_2
 	special RemoveSelectedPartyMon
+	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
+	closemessage
+	playse SE_SHOP
 	addmoney 10000
 	giveitem ITEM_UNCOMMON_TOKEN
 	setvar VAR_EGG_MERCHANT_QUEST, 2
-	playse SE_SHOP
-	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
 	release
 	end
 
@@ -1525,11 +1420,12 @@ OldaleTown_EventScript_MerchantPay200::
 	buffernumberstring STR_VAR_2, VAR_0x8005
 	copyvar VAR_0x8004, VAR_TEMP_2
 	special RemoveSelectedPartyMon
+	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
+	closemessage
+	playse SE_SHOP
 	addmoney 200
 	giveitem ITEM_UNCOMMON_TOKEN
 	setvar VAR_EGG_MERCHANT_QUEST, 2
-	playse SE_SHOP
-	msgbox OldaleTown_Text_MerchantSold, MSGBOX_DEFAULT
 	release
 	end
 
@@ -1537,9 +1433,10 @@ OldaleTown_EventScript_MerchantRefuse::
 	msgbox OldaleTown_Text_MerchantRefuse1, MSGBOX_DEFAULT
 	checkitemspace ITEM_COMMON_TOKEN
 	goto_if_eq VAR_RESULT, FALSE, OldaleTown_EventScript_MerchantNoRoom
+	msgbox OldaleTown_Text_MerchantRefuse2, MSGBOX_DEFAULT
+	closemessage
 	giveitem ITEM_COMMON_TOKEN
 	setvar VAR_EGG_MERCHANT_QUEST, 2
-	msgbox OldaleTown_Text_MerchantRefuse2, MSGBOX_DEFAULT
 	release
 	end
 
