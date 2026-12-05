@@ -845,37 +845,12 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchToPlayer6::
 	applymovement LOCALID_BIRCHS_LAB_BIRCH, LittlerootTown_ProfessorBirchsLab_Movement_BirchToPlayerFront6
 	waitmovement LOCALID_BIRCHS_LAB_BIRCH
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchAtPlayer::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs, MSGBOX_DEFAULT
-	closemessage
-	delay 30
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls, MSGBOX_DEFAULT
-	closemessage
-	delay 30
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainMissing, MSGBOX_DEFAULT
-	closemessage
-	delay 30
-	@ Staging: the worry beat - Birch's head drops for a moment
-	@ at the missing eggs, then he looks back up to the player.
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterDown
-	waitmovement LOCALID_BIRCHS_LAB_BIRCH
-	delay 40
-	applymovement LOCALID_BIRCHS_LAB_BIRCH, Common_Movement_WalkInPlaceFasterUp
-	waitmovement LOCALID_BIRCHS_LAB_BIRCH
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_DexNotReady, MSGBOX_DEFAULT
-	closemessage
-	delay 30
-	@ Egg Drop hack: Birch stays facing the player for the gacha
-	@ talk now — he walked up to them, so there is no turn back
-	@ to the machine any more. The machine is right there on
-	@ screen while he talks about it.
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_ExplainGacha, MSGBOX_DEFAULT
-	closemessage
-	delay 30
-	@ Egg Drop hack: Birch does NOT pull for the player any more — he
-	@ gives them one COMMON TOKEN and lets them test the machine
-	@ themselves. The pull lives on the gacha object now. If the bag
-	@ is somehow full, the token isn't lost: the give just fails and
-	@ Birch hands one over again when talked to before the pull.
+	@ Egg Drop hack, lore-through-exploration rework: Birch no
+	@ longer lectures the player here — no egg-drop talk, no
+	@ missing-eggs worry, no POKéDEX talk, no how-the-gacha-
+	@ works talk. He just hands over a TOKEN and lets them
+	@ have a whirl. The how-it-works lives in the gacha book
+	@ on the shelf (8,1) for players who go looking for it.
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchGiveToken, MSGBOX_DEFAULT
 	closemessage
 	giveitem ITEM_COMMON_TOKEN, 1
@@ -1079,6 +1054,13 @@ LittlerootTown_ProfessorBirchsLab_EventScript_Bookshelf::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_Book::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BookTooHardToRead, MSGBOX_SIGN
+	end
+
+@ Egg Drop hack: the gacha manual on the shelf (8,1) — the
+@ how-it-works lives here, not in Birch's mouth. Optional
+@ reading for players who go looking.
+LittlerootTown_ProfessorBirchsLab_EventScript_GachaBook::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_GachaBook, MSGBOX_SIGN
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_ScottAboardSSTidalCall::
@@ -1313,50 +1295,6 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchResearchBagFull:
 LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex:
 	.string "{PLAYER} received the POKéDEX!$"
 
-LittlerootTown_ProfessorBirchsLab_Text_ExplainBalls:
-	.string "It's the eggs I'm worried\n"
-	.string "about. They're getting rarer.\p"
-	.string "Something is happening\n"
-	.string "to them. I just know it.\p"
-	.string "And that... that worries me.$"
-
-LittlerootTown_ProfessorBirchsLab_Text_ExplainEggs:
-	.string "So, eggs are it now.\n"
-	.string "That's how you get POKéMON.\p"
-	.string "Beat one in battle, and it\n"
-	.string "may drop an egg.\p"
-	.string "Or buy one at the POKéMART.$"
-
-LittlerootTown_ProfessorBirchsLab_Text_ExplainMissing:
-	.string "Train them. Battle the GYMS.\n"
-	.string "Build the rarest, toughest\p"
-	.string "team you can.\p"
-	.string "But listen... the rarest\n"
-	.string "eggs are going missing.\p"
-	.string "Someone is taking them.\n"
-	.string "I need your help, {PLAYER}.$"
-
-LittlerootTown_ProfessorBirchsLab_Text_DexNotReady:
-	.string "Oh, and that thing on my\n"
-	.string "desk? That's the POKéDEX.\p"
-	.string "That one's still thinking\n"
-	.string "about it, I'm afraid.\p"
-	.string "Come back once I've figured\n"
-	.string "out what it's doing.$"
-
-	LittlerootTown_ProfessorBirchsLab_Text_ExplainGacha:
-	.string "This beauty? My starter\n"
-	.string "gacha. It's free, just for you.\p"
-	.string "One pull, one egg.\p"
-	.string "It can be any starter,\n"
-	.string "from any region.\p"
-	.string "All 27 of them.\p"
-	.string "And it hatches straight away.\n"
-	.string "No walking, no waiting.\p"
-	.string "Other gachas out in the world\n"
-	.string "work the same way, but they\p"
-	.string "won't all be free.$"
-
 	LittlerootTown_ProfessorBirchsLab_Text_BirchGiveToken:
 	.string "Here, take this TOKEN.\n"
 	.string "Go on, give her a pull.\p"
@@ -1443,6 +1381,20 @@ LittlerootTown_ProfessorBirchsLab_Text_CrammedWithBooksOnPokemon:
 
 LittlerootTown_ProfessorBirchsLab_Text_BookTooHardToRead:
 	.string "It's a book that's too hard to read.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_GachaBook:
+	.string "GACHA MACHINES: A GUIDE\n"
+	.string "One TOKEN, one pull.\p"
+	.string "The POKéMON hatches\n"
+	.string "straight away.\p"
+	.string "Win TOKENS by beating\n"
+	.string "TRAINERS in battle.\p"
+	.string "Each machine holds different\n"
+	.string "POKéMON. Rarer machines\p"
+	.string "hold rarer POKéMON.\p"
+	.string "Wild POKéMON may drop an\n"
+	.string "EGG when beaten, too.\p"
+	.string "Those take walking to hatch.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_OtherRegionsUpgradeToNational:
 	.string "PROF. BIRCH: Now…\p"
