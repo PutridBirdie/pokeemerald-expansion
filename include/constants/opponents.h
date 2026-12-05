@@ -1051,14 +1051,17 @@
 #define TRAINER_RIDGE_B5_09                 1044
 #define TRAINER_LAB_AIDE                    1045
 #define TRAINER_MAY_BREAKIN                 1046
+#define TRAINER_GAUNTLET_SWIMMER            1047
+#define TRAINER_GAUNTLET_SAILOR             1048
+#define TRAINER_GAUNTLET_FISHER             1049
 
 // NOTE: Because each Trainer uses a flag to determine when they are defeated, trainer flag space
 //       grows with MAX_TRAINERS_COUNT (see constants/flags.h: TRAINER_FLAGS_START). Bumping
 //       MAX_TRAINERS_COUNT shifts SYSTEM_FLAGS and everything after it, so old saves break.
 //       That is already accepted for this dev hack (the 864 -> 865 bump did the same).
 
-#define TRAINERS_COUNT_EMERALD     1047
-#define MAX_TRAINERS_COUNT_EMERALD 1047
+#define TRAINERS_COUNT_EMERALD     1050
+#define MAX_TRAINERS_COUNT_EMERALD 1050
 
 #if IS_FRLG
 #define TRAINERS_COUNT                      TRAINERS_COUNT_FRLG

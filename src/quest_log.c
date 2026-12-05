@@ -311,6 +311,54 @@ static const struct QuestLogEntry sQuestLogEntries[] =
         .doneText = COMPOUND_STRING("DONE"),
         .progressKind = QUEST_PROGRESS_NONE,
     },
+    // Dewford main story: the Granite Gauntlet
+    // (VAR_DEWFORD_GAUNTLET_QUEST: 0 not offered, 1 active,
+    // 2 one won, 3 two won, 4 ready to hand in, 5 done).
+    {
+        .name = COMPOUND_STRING("The Granite Gauntlet"),
+        .stateVar = VAR_DEWFORD_GAUNTLET_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Dewford main story: the Cave Echo (VAR_DEWFORD_RIDDLE_QUEST:
+    // 0 not offered, 1 active, 2 done).
+    {
+        .name = COMPOUND_STRING("The Cave Echo"),
+        .stateVar = VAR_DEWFORD_RIDDLE_QUEST,
+        .stateMode = QUEST_STATE_VAR_EQUALS,
+        .stateActive = 1,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Not yet"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Dewford main story: the Ferry Ledger (VAR_DEWFORD_LEDGER_QUEST:
+    // 0 not offered (locked before the Brawly badge), 1 active,
+    // 2 sailor lead, 3 dockworker lead, 4 night boat found, 5 done).
+    {
+        .name = COMPOUND_STRING("The Ferry Ledger"),
+        .stateVar = VAR_DEWFORD_LEDGER_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 5,
+        .lockedText = COMPOUND_STRING("Beat Brawly first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
+    // Dewford main story: the Heavy Load (VAR_DEWFORD_LOAD_QUEST:
+    // 0 not offered (locked before the Brawly badge), 1 active,
+    // 2 done).
+    {
+        .name = COMPOUND_STRING("The Heavy Load"),
+        .stateVar = VAR_DEWFORD_LOAD_QUEST,
+        .stateMode = QUEST_STATE_VAR_NONZERO,
+        .stateDone = 2,
+        .lockedText = COMPOUND_STRING("Beat Brawly first"),
+        .doneText = COMPOUND_STRING("DONE"),
+        .progressKind = QUEST_PROGRESS_NONE,
+    },
 };
 
 #define QUEST_LOG_COUNT (ARRAY_COUNT(sQuestLogEntries))

@@ -312,8 +312,12 @@
 #define VAR_RUSTBORO_NIGHT_SHIFT_QUEST                     0x411D // Rustboro quest 3: the night shift (0 not offered, 1 active, 2 egg crate found, 3 done)
 #define VAR_RUSTBORO_FOSSIL_QUEST                          0x411E // Rustboro quest 4: the fossil thief (0 not offered, 1 active, 2 fossil recovered, 3 done)
 #define VAR_MAY_BREAKIN_STATE                              0x411F // May break-in scene (0 not started, 1 summoned - scene armed, 2 done)
+#define VAR_DEWFORD_GAUNTLET_QUEST                         0x4120 // Dewford quest 1: the Granite Gauntlet (0 not offered, 1 active, 2 one won, 3 two won, 4 ready to hand in, 5 done)
+#define VAR_DEWFORD_RIDDLE_QUEST                           0x4121 // Dewford quest 2: the Cave Echo (0 not offered, 1 active, 2 done)
+#define VAR_DEWFORD_LEDGER_QUEST                           0x4122 // Dewford quest 3: the Ferry Ledger (0 not offered/locked, 1 active, 2 sailor lead, 3 dockworker lead, 4 night boat found, 5 done)
+#define VAR_DEWFORD_LOAD_QUEST                             0x4123 // Dewford quest 4: the Heavy Load (0 not offered/locked, 1 active, 2 done)
 
-#define VARS_END                                         0x411F
+#define VARS_END                                         0x4123
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
 // FRLG vars

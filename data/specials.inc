@@ -648,3 +648,4 @@ gSpecials::
 	def_special CheckPartyHasSpeciesMon
 	def_special RemovePartyMonBySpecies
 	def_special ShowGachaMenu, waitstate=1
+	def_special GetHeaviestPartyMonWeight

@@ -11,6 +11,7 @@ u32 GetSelectedMonEvolutionStage(void);
 void SetSelectedMonPokedexCaught(void);
 u32 GiveBirchResearchReward(void);
 u32 CheckPartyHasSpeciesEgg(void);
+u32 GetHeaviestPartyMonWeight(void);
 u32 CheckPartyHasSpeciesMon(void);
 void CreateWildMonFromVars(void);
 void CreateScriptedWildMon(enum Species species, u8 level, enum Item item);

@@ -792,6 +792,32 @@ u32 CheckPartyHasSpeciesEgg(void)
     return FALSE;
 }
 
+// Dewford "Heavy Load" quest: find the heaviest non-egg Pokémon in the
+// player's party and store its weight (hectograms) in VAR_0x8005, so the
+// script can compare it against the 50 kg threshold (500 hectograms).
+// Eggs are skipped: they have no weight on a winch. Also returns the
+// weight, so scripts may use specialvar VAR_RESULT instead.
+// Called from script as: special GetHeaviestPartyMonWeight
+u32 GetHeaviestPartyMonWeight(void)
+{
+    u32 i;
+    u32 heaviest = 0;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+        u32 weight;
+        if (!GetMonData(mon, MON_DATA_SANITY_HAS_SPECIES)
+            || GetMonData(mon, MON_DATA_IS_EGG))
+            continue;
+        weight = GetSpeciesWeight((enum Species)GetMonData(mon, MON_DATA_SPECIES));
+        if (weight > heaviest)
+            heaviest = weight;
+    }
+    gSpecialVar_0x8005 = heaviest;
+    return heaviest;
+}
+
 // Mire dungeon hack: build a scripted wild mon from script vars, so the
 // boss level can scale with the dungeon floor (setwildbattle takes a
 // literal level only). Species in gSpecialVar_0x8004, level in
